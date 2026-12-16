@@ -1,0 +1,48 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-147453",
+      "title": "Eclipse Mojarra Facelets c:set 表达式语言双次求值注入漏洞（EL Injection）",
+      "vendor": "Eclipse Foundation",
+      "product": "Eclipse Mojarra (Jakarta Faces)",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "epss": null,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-147453",
+      "summary": "Eclipse Mojarra（Jakarta Faces 参考实现）的 Facelets <c:set> 标签在处理标签体内容时，会先对标签体表达式求值，随后将生成的文本再次作为 Expression Language（EL）表达式执行二次求值（CWE-94）。当标签体引用请求参数或存储值等客户端可控数据时，远程未认证攻击者可注入恶意 EL 表达式并调用应用 EL 上下文可达对象与方法，导致远程代码执行。",
+      "exploit_conditions": "1. 应用使用受影响版本的 Eclipse Mojarra（jakarta.faces / mojarra）；2. Facelets（.xhtml）模板中存在使用 <c:set> 标签体（而非 value 属性）并引用了客户端可控数据（如 HTTP 请求参数、表单字段或用户可控的数据库存储值）的代码路径；3. 攻击者可远程无需认证（AV:N/PR:N/UI:N，CVSS 4.0: 9.2）向该入口注入 EL 表达式。",
+      "affected_versions": "org.glassfish:jakarta.faces：2.3.3.102–2.3.21、3.0.0–3.0.5、4.0.0–4.0.31（修复于 4.0.32）、4.1.0–4.1.22（修复于 4.1.23）；org.glassfish.mojarra:mojarra：5.0.0-M1–5.0.0-M14（修复于 5.0.0-M15）。",
+      "cpe_purl": "pkg:maven/org.glassfish/jakarta.faces; pkg:maven/org.glassfish.mojarra/mojarra",
+      "detection_and_hunting": "1. 资产与依赖排查：在全量 Java/Jakarta EE 工程、WAR/EAR/JAR 包及 SBOM 中检索 org.glassfish:jakarta.faces 与 org.glassfish.mojarra:mojarra 版本，标记 4.0.32 / 4.1.23 / 5.0.0-M15 以下及 2.3.x / 3.0.x EOL 分支；\n2. 模板代码审计：全局扫描 .xhtml 文件中的 <c:set 标签体写法（<c:set var=\"...\">...</c:set>），核查标签体内是否直接引用 param、request 或用户可控实体字段；\n3. WAF/应用日志排查：回溯近期入站请求参数与表单，检索包含 #{...}、${...}、getClass()、Runtime、ProcessBuilder、ScriptEngineManager 等 EL 注入特征的异常请求。",
+      "remediation": "立即将 org.glassfish:jakarta.faces 升级至 4.0.32+ 或 4.1.23+，将 org.glassfish.mojarra:mojarra 升级至 5.0.0-M15+；使用 2.3.x / 3.0.x 历史分支的业务建议尽快升级至受支持的 4.0/4.1 维护版本，或参考官方修复提交（278a8a4456fad50bb867bbf907bc49ddd2210e29 / 014dc642675ac243da6628b4fe7a699ca6184e08）自行打补丁。",
+      "mitigation": "若短期内无法升级依赖版本：1. 将 Facelets 模板中涉及可控数据的 <c:set var=\"...\">...</c:set> 统一改为属性传值写法 <c:set var=\"...\" value=\"#{...}\" />，消除标签体二次 EL 求值路径；2. 在 WAF / 反向代理层对 Jakarta Faces 业务入口临时拦截含 #{ 或 ${ 表达式注入特征的请求参数。",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-147453",
+        "https://github.com/eclipse-ee4j/mojarra/commit/278a8a4456fad50bb867bbf907bc49ddd2210e29",
+        "https://github.com/eclipse-ee4j/mojarra/commit/014dc642675ac243da6628b4fe7a699ca6184e08",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-147453"
+      ],
+      "published_date": "2026-12-14",
+      "timeline": [
+        {
+          "event_date": "2026-12-14",
+          "event_type": "POC_PUBLIC",
+          "title": "披露当日即出现公开 PoC / 利用验证代码",
+          "detail": "GitHub 公开 Eclipse Mojarra c:set 双次求值 EL 注入复现环境与 PoC，需优先排查暴露面。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-147453"
+        },
+        {
+          "event_date": "2026-12-14",
+          "event_type": "PATCH_RELEASED",
+          "title": "Eclipse Foundation 公开披露并发布修复版本（CVSS 4.0: 9.2）",
+          "detail": "修复版本 4.0.32、4.1.23 与 5.0.0-M15 已发布，修复提交 278a8a44 与 014dc642 已合入主干。",
+          "source_url": "https://github.com/eclipse-ee4j/mojarra/commit/278a8a4456fad50bb867bbf907bc49ddd2210e29"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "month": "2026-08",
+  "generated_at": "2026-12-16T13:42:17+08:00",
+  "count": 1,
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-80725",
+      "title": "Linux Kernel net/gro BIG TCP 聚合校验缺陷越界写入漏洞",
+      "vendor": "Linux",
+      "product": "Linux",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "epss": 0.00557,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "affected_versions": "Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 37a5dcd6837fc2afc44a7bc3ed8af4e983783d46；Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < e907bf694ed55bdfe421be99dba35751a655df25；Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 2356147c0da34fd2a23f4719822672a8bbfe2e64；Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 03cb8cc2961f5f781d12e903782cb3815ed84b1c；Linux 5.19",
+      "summary": "Linux 内核 skb_gro_receive() 检查 skb_headroom(p) 而非 MAC 头前实际空间（p->mac_header），构造的数据帧（如经 AF_PACKET 注入）可在 p->mac_header < 8 字节时绕过校验；当 ipv6_gro_complete() 插入临时 HBH jumbo 头时，memmove() 从 skb->head 之前开始写入，导致越界写（内核已修复）。",
+      "remediation": "",
+      "published_date": "2026-08-29",
+      "first_seen_at": "2026-12-15T10:50:12+08:00",
+      "last_updated_at": "2026-12-15T10:50:12+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-80725",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://git.kernel.org/stable/c/37a5dcd6837fc2afc44a7bc3ed8af4e983783d46",
+        "https://git.kernel.org/stable/c/e907bf694ed55bdfe421be99dba35751a655df25",
+        "https://git.kernel.org/stable/c/2356147c0da34fd2a23f4719822672a8bbfe2e64",
+        "https://git.kernel.org/stable/c/03cb8cc2961f5f781d12e903782cb3815ed84b1c",
+        "https://git.kernel.org/stable/c/cfeb2d5738d2d18355ddc9af1066110a2eac617c",
+        "https://git.kernel.org/stable/c/3ce832e2bd431d0c12ba525ed73ad8fbc4191da5",
+        "https://git.kernel.org/stable/c/efc5ba5bca124e0a9fd6e28c6f116cb092972546",
+        "https://git.kernel.org/stable/c/81be30c1f5f2bffda1f04c0efd0746af10b9643a"
+      ],
+      "poc_urls": [],
+      "asset_key": "linux--linux-kernel",
+      "asset_vendor": "Linux",
+      "asset_product": "Linux Kernel",
+      "asset_label": "Linux · Linux Kernel",
+      "timeline": [
+        {
+          "event_date": "2026-08-29",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.8）",
+          "detail": "Linux 内核 skb_gro_receive() 检查 skb_headroom(p) 而非 MAC 头前实际空间（p->mac_header），构造的数据帧（如经 AF_PACKET 注入）可在 p->mac_header < 8 字节时绕过校验；当 ipv6_gro_complete() 插入临时 HBH jumbo 头时，memmove() 从 skb->head 之前开始写入，导致越界写（内核已修复）。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-80725"
+        }
+      ]
+    }
+  ]
+}

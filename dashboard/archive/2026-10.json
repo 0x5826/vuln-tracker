@@ -1,0 +1,103 @@
+{
+  "month": "2026-10",
+  "generated_at": "2026-12-16T13:42:17+08:00",
+  "count": 2,
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-113897",
+      "title": "Apple Safari Web Content 沙箱逃逸漏洞",
+      "vendor": "Apple",
+      "product": "Safari",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "epss": 0.00859,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "affected_versions": "Safari < 27.2；iOS and iPadOS < 27.2；macOS < 27.2；visionOS < 27.2",
+      "summary": "远程攻击者可能利用该漏洞突破 Safari Web Content 沙箱限制。官方已通过移除受影响代码完成修复，修复版本包括 Safari 27.2、iOS 27.2、iPadOS 27.2、macOS Golden Gate 27.2 及 visionOS 27.2。",
+      "remediation": "",
+      "published_date": "2026-10-26",
+      "first_seen_at": "2026-12-15T10:50:12+08:00",
+      "last_updated_at": "2026-12-15T10:50:12+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-113897",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://support.apple.com/en-us/149230",
+        "https://support.apple.com/en-us/149521",
+        "https://support.apple.com/en-us/149526",
+        "https://support.apple.com/en-us/149527"
+      ],
+      "poc_urls": [],
+      "asset_key": "apple--safari",
+      "asset_vendor": "Apple",
+      "asset_product": "Safari",
+      "asset_label": "Apple · Safari",
+      "timeline": [
+        {
+          "event_date": "2026-10-26",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org (CNA) 公开披露（CVSS 10.0）",
+          "detail": "远程攻击者可能利用该漏洞突破 Safari Web Content 沙箱限制。官方已通过移除受影响代码完成修复，修复版本包括 Safari 27.2、iOS 27.2、iPadOS 27.2、macOS Golden Gate 27.2 及 visionOS 27.2。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-113897"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-107935",
+      "title": "gvisor-tap-vsock (gvproxy) /services/forwarder/expose 路径遍历任意文件删除漏洞",
+      "vendor": "containers",
+      "product": "gvisor-tap-vsock (gvproxy)",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "epss": 0.00284,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "affected_versions": "gvisor-tap-vsock >= 0.4.0, < 0.9.0（修复于 0.9.0）",
+      "summary": "containers/gvisor-tap-vsock（0.4.0 至 0.9.0 之前版本）中网络转发器 `gvproxy` 的未认证 `/services/forwarder/expose` 接口未校验调用方提供的 Socket 路径（CVSS 9.3），邻接网络或本地攻击者可利用路径遍历在宿主机删除任意文件。",
+      "remediation": "立即将 `gvisor-tap-vsock` 升级至 0.9.0 或更高版本（同步参照 Red Hat CVE-2026-107935 勘误更新）。",
+      "published_date": "2026-10-09",
+      "first_seen_at": "2026-12-16T07:01:25+08:00",
+      "last_updated_at": "2026-12-16T07:01:25+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-107935",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "ADJACENT",
+      "matched_subs": [],
+      "references": [
+        "https://access.redhat.com/security/cve/CVE-2026-107935",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2548382",
+        "https://github.com/containers/gvisor-tap-vsock/pull/718",
+        "https://redhat.atlassian.net/browse/RHDESK-550"
+      ],
+      "poc_urls": [],
+      "asset_key": "containers--gvisor-tap-vsock-gvproxy",
+      "asset_vendor": "containers",
+      "asset_product": "gvisor-tap-vsock (gvproxy)",
+      "asset_label": "containers · gvisor-tap-vsock (gvproxy)",
+      "timeline": [
+        {
+          "event_date": "2026-10-09",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.3）",
+          "detail": "containers/gvisor-tap-vsock（0.4.0 至 0.9.0 之前版本）中网络转发器 `gvproxy` 的未认证 `/services/forwarder/expose` 接口未校验调用方提供的 Socket 路径（CVSS 9.3），邻接网络或本地攻击者可利用路径遍历在宿主机删除任意文件。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-107935"
+        }
+      ]
+    }
+  ]
+}

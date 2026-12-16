@@ -1,0 +1,386 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-131530",
+      "title": "Cisco Secure Email Gateway 反垃圾邮件引擎代码注入漏洞（远程 Root RCE）",
+      "vendor": "Cisco",
+      "product": "Cisco Secure Email Gateway (AsyncOS)",
+      "severity": "CRITICAL",
+      "cvss": 6.5,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": false,
+      "official_url": "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html",
+      "summary": "Cisco AsyncOS（Cisco Secure Email Gateway）反垃圾邮件引擎在解析特定 SMTP 邮件头时存在代码注入漏洞（CWE-95）。尽管单项 CVSS 基础分为 6.5，但 Cisco PSIRT 将整体安全影响评定为 Critical（组合利用链），未认证远程攻击者仅需向受影响网关发送特制邮件即可在底层操作系统以 root 权限执行任意命令，且已确认存在在野利用并列入 CISA KEV（BOD 26-04 要求开展取证排查）。",
+      "exploit_conditions": "1. 部署物理或虚拟版 Cisco Secure Email Gateway，且 Anti-Spam 引擎版本低于 3.13.3-118（与设备具体配置无关）；2. 设备正常接收外部 SMTP 邮件流量即可远程未认证触发。注：Cisco Secure Email Cloud Gateway 已由官方修复；Secure Email and Web Manager 与 Secure Web Appliance 不受影响。",
+      "affected_versions": "Cisco Secure Email Gateway（物理/虚拟设备）：Anti-Spam 引擎 < 3.13.3-118（修复于 3.13.3-118 及更高版本）；不受影响：Cisco Secure Email Cloud Gateway（云端已自动修复）、Secure Email and Web Manager、Secure Web Appliance。",
+      "cpe_purl": "cpe:2.3:o:cisco:email_security_appliance_firmware:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1. 版本自检：在 CLI 按所用引擎执行 antispamstatus ironport 或 antispamstatus multiscan，核查版本是否低于 3.13.3-118；\n2. 失陷排查：检查系统安全告警是否出现 Suspected compromise indicator was found，并结合外部防火墙/网络日志排查邮件网关异常外连恶意 IP、异常文件上传或未授权配置变更；\n3. 取证保全：若怀疑已失陷，升级或重启前先完整留存取证日志，随后重建虚拟机并轮换设备上所有凭据与密钥证书。",
+      "remediation": "立即将 Anti-Spam 引擎升级至 3.13.3-118 或更高版本：关闭自动更新的设备可在 CLI 执行 antispamupdate ironport force 或 antispamupdate multiscan force 强制更新，并在 Web 界面 Security Services > Service Updates 中开启 Automatic Updates。",
+      "mitigation": "Cisco 官方确认目前无无需升级引擎的临时缓解措施（No Workarounds）；请立即强制更新 Anti-Spam 引擎，并将管理口与邮件处理口隔离、限制管理面仅对可信内网开放，同时将日志外发至独立 SIEM 留存。",
+      "references": [
+        "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        "https://cert.europa.eu/publications/security-advisories/2026-026/pdf"
+      ],
+      "published_date": "2026-12-09",
+      "timeline": [
+        {
+          "event_date": "2026-12-09",
+          "event_type": "KEV_ADDED",
+          "title": "Cisco 披露在野利用并同步列入 CISA KEV（BOD 26-04 取证要求）",
+          "detail": "Anti-Spam 引擎 3.13.3-118 已发布修复，Cisco 确认已观测到在野攻击活动。",
+          "source_url": "https://www.cisco.com/c/en/us/support/docs/csa/cisco-sa-esa-code-inj-8zUTerfW.html"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-136858",
+      "title": "JetBrains TeamCity 本地部署版构建代理注册认证绕过漏洞（供应链劫持）",
+      "vendor": "JetBrains",
+      "product": "TeamCity On-Premises",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-10",
+      "poc_available": false,
+      "official_url": "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/",
+      "summary": "JetBrains TeamCity 本地部署版在构建代理（Build Agent）注册流程中存在用户可控键授权绕过漏洞（CWE-639）。未认证远程攻击者可顶替已授权的合法构建代理，拦截构建任务、窃取构建凭据与密钥，并篡改构建结果与发布产物，直接威胁下游 CI/CD 软件供应链安全；已确认在野利用并列入 CISA KEV。",
+      "exploit_conditions": "1. 使用本地部署版 JetBrains TeamCity（< 2026.1.7、2026.2.x < 2026.2.3 或 < 2026.3）；2. TeamCity 服务端 HTTP(S) 接口对攻击者网络可达（无需认证即可远程触发）。注：TeamCity Cloud 不受影响。",
+      "affected_versions": "JetBrains TeamCity On-Premises：所有低于 2026.1.7、2026.2.0–2026.2.2 及低于 2026.3 的版本（修复于 2026.1.7、2026.2.3、2026.3）；不受影响：TeamCity Cloud。",
+      "cpe_purl": "cpe:2.3:a:jetbrains:teamcity:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1. 版本清点：核查所有自建 TeamCity 实例版本是否低于 2026.1.7 / 2026.2.3 / 2026.3，优先排查暴露于公网或跨网段可达的 CI/CD 节点；\n2. 代理与日志排查：审计 TeamCity 代理注册/重连日志，排查合法 Build Agent 被异常顶替下线、未知来源 IP 注册同名代理或构建产物校验和异常变更记录；\n3. 供应链核查：若怀疑遭利用，先保全日志与构建记录，全面轮换传给构建任务的密钥/凭据，并将可疑时段产出的制品标记为不可信。",
+      "remediation": "立即将 TeamCity On-Premises 升级至 2026.1.7、2026.2.3 或 2026.3 及以上版本，并在控制台开启自动安全补丁安装。",
+      "mitigation": "若暂时无法整版升级：1. 针对 TeamCity 2021.2 及以上版本，可立即安装 JetBrains 官方发布的专项安全补丁插件（无需重启服务端即可修复该漏洞）；2. 在网络层将 TeamCity HTTP(S) 访问收敛至受信任内网/VPN 白名单。",
+      "references": [
+        "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/",
+        "https://nvd.nist.gov/vuln/detail/cve-2026-136858",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-02",
+      "timeline": [
+        {
+          "event_date": "2026-12-10",
+          "event_type": "KEV_ADDED",
+          "title": "列入 CISA KEV 在野利用目录（BOD 26-04 取证要求）",
+          "detail": "确认存在在野利用活动，CISA 要求联邦机构于 2026-12-13 前完成处置并开展取证排查。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "event_date": "2026-12-02",
+          "event_type": "PATCH_RELEASED",
+          "title": "JetBrains 发布安全公告、修复版本及免重启补丁插件",
+          "detail": "发布 2026.1.7 / 2026.2.3 / 2026.3 修复版本，并为 2021.2+ 提供热补丁插件。",
+          "source_url": "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858/"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-0342",
+      "title": "Palo Alto Networks PAN-OS / Panorama SAML 签名校验不当漏洞（DoS / 内网 SSRF）",
+      "vendor": "Palo Alto Networks",
+      "product": "PAN-OS / Panorama / Prisma Access",
+      "severity": "HIGH",
+      "cvss": 8.3,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-10",
+      "poc_available": false,
+      "official_url": "https://security.paloaltonetworks.com/CVE-2026-0342",
+      "summary": "Palo Alto Networks PAN-OS 在处理 SAML 登录响应时存在加密签名校验不当漏洞（CWE-347）。未认证远程攻击者可反复发送特制 SAML 请求使防火墙或 Panorama 崩溃重启并进入维护模式（导致业务与 VPN 全面中断），或诱导设备向内网服务发起未授权请求；Palo Alto 已确认在野攻击尝试并列入 CISA KEV。",
+      "exploit_conditions": "1. PA-Series / VM-Series 防火墙、Panorama 或 Prisma Access 运行未修补的 PAN-OS 10.2 / 11.1 / 11.2 / 12.1 / 12.2 版本；2. 设备上至少配置并启用了一个 SAML Authentication Profile（用于 GlobalProtect Portal/Gateway、防火墙/Panorama 管理口、Captive Portal 或认证策略规则）；3. 无需登录即可远程触发。注：Cloud NGFW 不受影响。",
+      "affected_versions": "PAN-OS 12.2（≤ 12.2.4-h3，修复于 12.2.4-h5）、12.1（修复于 12.1.11-h1 / 12.1.10-h7）、11.2（修复于 11.2.16-h4 / 11.2.7-h26）、11.1（修复于 11.1.16-h8）、10.2（修复于 10.2.18-h16 / 10.2.10-h46）；Prisma Access 12.1/11.2/10.2（修复于 12.1.10-h7 / 11.2.7-h26 / 10.2.10-h46）；其余维护分支热补丁预计 2026-12-16 发布。不受影响：Cloud NGFW。",
+      "cpe_purl": "cpe:2.3:o:paloaltonetworks:pan-os:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1. 暴露面排查：核查所有 PAN-OS 防火墙与 Panorama 的 Device > Authentication Profile（TYPE = SAML）配置，优先梳理公网暴露的 GlobalProtect Portal/Gateway、管理口与 Captive Portal；\n2. 日志与异常监测：检索 Threat 日志中 Threat ID 510056、510059、510060 命中记录，并排查启用 SAML 的设备是否发生异常重启或跌入维护模式（maintenance mode）。",
+      "remediation": "按当前维护分支升级至对应已修复热补丁版本（12.2.4-h5、12.1.11-h1、12.1.10-h7、11.2.16-h4、11.2.7-h26、11.1.16-h8、10.2.18-h16、10.2.10-h46 等）；处于 EOL 的旧版本需迁移至受支持维护分支。",
+      "mitigation": "1. 无法立即升级时，将 GlobalProtect Portal/Gateway、管理接口、Captive Portal 及认证策略中的 SAML Authentication Profile 临时切换为非 SAML 认证方式；2. 若具备 Threat Prevention 许可，更新内容库至 9183-10399+ 并启用 Threat ID 510056、510059、510060（需开启 SSL 解密，不适用于 Captive Portal）；3. 限制管理口与 Captive Portal 仅允许受信任内网 IP 访问。",
+      "references": [
+        "https://security.paloaltonetworks.com/CVE-2026-0342",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+        "https://threatdefence.com/article/pan-os-cve-2026-0342-saml-dos-patching-hunting"
+      ],
+      "published_date": "2026-12-09",
+      "timeline": [
+        {
+          "event_date": "2026-12-10",
+          "event_type": "KEV_ADDED",
+          "title": "列入 CISA KEV 在野利用目录",
+          "detail": "CISA 确认存在在野利用，要求联邦机构于 2026-12-24 前完成修复。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "event_date": "2026-12-09",
+          "event_type": "PATCH_RELEASED",
+          "title": "Palo Alto 发布安全通告与首批 8 个分支热补丁",
+          "detail": "确认观测到针对未修补设备的在野利用尝试，其余维护分支热补丁预计 2026-12-16 发布。",
+          "source_url": "https://security.paloaltonetworks.com/CVE-2026-0342"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-144435",
+      "title": "F5 AI Guardrails & Red Team 服务端请求伪造漏洞（SSRF）",
+      "vendor": "F5",
+      "product": "F5 AI Guardrails and F5 AI Red Team",
+      "severity": "HIGH",
+      "cvss": 8.5,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": false,
+      "official_url": "https://my.f5.com/manage/s/article/K000163962",
+      "summary": "F5 AI Guardrails 与 F5 AI Red Team Web 管理界面存在服务端请求伪造漏洞（CWE-918，CVSS 4.0 为 8.5 / 3.1 为 6.5）。在启用非默认配置 CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL 的环境下，具备高权限管理员账号的已认证攻击者可诱导系统向本地内网 HTTP 服务发起请求；F5 已确认存在在野利用并列入 CISA KEV。",
+      "exploit_conditions": "1. 运行 F5 AI Guardrails 或 F5 AI Red Team 10.102.0–10.160.5；2. 启用了非默认配置项 CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL；3. 攻击者需具备高权限管理员 Web 界面认证凭据。注：BIG-IP、NGINX 及 F5 AI Gateway 均不受影响。",
+      "affected_versions": "F5 AI Guardrails and F5 AI Red Team：10.102.0–10.160.5（修复于 10.160.5.1）；不受影响：F5 BIG-IP（全模块）、F5 AI Gateway、NGINX、F5 Distributed Cloud。",
+      "cpe_purl": "cpe:2.3:a:f5:ai_guardrails:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1. 配置与版本排查：核查 F5 AI Guardrails / Red Team 实例版本是否低于 10.160.5.1，并检查是否开启 CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL；\n2. 审计与外连监控：审查高权限管理员 Web 操作日志与节点发起的内网 HTTP 访问日志，排查针对内网元数据接口（如 169.254.169.254）或内部管理端口的异常请求。",
+      "remediation": "立即将 F5 AI Guardrails 和 F5 AI Red Team 升级至 10.160.5.1 或更高版本。",
+      "mitigation": "F5 官方说明该漏洞由已认证高权限用户触发，在保留管理员访问的前提下无功能级缓解方案；升级前请回收非完全可信人员的管理员权限，关闭不必要的 CAI_MODERATOR_ALLOW_WORKFLOW_PRIVATE_URL 开关，并在网络侧限制节点出向访问敏感内网段。",
+      "references": [
+        "https://my.f5.com/manage/s/article/K000163962",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-144435",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-09",
+      "timeline": [
+        {
+          "event_date": "2026-12-09",
+          "event_type": "KEV_ADDED",
+          "title": "F5 确认在野利用并列入 CISA KEV",
+          "detail": "F5 发布 K000163962 通告及 10.160.5.1 修复版本，CISA 同步列入 KEV 目录。",
+          "source_url": "https://my.f5.com/manage/s/article/K000163962"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-23871",
+      "title": "Meta WhatsApp / WhatsApp Business for Android 输入验证缺陷（IP 泄露）",
+      "vendor": "Meta Platforms",
+      "product": "WhatsApp / WhatsApp Business for Android",
+      "severity": "MEDIUM",
+      "cvss": null,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": false,
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-23871",
+      "summary": "Android 版 WhatsApp 与 WhatsApp Business 存在输入验证不当漏洞（CWE-20）。当消息会话渲染特制的 Click to WhatsApp 广告回复消息并加载攻击者控制的外部 URL 媒体资源时，可能导致目标设备向攻击者泄露真实 IP 地址；已被确认结合定向垃圾消息在野滥用并列入 CISA KEV。",
+      "exploit_conditions": "1. 目标终端使用 Android 版 WhatsApp 或 WhatsApp Business 2.20.198.3 至 < 2.26.17.4；2. 攻击者向目标发送特制的 Click to WhatsApp 广告回复消息（含外部可控媒体 URL），目标设备在会话中渲染显示该消息即触发 IP 泄露。",
+      "affected_versions": "WhatsApp for Android：2.20.198.3 至 < 2.26.17.4（修复于 2.26.17.4）；WhatsApp Business for Android：2.20.198.3 至 < 2.26.17.4（修复于 2.26.17.4）。",
+      "cpe_purl": "cpe:2.3:a:whatsapp:whatsapp:*:*:*:*:*:android:*:*",
+      "detection_and_hunting": "1. MDM 终端盘点：通过企业移动设备管理（MDM）平台排查 Android 办公终端安装的 WhatsApp / WhatsApp Business 版本是否低于 2.26.17.4；\n2. 高敏人员重点核查：对高管、安全运维与外联岗位终端优先核实客户端版本并启用自动更新。",
+      "remediation": "立即通过 Google Play 或企业 MDM 将 Android 端 WhatsApp 与 WhatsApp Business 升级至 2.26.17.4 或更高版本。",
+      "mitigation": "在 MDM 强制升级完成前，建议高敏岗位人员开启 WhatsApp「隐私 > 高级 > 在通话中保护 IP 地址」并避免打开陌生来源的广告回复消息。",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-23871",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-11-20",
+      "timeline": [
+        {
+          "event_date": "2026-12-09",
+          "event_type": "KEV_ADDED",
+          "title": "列入 CISA KEV 在野利用目录",
+          "detail": "确认存在结合垃圾消息的在野滥用行为，联邦修复截止日期 2026-12-23。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-137827",
+      "title": "Apache HTTP Server mod_http2 反向 DNS 竞态条件漏洞（堆破坏 / 潜在 RCE）",
+      "vendor": "Apache Software Foundation",
+      "product": "Apache HTTP Server (mod_http2)",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "status": "PATCHED",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "official_url": "https://access.redhat.com/security/cve/cve-2026-137827",
+      "summary": "Apache HTTP Server 的 mod_http2 模块在并发执行客户端地址反向 DNS 主机名解析时缺少同步保护（CWE-820），可导致堆内存破坏（Heap Corruption）并存在未认证远程代码执行（RCE）风险；所有受影响版本及 GitHub 独立发布的 mod_http2 均受波及。",
+      "exploit_conditions": "1. 运行 Apache HTTP Server 2.4.17–2.4.71（或任意历史独立发布的 mod_http2）；2. 启用了 HTTP/2（Protocols h2 / h2c）；3. 配置中存在触发客户端反向 DNS 查询的指令，如 HostnameLookups On/Double、Require host 或基于主机名的访问控制规则。",
+      "affected_versions": "Apache HTTP Server：2.4.17–2.4.71（修复于 2.4.72）；所有历史 GitHub 独立发布版 mod_http2 均受影响；发行版修复：Debian 12/13（2.4.72-1~deb12u1 / deb13u1）、RHEL 9.8/10.0 EUS 已发布修复包。",
+      "cpe_purl": "cpe:2.3:a:apache:http_server:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1. 配置与版本排查：检查 httpd -v 是否处于 2.4.17–2.4.71，并全局检索 Apache 配置文件中是否同时启用了 Protocols h2 与 HostnameLookups On/Double 或 Require host；\n2. 异常崩溃与进程监控：排查 Apache error_log 中异常子进程段错误（Segmentation fault）、异常 HTTP/2 连接激增、异常反向 DNS 查询量以及 httpd worker 异常拉起子进程行为。",
+      "remediation": "立即升级至 Apache HTTP Server 2.4.72 或各 Linux 发行版对应的安全修复包（Debian 2.4.72-1~deb12u1/deb13u1、RHEL 9.8/10.0 EUS 等）；独立编译使用 GitHub mod_http2 的环境需迁移至 2.4.72 内置修复版本。",
+      "mitigation": "若短期内无法升级：1. 在 Apache 配置中关闭 HostnameLookups（设为 Off）并将 Require host 替换为基于 IP 段的访问控制（Require ip）；2. 若业务必须保留主机名鉴权，可临时从 Protocols 指令中移除 h2/h2c 禁用 HTTP/2。",
+      "references": [
+        "https://access.redhat.com/security/cve/cve-2026-137827",
+        "https://socprime.com/blog/cve-2026-137827-critical-apache-http-server-vulnerability-in-http-2-enables-potential-remote-code-execution/"
+      ],
+      "published_date": "2026-12-10",
+      "timeline": [
+        {
+          "event_date": "2026-12-10",
+          "event_type": "PATCH_RELEASED",
+          "title": "Apache 2.4.72 与主流 Linux 发行版同步发布修复",
+          "detail": "修复 mod_http2 反向 DNS 竞态堆破坏漏洞，RHEL 9.8/10.0 EUS 及 Debian 12/13 同步跟进。",
+          "source_url": "https://access.redhat.com/security/cve/cve-2026-137827"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145705",
+      "title": "Microsoft Windows http.sys 越界读取漏洞（IIS2Bleed / 内存与 machineKey 泄露）",
+      "vendor": "Microsoft",
+      "product": "Windows http.sys (IIS / ASP.NET)",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "status": "PATCHED",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "force_include": true,
+      "official_url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
+      "summary": "Windows 内核驱动 http.sys 存在越界读取漏洞（代号 IIS2Bleed），重点影响启用 HTTP/2 或 HTTP/3 的 IIS 与 ASP.NET 服务。未认证远程攻击者发送单次特制请求即可触发 Windows 蓝屏崩溃，或越界读取 IIS 工作进程内存缓存中的相邻敏感数据（包含 ASP.NET machineKey），可被组合用于伪造 ViewState 或配合 NemesIIS（CVE-2026-142748）扩大攻击面。",
+      "exploit_conditions": "1. 受影响的 Windows 10/11 或 Windows Server 2019/2022/2025 未安装 2026 年 12 月安全更新；2. 对外暴露基于 http.sys 的 IIS / ASP.NET 服务且启用了 HTTP/2 或 HTTP/3。",
+      "affected_versions": "Windows 10（1809、21H2、22H2）、Windows 11（24H2、25H2、26H1、26H2）、Windows Server（2019、2022、2025）中未安装 2026-12-08 安全更新的系统。",
+      "cpe_purl": "cpe:2.3:o:microsoft:windows_server_2022:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1. 补丁与协议盘点：排查所有公网及内网 IIS/Exchange/SharePoint 服务器是否已安装 2026-12-08 微软安全更新并完成重启；\n2. 异常与内存泄露排查：关注 Windows 服务器异常蓝屏（BSOD）及 http.sys 异常错误日志，并核查是否伴随针对 CVE-2026-142748 的探测或异常 ViewState 反序列化请求。",
+      "remediation": "立即安装微软 2026-12-08 发布的 Windows 安全更新并重启服务器；对公网暴露的 IIS/ASP.NET 应用，修补后务必轮换 ASP.NET machineKey（多节点集群需同步轮换）。",
+      "mitigation": "无法立即打补丁重启时，可在受影响 IIS 服务器注册表临时禁用 HTTP/2 与 HTTP/3（保留 HTTP/1.1），并在边缘 WAF 层限制异常超长/畸形 HTTP/2 帧并收敛非必要公网暴露。",
+      "references": [
+        "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-08",
+          "event_type": "PATCH_RELEASED",
+          "title": "微软 12 月补丁日发布 IIS2Bleed（CVE-2026-145705）修复更新",
+          "detail": "与 NemesIIS（CVE-2026-142748）同日披露修复，Unit 42 警示其可泄露 IIS 进程内存中的 machineKey。",
+          "source_url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151682",
+      "title": "Red Hat Ansible Automation Orchestrator Operator 自定义主机名授权绕过与提权漏洞",
+      "vendor": "Red Hat",
+      "product": "Ansible Automation Orchestrator Operator",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "official_url": "https://access.redhat.com/security/cve/CVE-2026-151682",
+      "summary": "Red Hat Ansible Automation Orchestrator Operator 经源码审计发现自定义主机名授权绕过与权限提升漏洞（CVSS 3.1 为 9.1 CRITICAL）。租户可控的 Ingress 主机名会被直接复制到由 Operator 更高自定义主机权限创建的 OpenShift Route 中；此外，某状态字段还会对外暴露由 Secret 数据派生的摘要值，可能对低熵敏感信息造成泄露风险。",
+      "exploit_conditions": "1. OpenShift / Kubernetes 集群部署了受影响的 Red Hat Ansible Automation Orchestrator Operator；2. 存在多租户共享集群场景，租户能够控制或配置 Ingress 主机名资源。",
+      "affected_versions": "Red Hat Ansible Automation Orchestrator Operator（截至 2026-12-14 官方通告尚未列出修复版本，持续追踪中）。",
+      "cpe_purl": "cpe:2.3:a:redhat:ansible_automation_platform:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1. 集群资产盘点：检索 OpenShift / Kubernetes 集群中已安装的 Ansible Automation Orchestrator Operator 版本及命名空间分布；\n2. Route 与权限审计：审计由该 Operator 创建的 OpenShift Route 对象是否存在异常自定义 host 字段（指向其他租户或集群核心域名），并检查状态字段是否暴露 Secret 摘要。",
+      "remediation": "持续跟踪 Red Hat 官方通告（https://access.redhat.com/security/cve/CVE-2026-151682），待修复版 Operator 发布后第一时间升级。",
+      "mitigation": "官方补丁发布前：1. 严格收紧多租户 RBAC 权限，仅允许完全可信租户配置 Ingress/Orchestrator 资源；2. 通过准入控制策略（OPA/Gatekeeper 或 Kyverno）限制非授权命名空间声明敏感域名或自定义 Route Host。",
+      "references": [
+        "https://access.redhat.com/security/cve/CVE-2026-151682",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-151682"
+      ],
+      "published_date": "2026-12-14",
+      "timeline": [
+        {
+          "event_date": "2026-12-14",
+          "event_type": "PUBLISHED",
+          "title": "Red Hat 公开披露 CVE-2026-151682（CVSS 9.1 CRITICAL）",
+          "detail": "目前尚未列出修复版本，建议先收紧多租户权限与 Route 准入策略。",
+          "source_url": "https://access.redhat.com/security/cve/CVE-2026-151682"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-130877",
+      "title": "Red Hat External Secrets Operator for OpenShift 严重权限提升漏洞",
+      "vendor": "Red Hat",
+      "product": "External Secrets Operator for Red Hat OpenShift",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-130877",
+      "summary": "Red Hat OpenShift 版 External Secrets Operator 存在严重权限提升漏洞（CVSS 9.9 CRITICAL），可能导致低权限租户或工作负载越权访问集群密钥存储与高权限资源。",
+      "exploit_conditions": "OpenShift 集群中部署了受影响的 Red Hat External Secrets Operator（具体版本边界与利用前置条件待 Red Hat 进一步更新通告核实）。",
+      "affected_versions": "Red Hat External Secrets Operator for Red Hat OpenShift（官方尚未公布完整修复版本范围，待追踪）。",
+      "cpe_purl": "cpe:2.3:a:redhat:external_secrets_operator:*:*:*:*:*:openshift:*:*",
+      "detection_and_hunting": "1. 集群清点：检索所有 OpenShift 集群中安装的 external-secrets-operator 版本及 ClusterSecretStore / ExternalSecret CRD 配置；\n2. 审计监控：排查非授权命名空间创建 ClusterSecretStore 或异常拉取高敏感密钥的 Kubernetes Audit 日志。",
+      "remediation": "持续跟踪 Red Hat 安全门户与 NVD 更新，待官方发布安全版本后立即升级 External Secrets Operator。",
+      "mitigation": "在官方补丁到位前，严格限制 ExternalSecret / SecretStore / ClusterSecretStore CRD 的创建与修改 RBAC 权限，收敛对核心密钥库（Vault/KMS）的跨命名空间读取授权。",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-130877"
+      ],
+      "published_date": "2026-12-12",
+      "timeline": [
+        {
+          "event_date": "2026-12-12",
+          "event_type": "PUBLISHED",
+          "title": "NVD 披露 CVE-2026-130877（CVSS 9.9 CRITICAL）",
+          "detail": "Red Hat External Secrets Operator 权限提升漏洞公开披露，持续追踪官方补丁进展。",
+          "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-130877"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149920",
+      "title": "Craft CMS 公共 GraphQL 接口未认证 SQL 注入漏洞",
+      "vendor": "Pixel & Tonic",
+      "product": "Craft CMS",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "status": "PATCHED",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149920",
+      "summary": "Craft CMS 公共 GraphQL 接口存在未认证 SQL 注入漏洞（CWE-89，NVD CVSS 9.8 / GHSA-wrgh-7g64-x678）。远程未认证攻击者可向暴露的公共 GraphQL 接口发送匿名查询，以 Craft 数据库权限执行任意 SQL，窃取用户密码哈希与 GraphQL 访问令牌；在 MySQL/MariaDB 环境下还可直接篡改数据库数据。",
+      "exploit_conditions": "1. 运行受影响版本的 Craft CMS（4.0.0-beta.1–4.18.9、5.0.0-beta.1–5.12.5、6.0.0-beta.1–6.0.0-beta.3）；2. 站点启用了公共 GraphQL Schema（且至少对一个 Section 开放读权限）；3. Dev Mode 处于关闭状态（生产环境常见配置）；4. 无需登录即可远程触发。",
+      "affected_versions": "Craft CMS：4.0.0-beta.1–4.18.9（修复于 4.18.10）、5.0.0-beta.1–5.12.5（修复于 5.12.6）、6.0.0-beta.1–6.0.0-beta.3（修复于 6.0.0-beta.4）。",
+      "cpe_purl": "pkg:composer/craftcms/cms",
+      "detection_and_hunting": "1. 版本与配置排查：检查 composer.lock 中 craftcms/cms 版本，并核查后台 GraphQL > Schemas 是否启用了 Public Schema；\n2. 流量与数据库日志排查：回溯针对 GraphQL 端点的匿名 POST 请求，检索含 SQL 注入关键字、异常报错或读取 users / gqlTokens 表特征的查询日志。",
+      "remediation": "立即将 Craft CMS 升级至 4.18.10、5.12.6 或 6.0.0-beta.4 及以上安全版本（对应 GitHub Advisory GHSA-wrgh-7g64-x678）。",
+      "mitigation": "无法立即升级时：1. 在 Craft 后台禁用公共 GraphQL Schema（Public Schema），或在反向代理/WAF 层拦截对 GraphQL 接口的匿名访问；2. 优先处置公网暴露且关闭 Dev Mode 的生产站点。",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-149920",
+        "https://feedly.com/cve/CVE-2026-149920"
+      ],
+      "published_date": "2026-12-10",
+      "timeline": [
+        {
+          "event_date": "2026-12-10",
+          "event_type": "PATCH_RELEASED",
+          "title": "Craft CMS 发布 GHSA-wrgh-7g64-x678 修复版本（CVSS 9.8）",
+          "detail": "4.18.10、5.12.6 与 6.0.0-beta.4 已修复公共 GraphQL 端点 SQL 注入漏洞。",
+          "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-149920"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-142748",
+      "title": "Microsoft .NET Framework / ASP.NET 动态编译代码注入漏洞（NemesIIS）",
+      "vendor": "Microsoft",
+      "product": "ASP.NET / .NET Framework (IIS)",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": true,
+      "timeline": [
+        {
+          "event_date": "2026-12-13",
+          "event_type": "EXPLOIT_ESCALATION",
+          "title": "在野利用升级：观测到 Sorry 勒索软件投放与多伙挖矿/后门争抢",
+          "detail": "Unit 42 与 Huntress 在 12-12 至 12-13 确认攻击者利用 NemesIIS 向暴露 Exchange/IIS 服务器投放 Sorry 勒索软件（.sorry 后缀）、创建隐藏本地管理员账号并启用 WinRM/RDP、读取 machineKey 及投放挖矿木马；部分攻击者甚至在入侵后主动封堵漏洞路径以排挤同行，未响应探测不代表未失陷。",
+          "source_url": "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/"
+        }
+      ],
+      "references": [
+        "https://unit42.paloaltonetworks.com/nemesiis-cve-2026-142748/",
+        "https://www.huntress.com/blog/nemesiis-exploitation-iis-aspnet"
+      ]
+    }
+  ]
+}

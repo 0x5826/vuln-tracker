@@ -1,0 +1,3517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vuln Tracker — 安全漏洞情报与进展追踪</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-2: #1a2234;
+      --border: #253047;
+      --text: #e6edf7;
+      --text-muted: #8b9bb4;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --critical: #ef4444;
+      --critical-soft: rgba(239, 68, 68, 0.16);
+      --high: #f97316;
+      --high-soft: rgba(249, 115, 22, 0.16);
+      --medium: #eab308;
+      --medium-soft: rgba(234, 179, 8, 0.16);
+      --low: #22c55e;
+      --low-soft: rgba(34, 197, 94, 0.16);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --radius: 12px;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #dfe6f1;
+      --text: #0f172a;
+      --text-muted: #5b6b82;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand .meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--accent); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .kpi-critical .kpi-value { color: var(--critical); }
+    .kpi-high .kpi-value { color: var(--high); }
+    .kpi-accent .kpi-value { color: var(--accent); }
+    .kpi-purple .kpi-value { color: var(--purple); }
+
+    /* Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .panel-header a {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--critical);
+      display: inline-block;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px var(--critical-soft);
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 10px;
+    }
+
+    .feed-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      cursor: pointer;
+      min-width: 0;
+      transition: border-color 0.15s;
+    }
+    .feed-card:hover { border-color: var(--accent); }
+    .feed-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+      min-width: 0;
+    }
+    .feed-cve {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .feed-date {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .feed-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0 32px 0 34px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .search-clear:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .toolbar-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s, color 0.15s, background 0.15s, opacity 0.15s;
+    }
+    .action-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .action-btn.ghost {
+      background: transparent;
+      color: var(--text-muted);
+    }
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .toolbar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .filter-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .select-group, .chip-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .filter-select-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0 10px 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+    .filter-select-btn:hover { border-color: var(--accent); }
+    .filter-select-btn:focus-visible,
+    .filter-dropdown.open .filter-select-btn {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .filter-select-btn.is-filtered {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .filter-chevron {
+      width: 12px;
+      height: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .filter-select-btn.is-filtered .filter-chevron { color: var(--accent); }
+    .filter-dropdown.open .filter-chevron { transform: rotate(180deg); }
+
+    .filter-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 100%;
+      width: max-content;
+      max-width: 240px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: var(--shadow);
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .filter-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s;
+    }
+    .filter-option:hover {
+      background: var(--surface-2);
+    }
+    .filter-option.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .opt-check {
+      width: 12px;
+      height: 12px;
+      opacity: 0;
+      flex-shrink: 0;
+    }
+    .filter-option.active .opt-check { opacity: 1; }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .toggle-chip:hover { border-color: var(--accent); color: var(--text); }
+    .toggle-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+    .toggle-chip.active .chip-dot { opacity: 1; }
+
+    @media (max-width: 720px) {
+      .filter-divider { display: none; }
+      .toolbar-actions { width: 100%; justify-content: space-between; }
+    }
+
+    .asset-group-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      vertical-align: middle;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .asset-group-link:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cve-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .cve-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .asset-cve-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .asset-cve-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .asset-cve-card:hover { border-color: var(--accent); }
+    .asset-cve-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .drawer-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .drawer-back-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    tbody tr:hover { background: var(--surface-2); }
+
+    .cve-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .b-critical { background: var(--critical-soft); color: var(--critical); }
+    .b-high { background: var(--high-soft); color: var(--high); }
+    .b-medium { background: var(--medium-soft); color: var(--medium); }
+    .b-low { background: var(--low-soft); color: var(--low); }
+    .b-kev { background: var(--critical); color: #fff; }
+    .b-poc { background: var(--purple-soft); color: var(--purple); }
+    .b-sub { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .b-new24 { background: var(--low-soft); color: var(--low); font-weight: 600; }
+    .b-upd24 { background: var(--high-soft); color: var(--high); font-weight: 600; }
+    .b-status { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .b-noncve { background: transparent; border: 1px dashed var(--border); color: var(--text-muted); font-weight: 600; }
+    .b-itw { background: var(--medium-soft); border: 1px solid rgba(234, 179, 8, 0.32); color: var(--medium); font-weight: 700; }
+
+    .vuln-title { font-weight: 600; margin-bottom: 3px; overflow-wrap: anywhere; }
+    .vuln-sub { font-size: 12px; color: var(--text-muted); }
+    .nowrap { white-space: nowrap; }
+
+    .cvss-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Subscriptions View */
+    .subs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .sub-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+    .sub-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .sub-head > div { min-width: 0; }
+    .sub-head .badge { flex-shrink: 0; }
+    .sub-name { font-size: 15px; font-weight: 700; }
+    .sub-cat { font-size: 12px; color: var(--text-muted); }
+    .kw-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .kw-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .sub-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .sub-jump { white-space: nowrap; flex-shrink: 0; }
+
+    /* Timeline */
+    .timeline-list {
+      position: relative;
+      padding-left: 24px;
+    }
+    .timeline-list::before {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tl-item {
+      position: relative;
+      padding-bottom: 16px;
+    }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -21px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+    }
+    .tl-dot.KEV_ADDED { background: var(--critical); }
+    .tl-dot.POC_PUBLIC { background: var(--purple); }
+    .tl-dot.PATCH_RELEASED { background: var(--low); }
+    .tl-dot.PUBLISHED, .tl-dot.DISCOVERED { background: var(--text-muted); }
+    .tl-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tl-meta strong, .tl-cve-jump { white-space: nowrap; }
+    .tl-date {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      white-space: nowrap;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .tl-date.KEV_ADDED {
+      background: var(--critical-soft);
+      border-color: rgba(239, 68, 68, 0.28);
+      color: var(--critical);
+    }
+    .tl-date.POC_PUBLIC {
+      background: var(--purple-soft);
+      border-color: rgba(168, 85, 247, 0.28);
+      color: var(--purple);
+    }
+    .tl-date.PATCH_RELEASED {
+      background: var(--low-soft);
+      border-color: rgba(34, 197, 94, 0.28);
+      color: var(--low);
+    }
+    .tl-date.UPDATE, .tl-date.STATUS_CHANGE, .tl-date.SCORE_CHANGE {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.26);
+      color: var(--accent);
+    }
+    .tl-title { font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+    .tl-detail { font-size: 12.5px; color: var(--text-muted); }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(650px, 100vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .drawer-head > div { min-width: 0; flex: 1; }
+
+    .drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5.5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .action-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .drawer-section { margin-bottom: 18px; }
+
+    .drawer-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .drawer-sec-head h3 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin: 0;
+      min-width: 0;
+    }
+
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .copy-btn.copied {
+      border-color: var(--low);
+      color: var(--low);
+      background: var(--low-soft);
+    }
+
+    .info-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+    .pre-line { white-space: pre-line; }
+
+    .prompt-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      max-height: 240px;
+      overflow-y: auto;
+      color: var(--text);
+    }
+
+    .ref-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      word-break: break-all;
+    }
+    .ref-list li { margin-bottom: 5px; }
+
+    /* Dedicated Print / PDF Report Layout */
+    #print-report { display: none; }
+
+    @media print {
+      @page { size: A4; margin: 0; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+        font-size: 11.5px;
+        line-height: 1.65;
+      }
+      .container, .drawer-backdrop { display: none !important; }
+      #print-report {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .pr-sheet {
+        width: 100%;
+        border-collapse: collapse;
+        border-spacing: 0;
+        table-layout: fixed;
+      }
+      .pr-sheet thead { display: table-header-group; }
+      .pr-sheet tfoot { display: table-footer-group; }
+      .pr-sheet td {
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+      }
+      .pr-sheet tbody tr:hover { background: transparent !important; }
+      .pr-page-margin-top { height: 14mm; }
+      .pr-page-margin-bottom { height: 14mm; }
+      .pr-sheet td.pr-sheet-body { padding: 0 15mm !important; }
+      .pr-banner {
+        border-top: 4px solid #2563eb;
+        background: #f8fafc;
+        border-radius: 0 0 10px 10px;
+        border-left: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .pr-banner.sev-CRITICAL { border-top-color: #dc2626; }
+      .pr-banner.sev-HIGH { border-top-color: #ea580c; }
+      .pr-banner.sev-MEDIUM { border-top-color: #ca8a04; }
+      .pr-banner.sev-LOW { border-top-color: #16a34a; }
+      .pr-eyebrow {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: #64748b;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .pr-cve {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 22px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 4px;
+        letter-spacing: -0.02em;
+      }
+      .pr-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 10px;
+      }
+      .pr-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+      .pr-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .pr-pill-kev { background: #dc2626; color: #ffffff; }
+      .pr-pill-poc { background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; }
+      .pr-pill-status { background: #e2e8f0; color: #334155; }
+      .pr-pill-noncve { background: #ffedd5; color: #c2410c; border: 1px solid #fdba74; }
+      .pr-score-card {
+        min-width: 96px;
+        text-align: center;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .pr-score-card.sev-CRITICAL { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+      .pr-score-card.sev-HIGH { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+      .pr-score-card.sev-MEDIUM { background: #fefce8; border-color: #fef08a; color: #a16207; }
+      .pr-score-card.sev-LOW { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+      .pr-score-num {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+      .pr-score-label {
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        margin-top: 3px;
+      }
+      .pr-meta-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .pr-meta-cell {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        padding: 8px 10px;
+      }
+      .pr-meta-k { font-size: 9.5px; color: #64748b; font-weight: 600; margin-bottom: 2px; }
+      .pr-meta-v { font-size: 11.5px; color: #0f172a; font-weight: 600; word-break: break-word; }
+      .pr-section { margin-bottom: 15px; break-inside: avoid; }
+      .pr-sec-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .pr-sec-bar {
+        width: 3px;
+        height: 13px;
+        border-radius: 2px;
+        background: #2563eb;
+        display: inline-block;
+      }
+      .pr-prose { color: #1e293b; padding: 2px 0 0 9px; white-space: pre-line; }
+      .pr-callout-warn {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-left: 3.5px solid #d97706;
+        border-radius: 7px;
+        padding: 10px 13px;
+        color: #451a03;
+        white-space: pre-line;
+      }
+      .pr-callout-fix {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-left: 3.5px solid #16a34a;
+        border-radius: 7px;
+        padding: 10px 13px;
+        color: #14532d;
+        white-space: pre-line;
+      }
+      .pr-callout-mit {
+        background: #ecfeff;
+        border: 1px solid #a5f3fc;
+        border-left: 3.5px solid #0891b2;
+        border-radius: 7px;
+        padding: 10px 13px;
+        color: #164e63;
+        white-space: pre-line;
+      }
+      .pr-callout-hunt {
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        border-left: 3.5px solid #4f46e5;
+        border-radius: 7px;
+        padding: 10px 13px;
+        color: #1e1b4b;
+        white-space: pre-line;
+      }
+      .pr-callout-neutral {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 7px;
+        padding: 9px 13px;
+        color: #1e293b;
+      }
+      .pr-tl { position: relative; padding-left: 20px; margin-top: 6px; }
+      .pr-tl::before {
+        content: "";
+        position: absolute;
+        left: 5px;
+        top: 6px;
+        bottom: 6px;
+        width: 1.5px;
+        background: #cbd5e1;
+      }
+      .pr-tl-item { position: relative; padding-bottom: 10px; break-inside: avoid; }
+      .pr-tl-item:last-child { padding-bottom: 0; }
+      .pr-tl-dot {
+        position: absolute;
+        left: -19px;
+        top: 5px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #2563eb;
+        border: 2px solid #ffffff;
+      }
+      .pr-tl-dot.KEV_ADDED { background: #dc2626; }
+      .pr-tl-dot.POC_PUBLIC { background: #9333ea; }
+      .pr-tl-dot.PATCH_RELEASED { background: #16a34a; }
+      .pr-tl-head { font-size: 11.5px; color: #0f172a; }
+      .pr-tl-date {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10.5px;
+        color: #475569;
+        font-weight: 700;
+        margin-right: 6px;
+        white-space: nowrap;
+      }
+      .pr-tl-detail { font-size: 11px; color: #475569; margin-top: 2px; }
+      .pr-refs {
+        margin: 0;
+        padding-left: 18px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        color: #334155;
+        word-break: break-all;
+      }
+      .pr-refs li { margin-bottom: 4px; }
+      .pr-footer {
+        margin-top: 20px;
+        padding-top: 8px;
+        border-top: 1px solid #e2e8f0;
+        font-size: 9.5px;
+        color: #64748b;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .pr-footer span { white-space: nowrap; }
+    }
+
+    .archive-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .archive-months {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .month-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .month-chip:hover { border-color: var(--accent); color: var(--text); }
+    .month-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .month-chip .chip-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .load-more-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .notice-box {
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">VT</div>
+        <div>
+          <h1>安全漏洞情报看板</h1>
+          <div class="meta" id="generated-meta">加载中...</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="overview">漏洞列表</button>
+          <button class="tab-btn" data-tab="timeline">进展时间线</button>
+          <button class="tab-btn" data-tab="subscriptions">订阅规则</button>
+          <button class="tab-btn" data-tab="archive">历史归档</button>
+        </div>
+        <button class="icon-btn" id="theme-toggle" title="切换外观：自动 / 浅色 / 深色">外观：自动</button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <!-- Tab 1: Overview -->
+    <section id="tab-overview">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title"><span class="pulse-dot"></span>最新进展快讯</h2>
+          <a href="javascript:void(0)" id="link-all-timeline" style="font-size:12px;font-weight:600">查看完整时间线 →</a>
+        </div>
+        <div class="feed-grid" id="recent-feed"></div>
+      </div>
+
+      <div class="panel" id="vuln-list-panel">
+        <div class="toolbar">
+          <div class="toolbar-top">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <input type="text" id="search-input" class="search-input" placeholder="检索编号、组件名、CPE/PURL、利用条件或排查关键词..." />
+              <button type="button" id="search-clear" class="search-clear hidden" title="清空检索词" aria-label="清空检索词">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+            <div class="toolbar-actions">
+              <div class="segmented" id="view-segmented" role="group" aria-label="列表视图模式">
+                <button type="button" class="seg-btn active" data-view="vuln">按漏洞</button>
+                <button type="button" class="seg-btn" data-view="asset">按资产</button>
+              </div>
+              <span id="list-count" class="count-pill"></span>
+              <button type="button" class="action-btn ghost" id="chip-reset">重置筛选</button>
+              <button type="button" class="action-btn" id="btn-export-batch-json" title="导出当前筛选结果">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 2.5V10M8 10L5 7M8 10L11 7M3 13.5H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                导出 JSON
+              </button>
+            </div>
+          </div>
+
+          <div class="toolbar-filters">
+            <div class="segmented" id="vector-segmented" role="group" aria-label="攻击向量筛选">
+              <button type="button" class="seg-btn active" data-vector="REMOTE">远程利用</button>
+              <button type="button" class="seg-btn" data-vector="ALL">全部方式</button>
+              <button type="button" class="seg-btn" data-vector="NON_REMOTE">本地与邻接</button>
+            </div>
+
+            <span class="filter-divider" aria-hidden="true"></span>
+
+            <div class="select-group">
+              <div class="filter-dropdown" id="sev-dropdown" data-state-key="sev" data-prefix="严重度">
+                <button type="button" class="filter-select-btn" id="sev-filter-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="filter-select-label">全部严重度</span>
+                  <svg class="filter-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="filter-menu hidden" role="listbox">
+                  <button type="button" class="filter-option active" data-value="" data-label="全部严重度"><span>全部严重度</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="CRITICAL" data-label="严重"><span>严重</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="HIGH" data-label="高危"><span>高危</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="MEDIUM" data-label="中危"><span>中危</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="LOW" data-label="低危"><span>低危</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+              </div>
+
+              <div class="filter-dropdown" id="status-dropdown" data-state-key="status" data-prefix="状态">
+                <button type="button" class="filter-select-btn" id="status-filter-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="filter-select-label">全部状态</span>
+                  <svg class="filter-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="filter-menu hidden" role="listbox">
+                  <button type="button" class="filter-option active" data-value="" data-label="全部状态"><span>全部状态</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="EXPLOITED" data-label="在野利用"><span>在野利用</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="POC_PUBLIC" data-label="公开 PoC"><span>公开 PoC</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="PATCHED" data-label="已有补丁"><span>已有补丁</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="NEW" data-label="新收录"><span>新收录</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+              </div>
+
+              <div class="filter-dropdown hidden" id="sub-dropdown" data-state-key="sub" data-prefix="订阅">
+                <button type="button" class="filter-select-btn" id="sub-filter-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="filter-select-label">全部订阅分类</span>
+                  <svg class="filter-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="filter-menu hidden" id="sub-filter-menu" role="listbox">
+                  <button type="button" class="filter-option active" data-value="" data-label="全部订阅分类"><span>全部订阅分类</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <span class="filter-divider" aria-hidden="true"></span>
+
+            <div class="chip-group">
+              <button type="button" class="toggle-chip" id="chip-kev"><span class="chip-dot"></span>仅看 KEV</button>
+              <button type="button" class="toggle-chip" id="chip-poc"><span class="chip-dot"></span>仅看 PoC</button>
+              <button type="button" class="toggle-chip" id="chip-new-24h"><span class="chip-dot"></span>近 24 小时新增</button>
+              <button type="button" class="toggle-chip" id="chip-updated-24h"><span class="chip-dot"></span>近 24 小时进展</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead id="vuln-thead">
+              <tr>
+                <th style="width:185px">编号 / 分级</th>
+                <th>漏洞与受影响组件</th>
+                <th style="width:155px">来源分类</th>
+                <th style="width:95px">CVSS</th>
+                <th style="width:105px">当前状态</th>
+                <th style="width:230px">最新进展</th>
+              </tr>
+            </thead>
+            <tbody id="vuln-tbody"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state hidden">当前筛选条件下无匹配漏洞。</div>
+        </div>
+        <div id="active-archive-hint" class="archive-footer-bar hidden"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Full Timeline -->
+    <section id="tab-timeline" class="hidden">
+      <div class="panel">
+        <div class="panel-header" style="flex-wrap:wrap;gap:10px">
+          <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+            <h2 class="panel-title">全量漏洞进展时间线</h2>
+            <span id="timeline-subtitle" style="font-size:12px;color:var(--text-muted)">保留近 7 天进展事件，按时间倒序每页显示 50 条</span>
+          </div>
+          <div class="segmented" id="timeline-mode-segmented" role="group" aria-label="进展事件筛选">
+            <button type="button" class="seg-btn active" data-tl-mode="all">全部事件</button>
+            <button type="button" class="seg-btn" data-tl-mode="substantive">仅看实质进展</button>
+          </div>
+        </div>
+        <div class="timeline-list" id="full-timeline"></div>
+        <div id="timeline-pagination" class="load-more-wrap hidden">
+          <button type="button" class="action-btn" id="btn-timeline-prev">上一页</button>
+          <span id="timeline-page-info" style="font-size:12.5px;color:var(--text-muted);font-variant-numeric:tabular-nums"></span>
+          <button type="button" class="action-btn" id="btn-timeline-next">下一页</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Subscriptions -->
+    <section id="tab-subscriptions" class="hidden">
+      <div class="subs-grid" id="subs-grid"></div>
+    </section>
+
+    <!-- Tab 4: Monthly Archive -->
+    <section id="tab-archive" class="hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">历史归档漏洞库</h2>
+          <span id="archive-subtitle" class="vuln-sub">超过 30 天且无近期进展的漏洞按月拆分保存</span>
+        </div>
+
+        <div id="archive-notice" class="notice-box hidden"></div>
+        <div class="archive-months" id="archive-months"></div>
+
+        <div class="toolbar">
+          <div class="toolbar-top">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <input type="text" id="archive-search-input" class="search-input" placeholder="在当前已加载的归档月份中检索编号、组件名或关键词..." />
+            </div>
+            <div class="toolbar-actions">
+              <div class="filter-dropdown" id="archive-sev-dropdown" data-archive-key="sev" data-prefix="严重度">
+                <button type="button" class="filter-select-btn" id="archive-sev-btn" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="filter-select-label">全部严重度</span>
+                  <svg class="filter-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+                <div class="filter-menu hidden" role="listbox">
+                  <button type="button" class="filter-option active" data-value="" data-label="全部严重度"><span>全部严重度</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="CRITICAL" data-label="严重"><span>严重</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="HIGH" data-label="高危"><span>高危</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="MEDIUM" data-label="中危"><span>中危</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                  <button type="button" class="filter-option" data-value="LOW" data-label="低危"><span>低危</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                </div>
+              </div>
+              <span id="archive-count" class="count-pill"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:185px">编号 / 分级</th>
+                <th>漏洞与受影响组件</th>
+                <th style="width:155px">披露日期</th>
+                <th style="width:95px">CVSS</th>
+                <th style="width:105px">当前状态</th>
+                <th style="width:230px">最新进展</th>
+              </tr>
+            </thead>
+            <tbody id="archive-tbody"></tbody>
+          </table>
+          <div id="archive-empty" class="empty-state hidden">当前归档条件下暂无记录。</div>
+        </div>
+        <div id="archive-load-more-wrap" class="load-more-wrap hidden">
+          <button type="button" class="action-btn" id="btn-archive-more">展开加载更多</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Detail Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop">
+    <div class="drawer" id="drawer-content"></div>
+  </div>
+
+  <!-- Print / PDF Export Container -->
+  <div id="print-report"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    const DATA = window.VULN_TRACKER_DATA || { vulnerabilities: [], recent_events: [], watchlist: { subscriptions: [] }, runs: [] };
+    const SUB_MAP = Object.fromEntries((DATA.watchlist?.subscriptions || []).map(s => [s.id, s]));
+
+    const state = {
+      view: "vuln",
+      search: "",
+      vector: "REMOTE",
+      sub: "",
+      sev: "",
+      status: "",
+      onlyKev: false,
+      onlyPoc: false,
+      onlyNew24h: false,
+      onlyUpdated24h: false,
+    };
+    const VALID_TABS = new Set(["overview", "timeline", "subscriptions", "archive"]);
+    const TIMELINE_PAGE_SIZE = 50;
+    const timelineState = {
+      mode: "all",
+      page: 1,
+    };
+    const ARCHIVE_PAGE_SIZE = 50;
+    const archiveCache = new Map();
+    const archiveState = {
+      month: "",
+      search: "",
+      sev: "",
+      limit: ARCHIVE_PAGE_SIZE,
+    };
+    let activeTab = "overview";
+    let activeDrawerCve = "";
+    let activeAssetKey = "";
+    let lastAssetContext = "";
+    let isRestoringUrlState = false;
+
+    const VECTOR_LABELS = {
+      NETWORK: "远程利用",
+      ADJACENT: "邻接网络",
+      LOCAL: "本地利用",
+      PHYSICAL: "物理接触",
+    };
+
+    const STATUS_LABELS = {
+      EXPLOITED: "在野利用",
+      POC_PUBLIC: "公开 PoC",
+      PATCHED: "已有补丁",
+      NEW: "新收录",
+      IGNORED: "已忽略",
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function safeUrl(url) {
+      const raw = String(url ?? "").trim();
+      try {
+        const parsed = new URL(raw);
+        return parsed.protocol === "http:" || parsed.protocol === "https:" ? raw : "#";
+      } catch {
+        return "#";
+      }
+    }
+
+    function formatNumberedText(str) {
+      let s = String(str ?? "").trim();
+      if (!s) return "";
+      // 冒号后紧跟第 1 条序号时换行（如“无法升级时：1. ...”或“：① ...”）
+      s = s.replace(/([：:])\s*(?=(?:1\.(?!\d)|1、|[（(]1[）)]|①))/g, "$1\n");
+      // 分号/句号后接序号（含 ①②③）时换行，避免误切 4.0.32 等版本号
+      s = s.replace(/([；;。])\s*(?=(?:\d{1,2}\.(?!\d)|\d{1,2}、|[（(]\d{1,2}[）)]|[\u2460-\u2473]))/g, "$1\n");
+      // 若文本本身包含序号 1 或 ①，则空白后紧跟后续序号也自动换行
+      if (/(?:^|[\s：:；;。])(?:1\.(?!\d)|1、|[（(]1[）)]|①)/.test(s)) {
+        s = s.replace(/([^\n\d])\s+(?=(?:[2-9]\.\s+|[1-9]\d\.\s+|[（(][2-9][）)]|[\u2461-\u2473]))/g, "$1\n");
+      }
+      return s;
+    }
+
+    function sevClass(sev) {
+      const s = (sev || "").toUpperCase();
+      if (s === "CRITICAL") return "b-critical";
+      if (s === "HIGH") return "b-high";
+      if (s === "MEDIUM") return "b-medium";
+      return "b-low";
+    }
+
+    function renderNonCveBadge(cveId) {
+      const id = String(cveId || "").trim().toUpperCase();
+      if (!id || id.startsWith("CVE-")) return "";
+      if (id.startsWith("ITW-") || id.startsWith("0DAY-")) {
+        return `<span class="badge b-itw">在野 0-Day</span>`;
+      }
+      if (id.startsWith("GHSA-")) {
+        return `<span class="badge b-noncve">GitHub 通告</span>`;
+      }
+      if (id.startsWith("CNVD-") || id.startsWith("CNNVD-") || id.startsWith("ZDI-")) {
+        return `<span class="badge b-noncve">非CVE 通告</span>`;
+      }
+      return `<span class="badge b-noncve">非CVE</span>`;
+    }
+
+    async function copyText(text, btnEl) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        if (btnEl) {
+          const orig = btnEl.textContent;
+          btnEl.textContent = "已复制";
+          btnEl.classList.add("copied");
+          setTimeout(() => {
+            btnEl.textContent = orig;
+            btnEl.classList.remove("copied");
+          }, 1500);
+        }
+      } catch (err) {
+        console.error("Copy failed:", err);
+      }
+    }
+
+    function hasConcreteVersionInfo(v) {
+      const av = String(v.affected_versions || "").trim();
+      if (!av) return false;
+      const lower = av.toLowerCase();
+      if (/^(?:-|n\/a|unknown|unspecified|待核实|待追踪|待补充)$/.test(lower)) return false;
+      if (av === `${v.product || ""} -`.trim()) return false;
+      if (/尚未公布|未公布|待追踪|待核实|待补充|prior to the latest|unspecified|unknown/i.test(av)) return false;
+      return /\d/.test(av) || /\b(?:subscription edition|classic)\b/i.test(av);
+    }
+
+    function hasConcreteHuntingInfo(v) {
+      const dh = String(v.detection_and_hunting || "").trim();
+      return Boolean(dh && !/^暂无|^请结合版本清单/.test(dh));
+    }
+
+    function buildAgentPrompt(v) {
+      if (v.agent_prompt && v.agent_prompt.trim()) {
+        return v.agent_prompt.trim();
+      }
+      const hasVer = hasConcreteVersionInfo(v);
+      const hasHunt = hasConcreteHuntingInfo(v);
+      const assetName = `${v.vendor || "未知"} ${v.product || "相关组件"}`.trim();
+      const lines = [
+        `你是一名企业安全运营应急响应智能体。请严格按「资产排查 -> 互联网暴露面核查 -> 入侵日志与 IOC 排查」三阶段递进顺序执行排查（任一阶段未命中则及时收敛）：`,
+        ``,
+        `【漏洞标识】${v.cve_id} — ${v.title}`,
+        `【厂商 / 组件】${v.vendor || "未知"} / ${v.product || "未知"}`,
+        `【严重度 / 状态】${v.severity || "未知"} (CVSS: ${v.cvss != null ? v.cvss.toFixed(1) : "N/A"}) | 当前状态: ${STATUS_LABELS[v.status] || v.status}${v.is_kev ? " | CISA KEV 确认在野利用" : ""}${v.poc_available ? " | 存在公开 PoC" : ""}`,
+        ...((v.poc_urls || []).length ? [`【公开 PoC 与检测参考】${v.poc_urls.join(" , ")}`] : []),
+        ...(v.cpe_purl ? [`【资产标识 CPE/PURL】${v.cpe_purl}`] : []),
+        `【受影响版本】${hasVer ? v.affected_versions : "官方尚未披露精确受影响版本范围（本次优先清点相关资产存在性与实际运行版本）"}`,
+        ...(v.exploit_conditions ? [`【利用前置条件】${v.exploit_conditions}`] : []),
+        ...(hasHunt ? [`【检测与失陷排查指引】`, v.detection_and_hunting] : []),
+        ``,
+      ];
+
+      if (!hasVer) {
+        lines.push(
+          `当前漏洞缺少精确受影响版本信息，请优先开展相关资产与暴露面清点，按以下步骤递进执行：`,
+          `1. 相关资产排查：在 CMDB / 资产测绘 / 云资产清单中排查企业内部是否部署了 ${assetName} 相关实例，统计所有实例的精确版本与所属业务；若未检出相关资产，直接结束排查并记录无影响；`,
+          `2. 互联网暴露面核查：针对阶段 1 检出的相关资产，核查是否暴露于互联网（公网 IP、SLB/反代、端口映射）或跨网段可达；如存在非必要公网暴露，立即先行收敛访问控制策略，并对照厂商最新安全通告人工核实已部署版本是否受影响；`,
+          hasHunt
+            ? `3. 入侵日志与 IOC 排查：对已确认存在暴露面且版本尚未排除风险的实例，参考上述指引排查近期异常访问与入侵迹象；`
+            : `3. 暂缓定向入侵日志溯源：当前官方尚未公开具体 IOC 或日志特征，仅对已确认暴露的相关资产留存近期访问日志，待补充版本或 IOC 后再行定向溯源。`
+        );
+      } else {
+        lines.push(
+          `请依次调用 CMDB / 资产测绘 / SIEM / WAF / EDR 工具按以下三阶段递进执行并输出结构化结论：`,
+          `1. 受影响资产排查：核查企业内是否部署 ${assetName} 且版本落入上述受影响范围（注意剔除已 backport 修复或明确不受影响的分支）；若未检出受影响资产，直接结束排查并记录无影响；`,
+          `2. 互联网暴露面核查：仅针对阶段 1 命中的受影响资产，核查是否存在互联网暴露（公网 IP、SLB/反代、开放端口）以及是否满足利用前置条件；命中公网暴露的资产优先立即实施 ACL 收敛或临时缓解止血；`,
+          hasHunt
+            ? `3. 入侵日志与 IOC 排查：仅针对命中且存在暴露面/可达路径的资产，严格按上述【检测与失陷排查指引】回溯近 30 天 WAF/反代/主机日志，排查探测与入侵迹象；如发现失陷痕迹立即隔离并轮换密钥凭据；`
+            : `3. 入侵日志排查：仅针对命中且存在暴露面/可达路径的资产，结合组件访问日志与进程行为审计近 30 天异常请求与可疑配置变更，确认无异常后转入整改；`,
+          `4. 整改与闭环建议：按「立即止血（已暴露/疑似失陷）-> 优先升级（内网可达）-> 观察」输出整改工单，并明确修补后是否需同步调整配置或轮换密钥凭据。`
+        );
+      }
+      return lines.join("\n");
+    }
+
+    function renderMeta() {
+      const gen = DATA.generated_at ? DATA.generated_at.replace("T", " ").slice(0, 16) : "未知";
+      const lastRun = DATA.runs?.[0];
+      const delta = lastRun ? ` · 最近更新：新增 ${lastRun.new_count} / 进展变更 ${lastRun.updated_count}` : "";
+      document.getElementById("generated-meta").textContent = `数据更新时间：${gen}${delta}`;
+    }
+
+    function renderKPIs() {
+      const vulns = DATA.vulnerabilities || [];
+      const kevCount = vulns.filter(v => v.is_kev).length;
+      const pocCount = vulns.filter(v => v.poc_available).length;
+      const criticalCount = vulns.filter(v => v.severity === "CRITICAL").length;
+      const subsCount = (DATA.watchlist?.subscriptions || []).length;
+
+      const jumpToVulnList = (configureFn) => {
+        switchTab("overview");
+        resetFilters();
+        if (configureFn) configureFn();
+        syncControls();
+        renderTable();
+        const panel = document.getElementById("vuln-list-panel");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      const remoteCount = vulns.filter(v => (v.attack_vector || "").toUpperCase() === "NETWORK").length;
+      const archivedTotal = DATA.archive_meta?.total_archived || 0;
+      const activeSub = `远程利用 ${remoteCount} · 严重 ${criticalCount}${archivedTotal ? ` · 已归档 ${archivedTotal}` : ""}`;
+      const cards = [
+        { label: "活跃漏洞数", value: vulns.length, sub: activeSub, cls: "kpi-accent", action: () => jumpToVulnList(() => { state.vector = "ALL"; }) },
+        { label: "在野利用 (CISA KEV)", value: kevCount, sub: "确认活跃利用", cls: "kpi-critical", action: () => jumpToVulnList(() => { state.vector = "ALL"; state.onlyKev = true; }) },
+        { label: "存在公开 PoC", value: pocCount, sub: "已披露利用验证代码", cls: "kpi-purple", action: () => jumpToVulnList(() => { state.vector = "ALL"; state.onlyPoc = true; }) },
+        { label: "进展追踪事件", value: (DATA.recent_events || []).length, sub: `近 ${DATA.timeline_window_days || 7} 天补丁 / PoC / KEV 变更`, cls: "kpi-high", action: () => switchTab("timeline") },
+        { label: "订阅组件规则", value: subsCount, sub: DATA.watchlist?.settings?.always_include_kev ? "已启用全局在野情报兜底" : "仅匹配已订阅组件", cls: "", action: () => switchTab("subscriptions") },
+      ];
+
+      const grid = document.getElementById("kpi-grid");
+      grid.innerHTML = cards.map((c, idx) => `
+        <div class="kpi-card ${c.cls}" data-kpi="${idx}">
+          <div class="kpi-label">${escapeHtml(c.label)}</div>
+          <div class="kpi-value">${c.value}</div>
+          <div class="kpi-sub">${escapeHtml(c.sub)}</div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".kpi-card").forEach((el, idx) => {
+        el.addEventListener("click", cards[idx].action);
+      });
+    }
+
+    function renderRecentFeed() {
+      const allEvents = DATA.recent_events || [];
+      const substantive = allEvents.filter(ev => ev.event_type !== "PUBLISHED");
+      const events = (substantive.length >= 3 ? substantive : allEvents).slice(0, 3);
+      const el = document.getElementById("recent-feed");
+      if (!events.length) {
+        el.innerHTML = `<div class="empty-state">暂无进展记录</div>`;
+        return;
+      }
+      el.innerHTML = events.map(ev => `
+        <div class="feed-card" data-cve="${escapeHtml(ev.cve_id)}">
+          <div class="feed-top">
+            <span class="feed-cve" title="${escapeHtml(ev.cve_id)} · ${escapeHtml(ev.product || "")}">${escapeHtml(ev.cve_id)} · ${escapeHtml(ev.product || "")}</span>
+            <span class="feed-date">${escapeHtml(ev.event_date)}</span>
+          </div>
+          <div class="feed-title" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</div>
+        </div>
+      `).join("");
+
+      el.querySelectorAll(".feed-card").forEach(card => {
+        card.addEventListener("click", () => openDrawer(card.dataset.cve));
+      });
+    }
+
+    function populateSubFilter() {
+      const dd = document.getElementById("sub-dropdown");
+      const menu = document.getElementById("sub-filter-menu");
+      const subs = DATA.watchlist?.subscriptions || [];
+      dd.classList.toggle("hidden", subs.length === 0);
+      subs.forEach(s => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-option";
+        btn.dataset.value = s.id;
+        btn.dataset.label = s.name;
+        btn.innerHTML = `<span>${escapeHtml(s.name)} · ${escapeHtml(s.priority)}</span><svg class="opt-check" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2L5 8.7L9.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        menu.appendChild(btn);
+      });
+    }
+
+    function getWindow24hCutoffMs() {
+      const refMs = Date.parse(DATA.generated_at || "") || Date.now();
+      return refMs - 24 * 60 * 60 * 1000;
+    }
+
+    function isNew24h(v) {
+      const firstMs = Date.parse(v.first_seen_at || "");
+      return !Number.isNaN(firstMs) && firstMs >= getWindow24hCutoffMs();
+    }
+
+    function isUpdated24h(v) {
+      const cutoff = getWindow24hCutoffMs();
+      const lastMs = Date.parse(v.last_updated_at || "");
+      const firstMs = Date.parse(v.first_seen_at || "");
+      if (Number.isNaN(lastMs) || lastMs < cutoff) return false;
+      if (v.has_recent_update) return true;
+      return !Number.isNaN(firstMs) && lastMs > firstMs;
+    }
+
+    function filteredVulns() {
+      const q = state.search.trim().toLowerCase();
+      return (DATA.vulnerabilities || []).filter(v => {
+        const av = (v.attack_vector || "").toUpperCase();
+        if (state.vector === "REMOTE" && av !== "NETWORK") return false;
+        if (state.vector === "NON_REMOTE" && av === "NETWORK") return false;
+        if (state.sub && !(v.matched_subs || []).includes(state.sub)) return false;
+        if (state.sev && v.severity !== state.sev) return false;
+        if (state.status && v.status !== state.status) return false;
+        if (state.onlyKev && !v.is_kev) return false;
+        if (state.onlyPoc && !v.poc_available) return false;
+        if (state.onlyNew24h && !isNew24h(v)) return false;
+        if (state.onlyUpdated24h && !isUpdated24h(v)) return false;
+        if (q) {
+          const blob = [v.cve_id, v.title, v.vendor, v.product, v.summary, v.affected_versions, v.exploit_conditions, v.detection_and_hunting, v.cpe_purl].join(" ").toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    const SEVERITY_RANK = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
+
+    function uniqueStrings(arr) {
+      const seen = new Set();
+      const out = [];
+      for (const raw of arr) {
+        const s = String(raw || "").trim();
+        if (!s || seen.has(s)) continue;
+        seen.add(s);
+        out.push(s);
+      }
+      return out;
+    }
+
+    function aggregateByAsset(rows) {
+      const map = new Map();
+      for (const v of rows) {
+        const key = v.asset_key || `${(v.vendor || "").toLowerCase()}--${(v.product || "").toLowerCase()}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            asset_key: key,
+            asset_label: v.asset_label || `${v.vendor || "未知"} · ${v.product || "未知"}`,
+            asset_vendor: v.asset_vendor || v.vendor || "未知",
+            asset_product: v.asset_product || v.product || "未知",
+            items: [],
+          });
+        }
+        map.get(key).items.push(v);
+      }
+
+      const groups = [];
+      for (const g of map.values()) {
+        g.items.sort((a, b) => {
+          if (Number(b.is_kev) !== Number(a.is_kev)) return Number(b.is_kev) - Number(a.is_kev);
+          if (Number(b.poc_available) !== Number(a.poc_available)) return Number(b.poc_available) - Number(a.poc_available);
+          return (b.cvss ?? 0) - (a.cvss ?? 0);
+        });
+        g.cveCount = g.items.length;
+        g.kevCount = g.items.filter(x => x.is_kev).length;
+        g.pocCount = g.items.filter(x => x.poc_available).length;
+        g.new24Count = g.items.filter(isNew24h).length;
+        g.updated24Count = g.items.filter(isUpdated24h).length;
+        g.recentCount = g.items.filter(x => x.has_recent_update).length;
+        g.maxCvss = g.items.reduce((m, x) => (x.cvss != null && x.cvss > m ? x.cvss : m), -1);
+        g.maxCvss = g.maxCvss >= 0 ? g.maxCvss : null;
+        g.maxEpss = g.items.reduce((m, x) => (x.epss != null && x.epss > m ? x.epss : m), -1);
+        g.maxEpss = g.maxEpss >= 0 ? g.maxEpss : null;
+        g.maxSeverity = g.items.reduce((best, x) => {
+          const cur = (x.severity || "LOW").toUpperCase();
+          return (SEVERITY_RANK[cur] || 0) > (SEVERITY_RANK[best] || 0) ? cur : best;
+        }, "LOW");
+        g.vectors = uniqueStrings(g.items.map(x => (x.attack_vector || "").toUpperCase()));
+        g.matchedSubs = uniqueStrings(g.items.flatMap(x => x.matched_subs || []));
+        g.affectedVersions = uniqueStrings(g.items.map(x => x.affected_versions));
+        g.cpePurls = uniqueStrings(g.items.map(x => x.cpe_purl));
+        g.remediations = uniqueStrings(g.items.map(x => x.remediation));
+        g.mitigations = uniqueStrings(g.items.map(x => x.mitigation));
+        g.exploitConditions = uniqueStrings(g.items.map(x => x.exploit_conditions));
+        g.huntingRules = uniqueStrings(g.items.map(x => x.detection_and_hunting));
+        g.pocUrls = uniqueStrings(g.items.flatMap(x => x.poc_urls || []));
+        g.references = uniqueStrings(g.items.flatMap(x => [x.official_url, ...(x.references || [])]));
+
+        let latest = null;
+        for (const x of g.items) {
+          const ev = x.timeline?.[0];
+          if (ev && (!latest || ev.event_date > latest.event_date)) {
+            latest = { ...ev, cve_id: x.cve_id };
+          }
+        }
+        g.latestEvent = latest;
+
+        if (g.kevCount > 0) g.riskStatus = "EXPLOITED";
+        else if (g.pocCount > 0) g.riskStatus = "POC_PUBLIC";
+        else if (g.items.every(x => x.status === "PATCHED")) g.riskStatus = "PATCHED";
+        else g.riskStatus = "NEW";
+
+        groups.push(g);
+      }
+
+      groups.sort((a, b) => {
+        if ((b.kevCount > 0) !== (a.kevCount > 0)) return (b.kevCount > 0) - (a.kevCount > 0);
+        if (b.kevCount !== a.kevCount) return b.kevCount - a.kevCount;
+        if ((b.pocCount > 0) !== (a.pocCount > 0)) return (b.pocCount > 0) - (a.pocCount > 0);
+        if ((b.recentCount > 0) !== (a.recentCount > 0)) return (b.recentCount > 0) - (a.recentCount > 0);
+        const cvssDiff = (b.maxCvss ?? 0) - (a.maxCvss ?? 0);
+        if (cvssDiff !== 0) return cvssDiff;
+        if (b.cveCount !== a.cveCount) return b.cveCount - a.cveCount;
+        return a.asset_label.localeCompare(b.asset_label);
+      });
+      return groups;
+    }
+
+    function renderTable() {
+      const allTotal = (DATA.vulnerabilities || []).length;
+      const rows = filteredVulns();
+      const thead = document.getElementById("vuln-thead");
+      const tbody = document.getElementById("vuln-tbody");
+      const empty = document.getElementById("empty-state");
+      const countEl = document.getElementById("list-count");
+
+      if (state.view === "asset") {
+        const groups = aggregateByAsset(rows);
+        if (countEl) countEl.textContent = `显示 ${groups.length} 个资产 · ${rows.length} 条漏洞`;
+        thead.innerHTML = `
+          <tr>
+            <th style="width:210px">受影响资产</th>
+            <th style="width:235px">关联漏洞</th>
+            <th style="width:145px">来源分类</th>
+            <th style="width:95px">最高 CVSS</th>
+            <th style="width:105px">综合状态</th>
+            <th>统一修复基线与最新进展</th>
+          </tr>
+        `;
+
+        if (!groups.length) {
+          tbody.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+
+        tbody.innerHTML = groups.map(g => {
+          const subBadges = g.matchedSubs.map(id => {
+            const name = SUB_MAP[id]?.name || id;
+            return `<span class="badge b-sub">${escapeHtml(name)}</span>`;
+          }).join("");
+          const avBadges = g.vectors.map(av => {
+            const lbl = VECTOR_LABELS[av];
+            return lbl ? `<span class="badge ${av === 'NETWORK' ? 'b-sub' : 'b-status'}">${escapeHtml(lbl)}</span>` : "";
+          }).join("");
+          const previewChips = g.items.slice(0, 3).map(x => `<span class="cve-chip">${escapeHtml(x.cve_id)}</span>`).join("");
+          const moreCount = g.cveCount > 3 ? `<span class="cve-chip">+${g.cveCount - 3}</span>` : "";
+          const primaryFix = g.remediations[0] || g.mitigations[0] || "";
+          return `
+            <tr data-asset="${escapeHtml(g.asset_key)}">
+              <td>
+                <div class="vuln-title">${escapeHtml(g.asset_label)}</div>
+                <div class="badge-row">
+                  <span class="badge ${sevClass(g.maxSeverity)}">${escapeHtml(g.maxSeverity)}</span>
+                  ${avBadges}
+                  ${g.kevCount ? `<span class="badge b-kev">KEV ${g.kevCount}</span>` : ""}
+                  ${g.pocCount ? `<span class="badge b-poc">PoC ${g.pocCount}</span>` : ""}
+                  ${g.new24Count ? `<span class="badge b-new24">24h新增 ${g.new24Count}</span>` : ""}
+                  ${g.updated24Count ? `<span class="badge b-upd24">24h进展 ${g.updated24Count}</span>` : ""}
+                </div>
+              </td>
+              <td>
+                <div style="font-weight:600;font-size:12.5px">共 ${g.cveCount} 个漏洞</div>
+                <div class="cve-chip-list">${previewChips}${moreCount}</div>
+              </td>
+              <td><div class="badge-row" style="margin-top:0">${subBadges || '<span class="vuln-sub">全局在野情报</span>'}</div></td>
+              <td>
+                <div class="cvss-box">${g.maxCvss != null ? g.maxCvss.toFixed(1) : "N/A"}</div>
+                ${g.maxEpss != null ? `<div class="vuln-sub nowrap">EPSS ${(g.maxEpss * 100).toFixed(1)}%</div>` : ""}
+              </td>
+              <td><span class="badge b-status">${escapeHtml(STATUS_LABELS[g.riskStatus] || g.riskStatus)}</span></td>
+              <td>
+                ${primaryFix ? `<div style="font-size:12.5px;font-weight:500">${escapeHtml(primaryFix.length > 96 ? primaryFix.slice(0, 96) + "..." : primaryFix)}</div>` : ""}
+                ${g.latestEvent ? `<div class="vuln-sub" style="margin-top:3px">${escapeHtml(g.latestEvent.event_date)} · ${escapeHtml(g.latestEvent.title)}</div>` : ""}
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("tr").forEach(tr => {
+          tr.addEventListener("click", () => openAssetDrawer(tr.dataset.asset));
+        });
+        return;
+      }
+
+      if (countEl) countEl.textContent = `显示 ${rows.length} / ${allTotal} 条`;
+      thead.innerHTML = `
+        <tr>
+          <th style="width:185px">编号 / 分级</th>
+          <th>漏洞与受影响组件</th>
+          <th style="width:155px">来源分类</th>
+          <th style="width:95px">CVSS</th>
+          <th style="width:105px">当前状态</th>
+          <th style="width:230px">最新进展</th>
+        </tr>
+      `;
+
+      if (!rows.length) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const assetCounts = new Map();
+      for (const v of rows) {
+        const k = v.asset_key || "";
+        if (k) assetCounts.set(k, (assetCounts.get(k) || 0) + 1);
+      }
+
+      tbody.innerHTML = rows.map(v => {
+        const latestEv = v.timeline?.[0];
+        const subBadges = (v.matched_subs || []).map(id => {
+          const name = SUB_MAP[id]?.name || id;
+          return `<span class="badge b-sub">${escapeHtml(name)}</span>`;
+        }).join("");
+
+        const av = (v.attack_vector || "").toUpperCase();
+        const avLabel = VECTOR_LABELS[av] || "";
+        const peerCount = assetCounts.get(v.asset_key) || 0;
+        const peerTag = peerCount >= 2
+          ? `<button type="button" class="asset-group-link" data-asset-jump="${escapeHtml(v.asset_key)}" title="查看该资产全部聚合漏洞">同资产 ${peerCount} 项</button>`
+          : "";
+        return `
+          <tr data-cve="${escapeHtml(v.cve_id)}">
+            <td>
+              <span class="cve-link">${escapeHtml(v.cve_id)}</span>
+              <div class="badge-row">
+                <span class="badge ${sevClass(v.severity)}">${escapeHtml(v.severity)}</span>
+                ${avLabel ? `<span class="badge ${av === 'NETWORK' ? 'b-sub' : 'b-status'}">${escapeHtml(avLabel)}</span>` : ""}
+                ${renderNonCveBadge(v.cve_id)}
+                ${v.is_kev ? `<span class="badge b-kev">KEV</span>` : ""}
+                ${v.poc_available ? `<span class="badge b-poc">PoC</span>` : ""}
+                ${isNew24h(v) ? `<span class="badge b-new24">24h新增</span>` : ""}
+                ${isUpdated24h(v) ? `<span class="badge b-upd24">24h进展</span>` : ""}
+              </div>
+            </td>
+            <td>
+              <div class="vuln-title">${escapeHtml(v.title)}</div>
+              <div class="vuln-sub">${escapeHtml(v.vendor)} · ${escapeHtml(v.product)}${peerTag}</div>
+            </td>
+            <td><div class="badge-row" style="margin-top:0">${subBadges || '<span class="vuln-sub">全局在野情报</span>'}</div></td>
+            <td>
+              <div class="cvss-box">${v.cvss != null ? v.cvss.toFixed(1) : "N/A"}</div>
+              ${v.epss != null ? `<div class="vuln-sub nowrap">EPSS ${(v.epss * 100).toFixed(1)}%</div>` : ""}
+            </td>
+            <td><span class="badge b-status">${escapeHtml(STATUS_LABELS[v.status] || v.status)}</span></td>
+            <td>
+              ${latestEv ? `
+                <div style="font-size:12px;font-weight:600">${escapeHtml(latestEv.title)}</div>
+                <div class="vuln-sub nowrap">${escapeHtml(latestEv.event_date)}</div>
+              ` : `<span class="vuln-sub">—</span>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".asset-group-link").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          openAssetDrawer(btn.dataset.assetJump);
+        });
+      });
+
+      tbody.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => openDrawer(tr.dataset.cve));
+      });
+    }
+
+    function renderFullTimeline() {
+      const allEvents = DATA.recent_events || [];
+      const substantiveCount = allEvents.filter(ev => ev.event_type !== "PUBLISHED").length;
+      const winDays = DATA.timeline_window_days || 7;
+      const subEl = document.getElementById("timeline-subtitle");
+      if (subEl) {
+        const cutoffText = DATA.timeline_cutoff_date ? `（${DATA.timeline_cutoff_date} 起）` : "";
+        subEl.textContent = `保留近 ${winDays} 天进展事件${cutoffText}，按时间倒序每页显示 ${TIMELINE_PAGE_SIZE} 条`;
+      }
+
+      document.querySelectorAll("#timeline-mode-segmented .seg-btn").forEach(btn => {
+        const mode = btn.dataset.tlMode;
+        btn.classList.toggle("active", mode === timelineState.mode);
+        btn.textContent = mode === "substantive" ? `仅看实质进展 (${substantiveCount})` : `全部事件 (${allEvents.length})`;
+      });
+
+      const filtered = timelineState.mode === "substantive"
+        ? allEvents.filter(ev => ev.event_type !== "PUBLISHED")
+        : allEvents;
+      const el = document.getElementById("full-timeline");
+      const pagerEl = document.getElementById("timeline-pagination");
+      const pageInfoEl = document.getElementById("timeline-page-info");
+      const prevBtn = document.getElementById("btn-timeline-prev");
+      const nextBtn = document.getElementById("btn-timeline-next");
+
+      if (!filtered.length) {
+        el.innerHTML = `<div class="empty-state">暂无匹配的进展记录</div>`;
+        if (pagerEl) pagerEl.classList.add("hidden");
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / TIMELINE_PAGE_SIZE));
+      if (timelineState.page > totalPages) timelineState.page = totalPages;
+      if (timelineState.page < 1) timelineState.page = 1;
+      const startIdx = (timelineState.page - 1) * TIMELINE_PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + TIMELINE_PAGE_SIZE);
+
+      el.innerHTML = pageItems.map(ev => `
+        <div class="tl-item">
+          <div class="tl-dot ${escapeHtml(ev.event_type)}"></div>
+          <div class="tl-meta">
+            <span class="tl-date ${escapeHtml(ev.event_type)}">${escapeHtml(ev.event_date)}</span>
+            <a href="javascript:void(0)" class="tl-cve-jump" data-cve="${escapeHtml(ev.cve_id)}">${escapeHtml(ev.cve_id)}</a>
+            <span>${escapeHtml(ev.product || "")}</span>
+            <span class="badge ${sevClass(ev.severity)}">${escapeHtml(ev.severity)}</span>
+          </div>
+          <div class="tl-title">${escapeHtml(ev.title)}</div>
+          <div class="tl-detail">${escapeHtml(ev.detail || "")}</div>
+        </div>
+      `).join("");
+
+      el.querySelectorAll(".tl-cve-jump").forEach(a => {
+        a.addEventListener("click", () => openDrawer(a.dataset.cve));
+      });
+
+      if (pagerEl && pageInfoEl && prevBtn && nextBtn) {
+        pagerEl.classList.toggle("hidden", filtered.length <= TIMELINE_PAGE_SIZE);
+        pageInfoEl.textContent = `第 ${timelineState.page} / ${totalPages} 页 · 显示 ${startIdx + 1}–${startIdx + pageItems.length} / 共 ${filtered.length} 条`;
+        prevBtn.disabled = timelineState.page <= 1;
+        nextBtn.disabled = timelineState.page >= totalPages;
+      }
+    }
+
+    function renderSubscriptions() {
+      const subs = DATA.watchlist?.subscriptions || [];
+      const vulns = DATA.vulnerabilities || [];
+      const el = document.getElementById("subs-grid");
+      if (!subs.length) {
+        el.innerHTML = `<div class="panel" style="grid-column:1/-1"><div class="empty-state">暂未配置自定义组件订阅，当前仅启用全局在野利用（KEV / 0-Day）告警规则。</div></div>`;
+        return;
+      }
+
+      el.innerHTML = subs.map(s => {
+        const hits = vulns.filter(v => (v.matched_subs || []).includes(s.id));
+        const kevHits = hits.filter(v => v.is_kev).length;
+        return `
+          <div class="sub-card">
+            <div class="sub-head">
+              <div>
+                <div class="sub-name">${escapeHtml(s.name)}</div>
+                <div class="sub-cat">${escapeHtml(s.category)} · 最低 CVSS ≥ ${s.min_cvss}</div>
+              </div>
+              <span class="badge ${s.priority === 'P0' ? 'b-critical' : 'b-sub'}">${escapeHtml(s.priority)}</span>
+            </div>
+            <div class="kw-list">
+              ${(s.keywords || []).map(k => `<span class="kw-tag">${escapeHtml(k)}</span>`).join("")}
+            </div>
+            <div class="sub-stats">
+              <span>当前命中：<strong>${hits.length}</strong> 条（在野利用 ${kevHits} 条）</span>
+              <a href="javascript:void(0)" class="sub-jump" data-sub="${escapeHtml(s.id)}">查看漏洞 →</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      el.querySelectorAll(".sub-jump").forEach(a => {
+        a.addEventListener("click", () => {
+          resetFilters();
+          state.sub = a.dataset.sub;
+          syncControls();
+          switchTab("overview");
+          renderTable();
+        });
+      });
+    }
+
+    function findVulnerability(cveId) {
+      const hit = (DATA.vulnerabilities || []).find(x => x.cve_id === cveId);
+      if (hit) return hit;
+      for (const items of archiveCache.values()) {
+        const found = items.find(x => x.cve_id === cveId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function openDrawer(cveId, fromAssetKey = "") {
+      const v = findVulnerability(cveId);
+      if (!v) return;
+      lastAssetContext = fromAssetKey || "";
+      activeAssetKey = "";
+
+      const agentPromptText = buildAgentPrompt(v);
+      const refsHtml = (v.references || []).length
+        ? `<ul class="ref-list">${v.references.map(r => `<li><a href="${escapeHtml(safeUrl(r))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r)}</a></li>`).join("")}</ul>`
+        : `<div class="vuln-sub">暂无参考链接</div>`;
+      const pocList = v.poc_urls || [];
+      const pocHtml = pocList.length
+        ? `<ul class="ref-list">${pocList.map(r => `<li><a href="${escapeHtml(safeUrl(r))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r)}</a></li>`).join("")}</ul>`
+        : "";
+
+      const tlHtml = (v.timeline || []).map(ev => `
+        <div class="tl-item">
+          <div class="tl-dot ${escapeHtml(ev.event_type)}"></div>
+          <div class="tl-meta">
+            <span class="tl-date ${escapeHtml(ev.event_type)}">${escapeHtml(ev.event_date)}</span>
+            <span>${escapeHtml(ev.event_type)}</span>
+          </div>
+          <div class="tl-title">${escapeHtml(ev.title)}</div>
+          <div class="tl-detail">${escapeHtml(ev.detail || "")}</div>
+          ${ev.source_url ? `<div style="margin-top:4px;font-size:12px"><a href="${escapeHtml(safeUrl(ev.source_url))}" target="_blank" rel="noopener noreferrer">来源链接 ↗</a></div>` : ""}
+        </div>
+      `).join("");
+
+      const fmtSummary = formatNumberedText(v.summary || "暂无");
+      const fmtConditions = formatNumberedText(v.exploit_conditions || "官方尚未披露具体利用前置条件（待补充）");
+      const fmtVersions = formatNumberedText(v.affected_versions || "官方尚未公布具体版本范围（待追踪）");
+      const fmtHunting = formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露，请先结合版本与暴露面核查。");
+      const fmtRemediation = formatNumberedText(v.remediation || "请及时升级官方安全补丁");
+      const fmtMitigation = formatNumberedText(v.mitigation || "暂无无需升级的临时缓解方案，请优先安排版本升级。");
+
+      const copyMap = {
+        summary: `【${v.cve_id}｜漏洞概要】\n${v.title}\n${fmtSummary}`,
+        conditions: `【${v.cve_id}｜漏洞利用条件】\n${fmtConditions}`,
+        versions: `【${v.cve_id}｜受影响版本】\n${fmtVersions}${v.cpe_purl ? `\n资产标识：${v.cpe_purl}` : ""}`,
+        hunting: `【${v.cve_id}｜防守排查与检测】\n${fmtHunting}`,
+        remediation: `【${v.cve_id}｜官方修复建议】\n${fmtRemediation}`,
+        mitigation: `【${v.cve_id}｜临时缓解措施】\n${fmtMitigation}`,
+        agent: agentPromptText,
+        timeline: `【${v.cve_id}｜进展时间线】\n` + (v.timeline || []).map(ev => `- ${ev.event_date} ${ev.title}${ev.detail ? `：${ev.detail}` : ""}`).join("\n"),
+        poc: `【${v.cve_id}｜公开 PoC 与检测参考】\n` + pocList.join("\n"),
+        refs: `【${v.cve_id}｜参考来源】\n` + [ ...(v.official_url ? [`官方披露页：${v.official_url}`] : []), ...(v.references || []) ].join("\n"),
+      };
+
+      const drawer = document.getElementById("drawer-content");
+      drawer.innerHTML = `
+        <div class="drawer-head">
+          <div>
+            ${lastAssetContext ? `<button type="button" class="drawer-back-btn" id="btn-back-asset">← 返回资产聚合</button>` : ""}
+            <div class="badge-row" style="margin:0 0 8px">
+              <span class="badge ${sevClass(v.severity)}">${escapeHtml(v.severity)}</span>
+              ${v.cvss != null ? `<span class="badge b-status">CVSS ${v.cvss.toFixed(1)}</span>` : ""}
+              ${renderNonCveBadge(v.cve_id)}
+              ${v.is_kev ? `<span class="badge b-kev">CISA KEV · ${escapeHtml(v.kev_date)}</span>` : ""}
+              ${v.poc_available ? `<span class="badge b-poc">公开 PoC</span>` : ""}
+              ${!(v.poc_available && v.status === "POC_PUBLIC") ? `<span class="badge b-status">${escapeHtml(STATUS_LABELS[v.status] || v.status)}</span>` : ""}
+            </div>
+            <h2 style="margin:0 0 4px;font-size:19px">${escapeHtml(v.cve_id)}</h2>
+            <div style="font-size:14px;font-weight:600">${escapeHtml(v.title)}</div>
+            <div class="vuln-sub" style="margin-top:4px">${escapeHtml(v.vendor)} · ${escapeHtml(v.product)} · 披露日期 ${escapeHtml(v.published_date || "未知")}</div>
+            <div class="drawer-actions">
+              ${v.official_url ? `<a class="action-btn" href="${escapeHtml(safeUrl(v.official_url))}" target="_blank" rel="noopener noreferrer">官方披露页 ↗</a>` : ""}
+              ${pocList.length ? `<a class="action-btn" href="${escapeHtml(safeUrl(pocList[0]))}" target="_blank" rel="noopener noreferrer">PoC 参考 ↗</a>` : ""}
+              <button class="action-btn" id="btn-export-md">导出 Markdown</button>
+              <button class="action-btn" id="btn-export-json">导出 JSON</button>
+              <button class="action-btn" id="btn-export-pdf">导出 PDF</button>
+            </div>
+          </div>
+          <button class="icon-btn" id="drawer-close" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>漏洞概要</h3>
+            <button class="copy-btn" data-copy="summary">复制</button>
+          </div>
+          <div class="info-box pre-line">${escapeHtml(fmtSummary)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>漏洞利用条件</h3>
+            <button class="copy-btn" data-copy="conditions">复制</button>
+          </div>
+          <div class="info-box pre-line">${escapeHtml(fmtConditions)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>受影响版本${v.cpe_purl ? " & 资产标识" : ""}</h3>
+            <button class="copy-btn" data-copy="versions">复制</button>
+          </div>
+          <div class="info-box">
+            <div class="pre-line">${escapeHtml(fmtVersions)}</div>
+            ${v.cpe_purl ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-muted);word-break:break-all">${escapeHtml(v.cpe_purl)}</div>` : ""}
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>防守排查与检测（自检 / 日志 / IOC）</h3>
+            <button class="copy-btn" data-copy="hunting">复制</button>
+          </div>
+          <div class="info-box pre-line">${escapeHtml(fmtHunting)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>官方修复建议（升级 / 根治）</h3>
+            <button class="copy-btn" data-copy="remediation">复制</button>
+          </div>
+          <div class="info-box pre-line">${escapeHtml(fmtRemediation)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>临时缓解措施（止血 / Workaround）</h3>
+            <button class="copy-btn" data-copy="mitigation">复制</button>
+          </div>
+          <div class="info-box pre-line">${escapeHtml(fmtMitigation)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>企业 AI 智能体排查指令（Agent Prompt）</h3>
+            <button class="copy-btn" data-copy="agent">复制指令</button>
+          </div>
+          <div class="prompt-box">${escapeHtml(agentPromptText)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>进展时间线 (${(v.timeline || []).length})</h3>
+            <button class="copy-btn" data-copy="timeline">复制</button>
+          </div>
+          <div class="timeline-list">${tlHtml}</div>
+        </div>
+
+        ${pocList.length ? `
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>公开 PoC 与检测参考 (${pocList.length})</h3>
+            <button class="copy-btn" data-copy="poc">复制</button>
+          </div>
+          <div class="info-box">${pocHtml}</div>
+        </div>
+        ` : ""}
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>参考来源</h3>
+            <button class="copy-btn" data-copy="refs">复制</button>
+          </div>
+          <div class="info-box">${refsHtml}</div>
+        </div>
+      `;
+
+      drawer.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", () => copyText(copyMap[btn.dataset.copy] || "", btn));
+      });
+      document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+      const backBtn = document.getElementById("btn-back-asset");
+      if (backBtn) {
+        backBtn.addEventListener("click", () => openAssetDrawer(lastAssetContext));
+      }
+      document.getElementById("btn-export-md").addEventListener("click", () => exportMarkdownReport(v));
+      document.getElementById("btn-export-json").addEventListener("click", () => exportJsonFile({ ...v, agent_prompt: agentPromptText }, `${v.cve_id}.json`));
+      document.getElementById("btn-export-pdf").addEventListener("click", () => exportPdfReport(v));
+      document.getElementById("drawer-backdrop").classList.add("open");
+      activeDrawerCve = v.cve_id;
+      persistUrlState();
+    }
+
+    function groupFieldByValue(items, field) {
+      const map = new Map();
+      for (const item of items) {
+        const val = String(item[field] || "").trim();
+        if (!val) continue;
+        if (!map.has(val)) map.set(val, []);
+        map.get(val).push(item.cve_id);
+      }
+      return Array.from(map.entries()).map(([value, cves]) => ({ value, cves }));
+    }
+
+    function buildAssetAgentPrompt(group) {
+      const anyConcreteVer = group.items.some(hasConcreteVersionInfo);
+      const anyConcreteHunt = group.items.some(hasConcreteHuntingInfo);
+      const perCveBlocks = group.items.map((x, idx) => {
+        const cvssStr = x.cvss != null ? `CVSS ${x.cvss.toFixed(1)}` : "CVSS N/A";
+        const statusStr = STATUS_LABELS[x.status] || x.status;
+        const flags = [x.is_kev ? "CISA KEV 在野利用" : "", x.poc_available ? "存在公开 PoC" : ""].filter(Boolean).join(" | ");
+        const hasVer = hasConcreteVersionInfo(x);
+        const hasHunt = hasConcreteHuntingInfo(x);
+        const lines = [
+          `[${idx + 1}] ${x.cve_id} — ${x.title}`,
+          `    严重度与状态：${x.severity || "未知"} (${cvssStr}) | ${statusStr}${flags ? ` | ${flags}` : ""}`,
+          `    受影响版本：${hasVer ? x.affected_versions : "官方尚未披露精确版本（仅先排查相关资产）"}`,
+          ...(x.cpe_purl ? [`    资产标识 CPE/PURL：${x.cpe_purl}`] : []),
+          ...(x.exploit_conditions ? [`    利用前置条件：${x.exploit_conditions}`] : []),
+          ...(hasHunt ? [`    检测与排查指引：${x.detection_and_hunting}`] : []),
+          `    官方修复建议：${x.remediation || "请及时升级官方安全补丁"}`,
+          ...(x.mitigation ? [`    临时缓解措施：${x.mitigation}`] : []),
+          ...((x.poc_urls || []).length ? [`    公开 PoC 与检测参考：${x.poc_urls.join(" , ")}`] : []),
+          ...(x.agent_prompt && x.agent_prompt.trim() ? [`    专项排查补充：${x.agent_prompt.trim()}`] : []),
+        ];
+        return lines.join("\n");
+      }).join("\n\n");
+
+      const lines = [
+        `你是一名企业安全运营应急响应智能体。请严格按「受影响资产排查 -> 互联网暴露面核查 -> 入侵日志与 IOC 排查」三阶段递进顺序，在一次变更窗口内完成 ${group.asset_label} 聚合漏洞处置：`,
+        ``,
+        `【目标资产】${group.asset_label}`,
+        `【风险概览】共 ${group.cveCount} 个关联漏洞 | 最高严重度 ${group.maxSeverity}${group.maxCvss != null ? ` (最高 CVSS ${group.maxCvss.toFixed(1)})` : ""}${group.kevCount ? ` | 含 KEV ${group.kevCount} 个` : ""}${group.pocCount ? ` | 含公开 PoC ${group.pocCount} 个` : ""}`,
+        ...(group.cpePurls.length ? [`【汇总资产标识 CPE/PURL】${group.cpePurls.join(" ; ")}`] : []),
+        `【汇总修复基线】`,
+        group.remediations.length ? group.remediations.map(s => `- ${s}`).join("\n") : "- 升级至官方最新安全版本",
+        ``,
+        `【逐漏洞受影响版本与排查明细】`,
+        perCveBlocks,
+        ``,
+      ];
+
+      if (!anyConcreteVer) {
+        lines.push(
+          `当前聚合漏洞均缺少精确受影响版本，请先聚焦资产清点与暴露面核查：`,
+          `1. 相关资产排查：排查内部所有 ${group.asset_label} 实例与当前运行版本；若未检出相关资产，直接结束排查；`,
+          `2. 互联网暴露面核查：核查已检出资产是否存在公网或跨网段暴露，优先收敛非必要访问并对照官方最新通告逐一确认风险；`,
+          `3. 统一处置建议：对确认存在暴露的资产保留近期日志并跟进官方补丁或升级基线。`
+        );
+      } else {
+        lines.push(
+          `请依次调用 CMDB / 资产测绘 / SIEM / WAF / EDR 工具按以下三阶段递进执行并输出单一资产整合工单：`,
+          `1. 受影响资产排查：排查内部所有 ${group.asset_label} 实例及精确版本号，逐一对照上述每个 CVE 的受影响版本范围；若未检出受影响资产，直接结束排查并记录无影响；`,
+          `2. 互联网暴露面核查：仅针对阶段 1 命中的资产，核查是否存在互联网暴露（公网 IP、SLB/反代、端口映射）及利用前置条件；命中暴露的实例优先立即实施访问收敛或临时缓解止血；`,
+          anyConcreteHunt
+            ? `3. 入侵日志与 IOC 排查：仅针对命中且存在暴露面/可达路径的实例，对照上述逐漏洞排查指引回溯近 30 天反代/WAF/主机日志，核查探测与失陷痕迹；`
+            : `3. 入侵日志排查：仅针对命中且存在暴露面/可达路径的实例，审计近 30 天异常请求与配置变更日志，排查失陷痕迹；`,
+          `4. 统一升级与闭环：计算可一次性清零全部命中漏洞的最小目标升级版本并输出整合工单，注明修补后是否需调整配置或轮换密钥凭据。`
+        );
+      }
+      return lines.join("\n");
+    }
+
+    function exportAssetMarkdown(group) {
+      const versionGroups = groupFieldByValue(group.items, "affected_versions");
+      const lines = [
+        `# ${group.asset_label} — 单资产多漏洞聚合修复工单`,
+        ``,
+        `- **关联漏洞数量**: ${group.cveCount} 个（KEV 在野利用 ${group.kevCount} 个 / 公开 PoC ${group.pocCount} 个）`,
+        `- **最高严重度**: ${group.maxSeverity}${group.maxCvss != null ? ` | **最高 CVSS**: ${group.maxCvss.toFixed(1)}` : ""}`,
+        ``,
+        `## 统一修复基线`,
+        ...(group.remediations.length ? group.remediations.map(r => `- ${formatNumberedText(r)}`) : [`- 请升级至官方最新安全版本`]),
+        ``,
+        `## 受影响版本范围`,
+        ...(versionGroups.length
+          ? versionGroups.map(vg => `- ${formatNumberedText(vg.value)}${versionGroups.length > 1 ? `（涉及 ${vg.cves.join("、")}）` : ""}`)
+          : [`- 待补充`]),
+        ``,
+        `## 临时缓解措施`,
+        ...(group.mitigations.length ? group.mitigations.map(m => `- ${formatNumberedText(m)}`) : [`- 暂无额外临时缓解方案，请优先安排版本升级。`]),
+        ``,
+        `## 关联漏洞清单`,
+      ];
+      for (const x of group.items) {
+        lines.push(`- **${x.cve_id}** (${x.severity}${x.cvss != null ? `, CVSS ${x.cvss.toFixed(1)}` : ""}${x.is_kev ? ", KEV" : ""}): ${x.title}`);
+        lines.push(`  - 受影响版本：${x.affected_versions || "待核实"}`);
+        if (x.remediation) lines.push(`  - 修复建议：${x.remediation}`);
+        if ((x.poc_urls || []).length) lines.push(`  - 公开 PoC 与检测参考：${x.poc_urls.join(" , ")}`);
+      }
+      if ((group.pocUrls || []).length) {
+        lines.push(``, `## 公开 PoC 与检测参考`);
+        group.pocUrls.forEach(u => lines.push(`- ${u}`));
+      }
+      lines.push(``, `## 资产联合排查指令`, "```text", buildAssetAgentPrompt(group), "```");
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${group.asset_key}-remediation.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function openAssetDrawer(assetKey) {
+      const filtered = filteredVulns();
+      let groups = aggregateByAsset(filtered);
+      let group = groups.find(g => g.asset_key === assetKey);
+      if (!group) {
+        groups = aggregateByAsset(DATA.vulnerabilities || []);
+        group = groups.find(g => g.asset_key === assetKey);
+      }
+      if (!group) return;
+
+      activeDrawerCve = "";
+      activeAssetKey = group.asset_key;
+      lastAssetContext = group.asset_key;
+
+      const agentPromptText = buildAssetAgentPrompt(group);
+      const fixText = group.remediations.length
+        ? group.remediations.map(s => formatNumberedText(s)).join("\n\n")
+        : "请及时升级至官方最新安全版本";
+      const versionGroups = groupFieldByValue(group.items, "affected_versions");
+      const verText = versionGroups.length
+        ? versionGroups.map(vg => `${formatNumberedText(vg.value)}${versionGroups.length > 1 ? `（涉及 ${vg.cves.join("、")}）` : ""}`).join("\n")
+        : "官方尚未公布完整受影响版本范围";
+      const mitText = group.mitigations.length
+        ? group.mitigations.map(s => formatNumberedText(s)).join("\n\n")
+        : "暂无无需升级的临时缓解方案，请优先安排版本升级。";
+
+      const assetPocList = group.pocUrls || [];
+      const assetPocHtml = assetPocList.length
+        ? `<ul class="ref-list">${assetPocList.map(r => `<li><a href="${escapeHtml(safeUrl(r))}" target="_blank" rel="noopener noreferrer">${escapeHtml(r)}</a></li>`).join("")}</ul>`
+        : "";
+
+      const copyMap = {
+        fix: `【${group.asset_label}｜统一修复基线】\n${fixText}`,
+        versions: `【${group.asset_label}｜受影响版本】\n${verText}`,
+        mitigation: `【${group.asset_label}｜临时缓解措施】\n${mitText}`,
+        cves: `【${group.asset_label}｜关联漏洞清单 (${group.cveCount})】\n` + group.items.map(x => `- ${x.cve_id} (${x.severity}, CVSS ${x.cvss != null ? x.cvss.toFixed(1) : "N/A"}): ${x.title}\n  受影响版本：${x.affected_versions || "待核实"}`).join("\n"),
+        poc: `【${group.asset_label}｜公开 PoC 与检测参考】\n` + assetPocList.join("\n"),
+        agent: agentPromptText,
+      };
+
+      const cveCardsHtml = group.items.map(x => {
+        const latestEv = x.timeline?.[0];
+        return `
+          <div class="asset-cve-card" data-cve="${escapeHtml(x.cve_id)}">
+            <div class="asset-cve-top">
+              <div class="badge-row" style="margin:0">
+                <span class="cve-link" style="font-size:12.5px">${escapeHtml(x.cve_id)}</span>
+                <span class="badge ${sevClass(x.severity)}">${escapeHtml(x.severity)}</span>
+                ${x.cvss != null ? `<span class="badge b-status">CVSS ${x.cvss.toFixed(1)}</span>` : ""}
+                ${x.is_kev ? `<span class="badge b-kev">KEV</span>` : ""}
+                ${x.poc_available ? `<span class="badge b-poc">PoC</span>` : ""}
+              </div>
+              <span class="badge b-status">${escapeHtml(STATUS_LABELS[x.status] || x.status)}</span>
+            </div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:3px">${escapeHtml(x.title)}</div>
+            <div class="vuln-sub" style="margin-bottom:2px">受影响版本：${escapeHtml(x.affected_versions || "待核实")}</div>
+            ${latestEv ? `<div class="vuln-sub">${escapeHtml(latestEv.event_date)} · ${escapeHtml(latestEv.title)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const drawer = document.getElementById("drawer-content");
+      drawer.innerHTML = `
+        <div class="drawer-head">
+          <div>
+            <div class="badge-row" style="margin:0 0 8px">
+              <span class="badge ${sevClass(group.maxSeverity)}">${escapeHtml(group.maxSeverity)}</span>
+              ${group.maxCvss != null ? `<span class="badge b-status">最高 CVSS ${group.maxCvss.toFixed(1)}</span>` : ""}
+              <span class="badge b-sub">共 ${group.cveCount} 个漏洞</span>
+              ${group.kevCount ? `<span class="badge b-kev">KEV ${group.kevCount}</span>` : ""}
+              ${group.pocCount ? `<span class="badge b-poc">PoC ${group.pocCount}</span>` : ""}
+            </div>
+            <h2 style="margin:0 0 4px;font-size:19px">${escapeHtml(group.asset_label)}</h2>
+            <div class="vuln-sub">厂商：${escapeHtml(group.asset_vendor)} · 组件：${escapeHtml(group.asset_product)}</div>
+            <div class="drawer-actions">
+              <button type="button" class="action-btn" id="btn-asset-export-md">导出修复工单</button>
+              <button type="button" class="action-btn" id="btn-asset-export-json">导出资产 JSON</button>
+            </div>
+          </div>
+          <button class="icon-btn" id="drawer-close" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>统一修复基线</h3>
+            <button class="copy-btn" data-copy="fix">复制</button>
+          </div>
+          <div class="info-box pre-line">${escapeHtml(fixText)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>受影响版本范围</h3>
+            <button class="copy-btn" data-copy="versions">复制</button>
+          </div>
+          <div class="info-box">
+            <div class="pre-line">${escapeHtml(verText)}</div>
+            ${group.cpePurls.length ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-muted);word-break:break-all">${escapeHtml(group.cpePurls.join(" ; "))}</div>` : ""}
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>临时缓解措施</h3>
+            <button class="copy-btn" data-copy="mitigation">复制</button>
+          </div>
+          <div class="info-box pre-line">${escapeHtml(mitText)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>关联漏洞清单 (${group.cveCount})</h3>
+            <button class="copy-btn" data-copy="cves">复制清单</button>
+          </div>
+          <div class="asset-cve-list">${cveCardsHtml}</div>
+        </div>
+
+        ${assetPocList.length ? `
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>公开 PoC 与检测参考 (${assetPocList.length})</h3>
+            <button class="copy-btn" data-copy="poc">复制</button>
+          </div>
+          <div class="info-box">${assetPocHtml}</div>
+        </div>
+        ` : ""}
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>资产联合排查指令</h3>
+            <button class="copy-btn" data-copy="agent">复制指令</button>
+          </div>
+          <div class="prompt-box">${escapeHtml(agentPromptText)}</div>
+        </div>
+      `;
+
+      drawer.querySelectorAll(".copy-btn").forEach(btn => {
+        btn.addEventListener("click", () => copyText(copyMap[btn.dataset.copy] || "", btn));
+      });
+      drawer.querySelectorAll(".asset-cve-card").forEach(card => {
+        card.addEventListener("click", () => openDrawer(card.dataset.cve, group.asset_key));
+      });
+      document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+      document.getElementById("btn-asset-export-md").addEventListener("click", () => exportAssetMarkdown(group));
+      document.getElementById("btn-asset-export-json").addEventListener("click", () => {
+        exportJsonFile({
+          asset_key: group.asset_key,
+          asset_label: group.asset_label,
+          cve_count: group.cveCount,
+          kev_count: group.kevCount,
+          poc_count: group.pocCount,
+          max_cvss: group.maxCvss,
+          remediations: group.remediations,
+          mitigations: group.mitigations,
+          affected_versions: group.affectedVersions,
+          poc_urls: assetPocList,
+          agent_prompt: agentPromptText,
+          vulnerabilities: group.items,
+        }, `${group.asset_key}-bundle.json`);
+      });
+
+      document.getElementById("drawer-backdrop").classList.add("open");
+      persistUrlState();
+    }
+
+    function exportMarkdownReport(v) {
+      const lines = [
+        `# ${v.cve_id} — ${v.title}`,
+        ``,
+        `- **厂商 / 产品**: ${v.vendor || "未知"} / ${v.product || "未知"}`,
+        `- **严重度**: ${v.severity || "未知"} | **CVSS**: ${v.cvss != null ? v.cvss.toFixed(1) : "N/A"}${v.epss != null ? ` | **EPSS**: ${(v.epss * 100).toFixed(1)}%` : ""}`,
+        `- **当前状态**: ${STATUS_LABELS[v.status] || v.status}${v.is_kev ? ` (CISA KEV: ${v.kev_date})` : ""} | **公开 PoC**: ${v.poc_available ? "是" : "否"}`,
+        `- **披露日期**: ${v.published_date || "未知"} | **最近更新**: ${(v.last_updated_at || "").slice(0, 19).replace("T", " ")}`,
+        ...(v.official_url ? [`- **官方披露页**: ${v.official_url}`] : []),
+        ``,
+        `## 漏洞概要`,
+        formatNumberedText(v.summary || "暂无"),
+        ``,
+        `## 漏洞利用条件`,
+        formatNumberedText(v.exploit_conditions || "官方尚未披露具体利用前置条件（待补充）"),
+        ``,
+        `## 受影响版本`,
+        formatNumberedText(v.affected_versions || "官方尚未公布具体版本范围（待追踪）"),
+        ...(v.cpe_purl ? [``, "- **标准资产标识 (CPE/PURL)**: `" + v.cpe_purl + "`"] : []),
+        ``,
+        `## 防守排查与检测（自检 / 日志 / IOC）`,
+        formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露。"),
+        ``,
+        `## 官方修复建议（升级 / 根治）`,
+        formatNumberedText(v.remediation || "请及时升级官方安全补丁"),
+        ``,
+        `## 临时缓解措施（止血 / Workaround）`,
+        formatNumberedText(v.mitigation || "暂无无需升级的临时缓解方案，请优先安排版本升级。"),
+        ``,
+        `## 企业 AI 智能体排查指令`,
+        "```text",
+        buildAgentPrompt(v),
+        "```",
+        ``,
+        `## 进展时间线`,
+      ];
+
+      (v.timeline || []).forEach(ev => {
+        lines.push(`- **${ev.event_date}** [${ev.event_type}] **${ev.title}**${ev.detail ? `：${ev.detail}` : ""}${ev.source_url ? ` ([来源](${ev.source_url}))` : ""}`);
+      });
+
+      if ((v.poc_urls || []).length) {
+        lines.push(``, `## 公开 PoC 与检测参考`);
+        v.poc_urls.forEach(r => lines.push(`- ${r}`));
+      }
+
+      lines.push(``, `## 参考来源`);
+      (v.references || []).forEach(r => lines.push(`- ${r}`));
+
+      const blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${v.cve_id}-report.md`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportPdfReport(v) {
+      const pr = document.getElementById("print-report");
+      const sev = (v.severity || "HIGH").toUpperCase();
+      const isNonCve = !String(v.cve_id || "").toUpperCase().startsWith("CVE-");
+
+      const tlItems = (v.timeline || []).map(ev => `
+        <div class="pr-tl-item">
+          <div class="pr-tl-dot ${escapeHtml(ev.event_type)}"></div>
+          <div class="pr-tl-head">
+            <span class="pr-tl-date">${escapeHtml(ev.event_date)}</span>
+            <strong>${escapeHtml(ev.title)}</strong>
+          </div>
+          ${ev.detail ? `<div class="pr-tl-detail">${escapeHtml(ev.detail)}</div>` : ""}
+        </div>
+      `).join("") || `<div class="pr-tl-detail">暂无进展记录</div>`;
+
+      const pocList = v.poc_urls || [];
+      const pocItems = pocList.map(r => `<li>${escapeHtml(r)}</li>`).join("");
+      const refItems = (v.references || []).map(r => `<li>${escapeHtml(r)}</li>`).join("") || `<li>暂无参考链接</li>`;
+
+      pr.innerHTML = `
+        <table class="pr-sheet">
+          <thead><tr><td><div class="pr-page-margin-top"></div></td></tr></thead>
+          <tfoot><tr><td><div class="pr-page-margin-bottom"></div></td></tr></tfoot>
+          <tbody><tr><td class="pr-sheet-body">
+        <div class="pr-banner sev-${escapeHtml(sev)}">
+          <div style="flex:1;min-width:0">
+            <div class="pr-eyebrow">SECURITY VULNERABILITY ADVISORY · VULN TRACKER</div>
+            <h1 class="pr-cve">${escapeHtml(v.cve_id)}</h1>
+            <div class="pr-title">${escapeHtml(v.title)}</div>
+            <div class="pr-pills">
+              ${isNonCve ? `<span class="pr-pill pr-pill-noncve">非CVE 在野漏洞</span>` : ""}
+              ${v.is_kev ? `<span class="pr-pill pr-pill-kev">CISA KEV · ${escapeHtml(v.kev_date)}</span>` : ""}
+              ${v.poc_available ? `<span class="pr-pill pr-pill-poc">存在公开 PoC</span>` : ""}
+              <span class="pr-pill pr-pill-status">状态：${escapeHtml(STATUS_LABELS[v.status] || v.status)}</span>
+            </div>
+          </div>
+          <div class="pr-score-card sev-${escapeHtml(sev)}">
+            <div class="pr-score-num">${v.cvss != null ? v.cvss.toFixed(1) : "N/A"}</div>
+            <div class="pr-score-label">CVSS · ${escapeHtml(sev)}</div>
+            ${v.epss != null ? `<div style="font-size:9.5px;margin-top:3px;opacity:0.85">EPSS ${(v.epss * 100).toFixed(1)}%</div>` : ""}
+          </div>
+        </div>
+
+        <div class="pr-meta-strip">
+          <div class="pr-meta-cell">
+            <div class="pr-meta-k">厂商</div>
+            <div class="pr-meta-v">${escapeHtml(v.vendor || "未知")}</div>
+          </div>
+          <div class="pr-meta-cell">
+            <div class="pr-meta-k">受影响产品</div>
+            <div class="pr-meta-v">${escapeHtml(v.product || "未知")}</div>
+          </div>
+          <div class="pr-meta-cell">
+            <div class="pr-meta-k">披露日期</div>
+            <div class="pr-meta-v">${escapeHtml(v.published_date || "未知")}</div>
+          </div>
+          <div class="pr-meta-cell">
+            <div class="pr-meta-k">最近更新</div>
+            <div class="pr-meta-v">${escapeHtml((v.last_updated_at || "").slice(0, 10) || "未知")}</div>
+          </div>
+        </div>
+
+        ${v.official_url ? `
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar"></span>官方漏洞披露页</div>
+          <div class="pr-callout-neutral" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;word-break:break-all">
+            <a href="${escapeHtml(safeUrl(v.official_url))}" style="color:#2563eb;text-decoration:none">${escapeHtml(v.official_url)}</a>
+          </div>
+        </div>` : ""}
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar"></span>漏洞概要</div>
+          <div class="pr-prose">${escapeHtml(formatNumberedText(v.summary || "暂无"))}</div>
+        </div>
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#d97706"></span>漏洞利用条件</div>
+          <div class="pr-callout-warn">${escapeHtml(formatNumberedText(v.exploit_conditions || "官方尚未披露具体利用前置条件（待补充）"))}</div>
+        </div>
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#475569"></span>受影响版本${v.cpe_purl ? " & 资产标识" : ""}</div>
+          <div class="pr-callout-neutral">
+            <div style="white-space:pre-line">${escapeHtml(formatNumberedText(v.affected_versions || "官方尚未公布具体版本范围（待追踪）"))}</div>
+            ${v.cpe_purl ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#475569;word-break:break-all">${escapeHtml(v.cpe_purl)}</div>` : ""}
+          </div>
+        </div>
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#4f46e5"></span>防守排查与检测（自检 / 日志 / IOC）</div>
+          <div class="pr-callout-hunt">${escapeHtml(formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露。"))}</div>
+        </div>
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#16a34a"></span>官方修复建议（升级 / 根治）</div>
+          <div class="pr-callout-fix">${escapeHtml(formatNumberedText(v.remediation || "请及时升级官方安全补丁"))}</div>
+        </div>
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#0891b2"></span>临时缓解措施（止血 / Workaround）</div>
+          <div class="pr-callout-mit">${escapeHtml(formatNumberedText(v.mitigation || "暂无无需升级的临时缓解方案，请优先安排版本升级。"))}</div>
+        </div>
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar"></span>进展时间线 (${(v.timeline || []).length})</div>
+          <div class="pr-tl">${tlItems}</div>
+        </div>
+
+        ${pocList.length ? `
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#9333ea"></span>公开 PoC 与检测参考 (${pocList.length})</div>
+          <ul class="pr-refs">${pocItems}</ul>
+        </div>` : ""}
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#64748b"></span>参考来源</div>
+          <ul class="pr-refs">${refItems}</ul>
+        </div>
+
+        <div class="pr-footer">
+          <span>Vuln Tracker · 安全漏洞情报通报</span>
+          <span>导出时间：${new Date().toLocaleString("zh-CN")}</span>
+        </div>
+          </td></tr></tbody>
+        </table>
+      `;
+
+      const prevTitle = document.title;
+      document.title = `${v.cve_id}-漏洞报告`;
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 500);
+    }
+
+    function exportJsonFile(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2) + "\n"], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function persistUrlState() {
+      if (isRestoringUrlState) return;
+      const params = new URLSearchParams();
+      if (activeTab !== "overview") params.set("tab", activeTab);
+      if (activeTab === "archive" && archiveState.month) params.set("month", archiveState.month);
+      if (state.view !== "vuln") params.set("view", state.view);
+      if (state.search) params.set("q", state.search);
+      if (state.vector !== "REMOTE") params.set("vector", state.vector);
+      if (state.sub) params.set("sub", state.sub);
+      if (state.sev) params.set("sev", state.sev);
+      if (state.status) params.set("status", state.status);
+      if (state.onlyKev) params.set("kev", "1");
+      if (state.onlyPoc) params.set("poc", "1");
+      if (state.onlyNew24h) params.set("new24h", "1");
+      if (state.onlyUpdated24h) params.set("upd24h", "1");
+      const assetParam = activeAssetKey || (activeDrawerCve ? lastAssetContext : "");
+      if (assetParam) params.set("asset", assetParam);
+      if (activeDrawerCve) params.set("cve", activeDrawerCve);
+      const qs = params.toString();
+      const nextUrl = window.location.pathname + window.location.search + (qs ? "#" + qs : "");
+      try {
+        history.replaceState(null, "", nextUrl);
+      } catch {
+        window.location.hash = qs;
+      }
+    }
+
+    async function restoreUrlState() {
+      const rawHash = (window.location.hash || "").replace(/^#/, "");
+      const params = new URLSearchParams(rawHash);
+      isRestoringUrlState = true;
+      try {
+        const tab = params.get("tab") || "overview";
+        activeTab = VALID_TABS.has(tab) ? tab : "overview";
+        const reqMonth = params.get("month") || "";
+        if (reqMonth) archiveState.month = reqMonth;
+        const view = params.get("view") || "vuln";
+        state.view = ["vuln", "asset"].includes(view) ? view : "vuln";
+        state.search = params.get("q") || "";
+        const vec = params.get("vector") || "REMOTE";
+        state.vector = ["REMOTE", "ALL", "NON_REMOTE"].includes(vec) ? vec : "REMOTE";
+        const subId = params.get("sub") || "";
+        state.sub = SUB_MAP[subId] ? subId : "";
+        const sev = params.get("sev") || "";
+        state.sev = ["CRITICAL", "HIGH", "MEDIUM", "LOW"].includes(sev) ? sev : "";
+        const status = params.get("status") || "";
+        state.status = ["EXPLOITED", "POC_PUBLIC", "PATCHED", "NEW"].includes(status) ? status : "";
+        state.onlyKev = params.get("kev") === "1";
+        state.onlyPoc = params.get("poc") === "1";
+        state.onlyNew24h = params.get("new24h") === "1";
+        state.onlyUpdated24h = params.get("upd24h") === "1";
+
+        switchTab(activeTab);
+        syncControls();
+        renderTable();
+        if (activeTab === "archive") {
+          await initArchiveTab();
+        }
+
+        const cve = params.get("cve") || "";
+        const asset = params.get("asset") || "";
+        if (cve) {
+          openDrawer(cve, asset);
+        } else if (asset) {
+          openAssetDrawer(asset);
+        } else {
+          closeDrawer();
+        }
+      } finally {
+        isRestoringUrlState = false;
+      }
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer-backdrop").classList.remove("open");
+      activeDrawerCve = "";
+      activeAssetKey = "";
+      lastAssetContext = "";
+      persistUrlState();
+    }
+
+    function switchTab(name) {
+      activeTab = VALID_TABS.has(name) ? name : "overview";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+      document.getElementById("tab-overview").classList.toggle("hidden", activeTab !== "overview");
+      document.getElementById("tab-timeline").classList.toggle("hidden", activeTab !== "timeline");
+      document.getElementById("tab-subscriptions").classList.toggle("hidden", activeTab !== "subscriptions");
+      document.getElementById("tab-archive").classList.toggle("hidden", activeTab !== "archive");
+      persistUrlState();
+      if (activeTab === "archive" && !isRestoringUrlState) {
+        initArchiveTab();
+      }
+    }
+
+    function resetFilters() {
+      state.search = "";
+      state.vector = "REMOTE";
+      state.sub = "";
+      state.sev = "";
+      state.status = "";
+      state.onlyKev = false;
+      state.onlyPoc = false;
+      state.onlyNew24h = false;
+      state.onlyUpdated24h = false;
+      syncControls();
+      renderTable();
+    }
+
+    function closeAllDropdowns() {
+      document.querySelectorAll(".filter-dropdown").forEach(dd => {
+        dd.classList.remove("open");
+        const btn = dd.querySelector(".filter-select-btn");
+        const menu = dd.querySelector(".filter-menu");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+        if (menu) menu.classList.add("hidden");
+      });
+    }
+
+    function syncControls() {
+      document.querySelectorAll("#view-segmented .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === state.view);
+      });
+
+      const searchEl = document.getElementById("search-input");
+      searchEl.value = state.search;
+      document.getElementById("search-clear").classList.toggle("hidden", !state.search);
+
+      document.querySelectorAll("#vector-segmented .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.vector === state.vector);
+      });
+
+      document.querySelectorAll(".filter-dropdown").forEach(dd => {
+        const key = dd.dataset.stateKey;
+        const prefix = dd.dataset.prefix || "";
+        const val = state[key] || "";
+        const btn = dd.querySelector(".filter-select-btn");
+        const labelEl = dd.querySelector(".filter-select-label");
+        let activeLabel = "";
+        dd.querySelectorAll(".filter-option").forEach(opt => {
+          const isActive = opt.dataset.value === val;
+          opt.classList.toggle("active", isActive);
+          if (isActive) activeLabel = opt.dataset.label || opt.textContent.trim();
+        });
+        if (labelEl) {
+          labelEl.textContent = val ? `${prefix}：${activeLabel}` : activeLabel;
+        }
+        if (btn) btn.classList.toggle("is-filtered", Boolean(val));
+      });
+
+      document.getElementById("chip-kev").classList.toggle("active", state.onlyKev);
+      document.getElementById("chip-poc").classList.toggle("active", state.onlyPoc);
+      document.getElementById("chip-new-24h").classList.toggle("active", state.onlyNew24h);
+      document.getElementById("chip-updated-24h").classList.toggle("active", state.onlyUpdated24h);
+
+      const isDefault =
+        !state.search &&
+        state.vector === "REMOTE" &&
+        !state.sub &&
+        !state.sev &&
+        !state.status &&
+        !state.onlyKev &&
+        !state.onlyPoc &&
+        !state.onlyNew24h &&
+        !state.onlyUpdated24h;
+      document.getElementById("chip-reset").disabled = isDefault;
+      persistUrlState();
+    }
+
+    // Bind events
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("link-all-timeline").addEventListener("click", () => switchTab("timeline"));
+
+    // System / browser auto theme + manual override (auto -> light -> dark)
+    const systemDarkMQ = window.matchMedia("(prefers-color-scheme: dark)");
+    const THEME_MODES = ["auto", "light", "dark"];
+    const THEME_LABELS = { auto: "外观：自动", light: "外观：浅色", dark: "外观：深色" };
+    let themeMode = localStorage.getItem("vt_theme_mode") || "auto";
+    if (!THEME_MODES.includes(themeMode)) themeMode = "auto";
+
+    function applyTheme() {
+      const effective = themeMode === "auto" ? (systemDarkMQ.matches ? "dark" : "light") : themeMode;
+      document.documentElement.dataset.theme = effective;
+      const btn = document.getElementById("theme-toggle");
+      if (btn) btn.textContent = THEME_LABELS[themeMode];
+    }
+
+    systemDarkMQ.addEventListener("change", () => {
+      if (themeMode === "auto") applyTheme();
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      themeMode = THEME_MODES[(THEME_MODES.indexOf(themeMode) + 1) % THEME_MODES.length];
+      localStorage.setItem("vt_theme_mode", themeMode);
+      applyTheme();
+    });
+
+    applyTheme();
+
+    document.getElementById("search-input").addEventListener("input", e => { state.search = e.target.value; syncControls(); renderTable(); });
+    document.getElementById("search-clear").addEventListener("click", () => {
+      state.search = "";
+      syncControls();
+      renderTable();
+      document.getElementById("search-input").focus();
+    });
+    document.querySelectorAll("#view-segmented .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.view = btn.dataset.view;
+        syncControls();
+        renderTable();
+      });
+    });
+    document.querySelectorAll("#vector-segmented .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.vector = btn.dataset.vector;
+        syncControls();
+        renderTable();
+      });
+    });
+    document.querySelectorAll(".filter-dropdown").forEach(dd => {
+      const btn = dd.querySelector(".filter-select-btn");
+      const menu = dd.querySelector(".filter-menu");
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const willOpen = !dd.classList.contains("open");
+        closeAllDropdowns();
+        if (willOpen) {
+          dd.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+          menu.classList.remove("hidden");
+        }
+      });
+      menu.addEventListener("click", e => {
+        const opt = e.target.closest(".filter-option");
+        if (!opt) return;
+        const archiveKey = dd.dataset.archiveKey;
+        if (archiveKey) {
+          archiveState[archiveKey] = opt.dataset.value;
+          archiveState.limit = ARCHIVE_PAGE_SIZE;
+          const prefix = dd.dataset.prefix || "";
+          const labelEl = dd.querySelector(".filter-select-label");
+          dd.querySelectorAll(".filter-option").forEach(o => o.classList.toggle("active", o === opt));
+          if (labelEl) {
+            labelEl.textContent = opt.dataset.value ? `${prefix}：${opt.dataset.label}` : opt.dataset.label;
+          }
+          btn.classList.toggle("is-filtered", Boolean(opt.dataset.value));
+          closeAllDropdowns();
+          renderArchiveTable();
+          return;
+        }
+        const key = dd.dataset.stateKey;
+        state[key] = opt.dataset.value;
+        closeAllDropdowns();
+        syncControls();
+        renderTable();
+      });
+    });
+    document.addEventListener("click", closeAllDropdowns);
+    document.getElementById("chip-kev").addEventListener("click", () => { state.onlyKev = !state.onlyKev; syncControls(); renderTable(); });
+    document.getElementById("chip-poc").addEventListener("click", () => { state.onlyPoc = !state.onlyPoc; syncControls(); renderTable(); });
+    document.getElementById("chip-new-24h").addEventListener("click", () => { state.onlyNew24h = !state.onlyNew24h; syncControls(); renderTable(); });
+    document.getElementById("chip-updated-24h").addEventListener("click", () => { state.onlyUpdated24h = !state.onlyUpdated24h; syncControls(); renderTable(); });
+    document.getElementById("chip-reset").addEventListener("click", resetFilters);
+    document.getElementById("btn-export-batch-json").addEventListener("click", () => {
+      const rows = filteredVulns().map(v => ({ ...v, agent_prompt: buildAgentPrompt(v) }));
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.view === "asset") {
+        const groups = aggregateByAsset(rows).map(g => ({
+          asset_key: g.asset_key,
+          asset_label: g.asset_label,
+          cve_count: g.cveCount,
+          kev_count: g.kevCount,
+          poc_count: g.pocCount,
+          max_cvss: g.maxCvss,
+          remediations: g.remediations,
+          mitigations: g.mitigations,
+          affected_versions: g.affectedVersions,
+          agent_prompt: buildAssetAgentPrompt(g),
+          cve_ids: g.items.map(x => x.cve_id),
+        }));
+        exportJsonFile({
+          exported_at: new Date().toISOString(),
+          view: "asset",
+          asset_count: groups.length,
+          vulnerability_count: rows.length,
+          filters: { ...state },
+          assets: groups,
+        }, `vuln-tracker-assets-${today}.json`);
+        return;
+      }
+      exportJsonFile({
+        exported_at: new Date().toISOString(),
+        view: "vuln",
+        count: rows.length,
+        filters: { ...state },
+        vulnerabilities: rows,
+      }, `vuln-tracker-export-${today}.json`);
+    });
+    document.getElementById("drawer-backdrop").addEventListener("click", e => { if (e.target.id === "drawer-backdrop") closeDrawer(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); closeAllDropdowns(); } });
+    window.addEventListener("hashchange", restoreUrlState);
+
+    function renderActiveArchiveHint() {
+      const hintEl = document.getElementById("active-archive-hint");
+      const meta = DATA.archive_meta;
+      if (!hintEl || !meta || !meta.total_archived) {
+        if (hintEl) hintEl.classList.add("hidden");
+        return;
+      }
+      hintEl.classList.remove("hidden");
+      hintEl.innerHTML = `
+        <span>当前仅加载近 ${meta.window_days || 30} 天披露/更新及未修复漏洞；另有 <strong>${meta.total_archived}</strong> 条历史记录按月归档保存（共 ${(meta.months || []).length} 个月份）。</span>
+        <a href="javascript:void(0)" id="link-goto-archive" style="font-weight:600;white-space:nowrap">查看历史归档 →</a>
+      `;
+      document.getElementById("link-goto-archive").addEventListener("click", () => switchTab("archive"));
+    }
+
+    function showArchiveNotice(msg) {
+      const box = document.getElementById("archive-notice");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+      } else {
+        box.classList.remove("hidden");
+        box.textContent = msg;
+      }
+    }
+
+    async function fetchArchiveJson(relPath) {
+      const resp = await fetch(relPath, { cache: "no-cache" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    }
+
+    function renderArchiveMonthChips() {
+      const container = document.getElementById("archive-months");
+      const months = DATA.archive_meta?.months || [];
+      if (!months.length) {
+        container.innerHTML = "";
+        return;
+      }
+      const totalArchived = DATA.archive_meta?.total_archived || 0;
+      const chips = [
+        ...months.map(m => `
+          <button type="button" class="month-chip ${archiveState.month === m.month ? "active" : ""}" data-month="${escapeHtml(m.month)}">
+            <span>${escapeHtml(m.month)}</span>
+            <span class="chip-count">${m.count}</span>
+          </button>
+        `),
+        `<button type="button" class="month-chip ${archiveState.month === "__ALL__" ? "active" : ""}" data-month="__ALL__">
+          <span>全部归档月份</span>
+          <span class="chip-count">${totalArchived}</span>
+        </button>`
+      ];
+      container.innerHTML = chips.join("");
+      container.querySelectorAll(".month-chip").forEach(btn => {
+        btn.addEventListener("click", () => selectArchiveMonth(btn.dataset.month));
+      });
+    }
+
+    async function loadArchiveMonth(monthKey) {
+      const months = DATA.archive_meta?.months || [];
+      if (!months.length) return [];
+      if (monthKey === "__ALL__") {
+        await Promise.all(months.map(async m => {
+          if (!archiveCache.has(m.month)) {
+            const data = await fetchArchiveJson(`./archive/${m.file}`);
+            archiveCache.set(m.month, data.vulnerabilities || []);
+          }
+        }));
+        return months.flatMap(m => archiveCache.get(m.month) || []);
+      }
+      const target = months.find(m => m.month === monthKey) || months[0];
+      if (!target) return [];
+      archiveState.month = target.month;
+      if (!archiveCache.has(target.month)) {
+        const data = await fetchArchiveJson(`./archive/${target.file}`);
+        archiveCache.set(target.month, data.vulnerabilities || []);
+      }
+      return archiveCache.get(target.month) || [];
+    }
+
+    function getCurrentArchiveRawItems() {
+      const months = DATA.archive_meta?.months || [];
+      if (archiveState.month === "__ALL__") {
+        return months.flatMap(m => archiveCache.get(m.month) || []);
+      }
+      return archiveCache.get(archiveState.month) || [];
+    }
+
+    function renderArchiveTable() {
+      const rawItems = getCurrentArchiveRawItems();
+      const q = archiveState.search.trim().toLowerCase();
+      const filtered = rawItems.filter(v => {
+        if (archiveState.sev && v.severity !== archiveState.sev) return false;
+        if (q) {
+          const blob = [v.cve_id, v.title, v.vendor, v.product, v.summary, v.affected_versions].join(" ").toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const visible = filtered.slice(0, archiveState.limit);
+      const countEl = document.getElementById("archive-count");
+      if (countEl) {
+        countEl.textContent = `显示 ${visible.length} / ${filtered.length} 条`;
+      }
+
+      const tbody = document.getElementById("archive-tbody");
+      const empty = document.getElementById("archive-empty");
+      const moreWrap = document.getElementById("archive-load-more-wrap");
+      const moreBtn = document.getElementById("btn-archive-more");
+
+      if (!filtered.length) {
+        tbody.innerHTML = "";
+        empty.classList.remove("hidden");
+        moreWrap.classList.add("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      tbody.innerHTML = visible.map(v => {
+        const latestEv = v.timeline?.[0];
+        const av = (v.attack_vector || "").toUpperCase();
+        const avLabel = VECTOR_LABELS[av] || "";
+        return `
+          <tr data-cve="${escapeHtml(v.cve_id)}">
+            <td>
+              <span class="cve-link">${escapeHtml(v.cve_id)}</span>
+              <div class="badge-row">
+                <span class="badge ${sevClass(v.severity)}">${escapeHtml(v.severity)}</span>
+                ${avLabel ? `<span class="badge ${av === 'NETWORK' ? 'b-sub' : 'b-status'}">${escapeHtml(avLabel)}</span>` : ""}
+                ${renderNonCveBadge(v.cve_id)}
+                ${v.is_kev ? `<span class="badge b-kev">KEV</span>` : ""}
+                ${v.poc_available ? `<span class="badge b-poc">PoC</span>` : ""}
+                ${isNew24h(v) ? `<span class="badge b-new24">24h新增</span>` : ""}
+                ${isUpdated24h(v) ? `<span class="badge b-upd24">24h进展</span>` : ""}
+              </div>
+            </td>
+            <td>
+              <div class="vuln-title">${escapeHtml(v.title)}</div>
+              <div class="vuln-sub">${escapeHtml(v.vendor)} · ${escapeHtml(v.product)}</div>
+            </td>
+            <td><span class="vuln-sub nowrap">${escapeHtml(v.published_date || "未知")}</span></td>
+            <td>
+              <div class="cvss-box">${v.cvss != null ? v.cvss.toFixed(1) : "N/A"}</div>
+              ${v.epss != null ? `<div class="vuln-sub nowrap">EPSS ${(v.epss * 100).toFixed(1)}%</div>` : ""}
+            </td>
+            <td><span class="badge b-status">${escapeHtml(STATUS_LABELS[v.status] || v.status)}</span></td>
+            <td>
+              ${latestEv ? `
+                <div style="font-size:12px;font-weight:600">${escapeHtml(latestEv.title)}</div>
+                <div class="vuln-sub nowrap">${escapeHtml(latestEv.event_date)}</div>
+              ` : `<span class="vuln-sub">—</span>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr").forEach(tr => {
+        tr.addEventListener("click", () => openDrawer(tr.dataset.cve));
+      });
+
+      const remaining = filtered.length - visible.length;
+      if (remaining > 0) {
+        moreWrap.classList.remove("hidden");
+        moreBtn.textContent = `展开加载更多（剩余 ${remaining} 条）`;
+      } else {
+        moreWrap.classList.add("hidden");
+      }
+    }
+
+    async function selectArchiveMonth(monthKey) {
+      archiveState.month = monthKey;
+      archiveState.limit = ARCHIVE_PAGE_SIZE;
+      renderArchiveMonthChips();
+      persistUrlState();
+      showArchiveNotice("");
+      try {
+        await loadArchiveMonth(monthKey);
+        renderArchiveTable();
+      } catch (err) {
+        document.getElementById("archive-tbody").innerHTML = "";
+        document.getElementById("archive-load-more-wrap").classList.add("hidden");
+        if (window.location.protocol === "file:") {
+          showArchiveNotice("当前通过本地文件协议直接打开，浏览器限制异步读取同级归档文件；请通过线上站点或本地 HTTP 服务查阅历史归档。");
+        } else {
+          showArchiveNotice(`加载归档分片失败：${err.message}`);
+        }
+      }
+    }
+
+    async function initArchiveTab() {
+      const meta = DATA.archive_meta || {};
+      const subEl = document.getElementById("archive-subtitle");
+      if (subEl && meta.cutoff_date) {
+        subEl.textContent = `收录披露及最新进展早于 ${meta.cutoff_date} 的归档记录，按月拆分保存（默认显示 50 条）`;
+      }
+      const months = meta.months || [];
+      if (!months.length) {
+        renderArchiveMonthChips();
+        document.getElementById("archive-tbody").innerHTML = "";
+        document.getElementById("archive-empty").classList.remove("hidden");
+        document.getElementById("archive-empty").textContent = "暂无超过 30 天的历史归档记录。";
+        document.getElementById("archive-load-more-wrap").classList.add("hidden");
+        return;
+      }
+      if (!archiveState.month || (archiveState.month !== "__ALL__" && !months.some(m => m.month === archiveState.month))) {
+        archiveState.month = months[0].month;
+      }
+      await selectArchiveMonth(archiveState.month);
+    }
+
+    document.querySelectorAll("#timeline-mode-segmented .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        timelineState.mode = btn.dataset.tlMode || "all";
+        timelineState.page = 1;
+        renderFullTimeline();
+      });
+    });
+    document.getElementById("btn-timeline-prev").addEventListener("click", () => {
+      if (timelineState.page > 1) {
+        timelineState.page -= 1;
+        renderFullTimeline();
+        document.getElementById("tab-timeline").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    document.getElementById("btn-timeline-next").addEventListener("click", () => {
+      timelineState.page += 1;
+      renderFullTimeline();
+      document.getElementById("tab-timeline").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("archive-search-input").addEventListener("input", e => {
+      archiveState.search = e.target.value;
+      archiveState.limit = ARCHIVE_PAGE_SIZE;
+      renderArchiveTable();
+    });
+    document.getElementById("btn-archive-more").addEventListener("click", () => {
+      archiveState.limit += ARCHIVE_PAGE_SIZE;
+      renderArchiveTable();
+    });
+
+    // Initial render
+    populateSubFilter();
+    renderMeta();
+    renderKPIs();
+    renderRecentFeed();
+    renderFullTimeline();
+    renderSubscriptions();
+    renderActiveArchiveHint();
+    restoreUrlState();
+  </script>
+</body>
+</html>

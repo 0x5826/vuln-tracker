@@ -1,0 +1,97 @@
+{
+  "month": "2026-06",
+  "generated_at": "2026-12-16T13:42:17+08:00",
+  "count": 2,
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-2467",
+      "title": "RTI Connext Professional Core Libraries 堆缓冲区溢出漏洞",
+      "vendor": "RTI",
+      "product": "Connext Professional",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "epss": 0.00189,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "affected_versions": "RTI Connext Professional 7.4.0–7.6.x / 7.0.0–7.3.1.2 / 6.1.0–6.1.2.34 / 6.0.x（修复于 7.7.0 / 7.3.1.3 / 6.1.2.35）",
+      "summary": "RTI Connext Professional 核心库（Core Libraries）存在堆缓冲区溢出漏洞（CVSS 9.2），攻击者可发送特制网络数据触发变量与标签溢出，导致服务崩溃或潜在代码执行。",
+      "remediation": "将 RTI Connext Professional 升级至 `7.7.0`、`7.3.1.3`、`6.1.2.35` 或更高安全版本，并启用 DDS 安全加密认证。",
+      "published_date": "2026-06-17",
+      "first_seen_at": "2026-12-16T07:01:25+08:00",
+      "last_updated_at": "2026-12-16T07:01:25+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-2467",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://www.rti.com/vulnerabilities/#cve-2026-2467"
+      ],
+      "poc_urls": [],
+      "asset_key": "rti--connext-professional",
+      "asset_vendor": "RTI",
+      "asset_product": "Connext Professional",
+      "asset_label": "RTI · Connext Professional",
+      "timeline": [
+        {
+          "event_date": "2026-06-17",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.2）",
+          "detail": "RTI Connext Professional 核心库（Core Libraries）存在堆缓冲区溢出漏洞（CVSS 9.2），攻击者可发送特制网络数据触发变量与标签溢出，导致服务崩溃或潜在代码执行。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-2467"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-3894",
+      "title": "RTI Connext Professional Core Libraries 越界读取信息泄露漏洞",
+      "vendor": "RTI",
+      "product": "Connext Professional",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "epss": 0.002,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "affected_versions": "RTI Connext Professional 7.4.0–7.6.x / 7.0.0–7.3.1.2 / 6.1.0–6.1.2.34 / 6.0.x（修复于 7.7.0 / 7.3.1.3 / 6.1.2.35）",
+      "summary": "RTI Connext Professional 核心库（Core Libraries）存在内存越界读取漏洞（CVSS 9.2），远程攻击者可借此越界读取内存缓冲区中的敏感数据或引发拒绝服务。",
+      "remediation": "将 RTI Connext Professional 升级至 `7.7.0`、`7.3.1.3`、`6.1.2.35` 或更高修复版本，并在边界隔离 RTPS 通信流量。",
+      "published_date": "2026-06-17",
+      "first_seen_at": "2026-12-16T07:01:25+08:00",
+      "last_updated_at": "2026-12-16T07:01:25+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-3894",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://www.rti.com/vulnerabilities/#cve-2026-3894"
+      ],
+      "poc_urls": [],
+      "asset_key": "rti--connext-professional",
+      "asset_vendor": "RTI",
+      "asset_product": "Connext Professional",
+      "asset_label": "RTI · Connext Professional",
+      "timeline": [
+        {
+          "event_date": "2026-06-17",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.2）",
+          "detail": "RTI Connext Professional 核心库（Core Libraries）存在内存越界读取漏洞（CVSS 9.2），远程攻击者可借此越界读取内存缓冲区中的敏感数据或引发拒绝服务。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-3894"
+        }
+      ]
+    }
+  ]
+}

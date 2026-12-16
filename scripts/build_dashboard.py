@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Exports SQLite vulnerability data + watchlist to dashboard/data.js for zero-server file:// viewing."""
+
+import argparse
+import json
+import re
+from collections import defaultdict
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from db import BASE_DIR, get_conn, load_watchlist, now_iso
+from deploy_cloudflare import DEFAULT_DOMAIN, deploy_standalone_dashboard
+
+DASHBOARD_DIR = BASE_DIR / "dashboard"
+DATA_JS_PATH = DASHBOARD_DIR / "data.js"
+VULNS_JSON_PATH = DASHBOARD_DIR / "vulns.json"
+INDEX_HTML_PATH = DASHBOARD_DIR / "index.html"
+STANDALONE_HTML_PATH = DASHBOARD_DIR / "index_standalone.html"
+ARCHIVE_DIR = DASHBOARD_DIR / "archive"
+DATA_SCRIPT_TAG = '<script src="./data.js"></script>'
+ACTIVE_WINDOW_DAYS = 30
+TIMELINE_WINDOW_DAYS = 7
+TIMELINE_MAX_EVENTS = 1000
+
+
+def _slugify(text: str) -> str:
+    return re.sub(r"[^a-z0-9@._-]+", "-", (text or "").strip().lower()).strip("-") or "unknown"
+
+
+def _strip_vendor_prefix(vendor: str, product: str) -> str:
+    v_clean = (vendor or "").strip()
+    p_clean = (product or "").strip()
+    if not v_clean or not p_clean:
+        return p_clean
+    if p_clean.lower() == v_clean.lower():
+        return p_clean
+    prefix = v_clean + " "
+    if p_clean.lower().startswith(prefix.lower()):
+        stripped = p_clean[len(prefix) :].strip()
+        if stripped:
+            return stripped
+    return p_clean
+
+
+def resolve_asset_identity(row: dict, aliases: dict | None = None) -> dict[str, str]:
+    """Derive deterministic asset_key and human-readable asset labels without altering SQLite primary keys."""
+    cve_id = (row.get("cve_id") or "").strip().upper()
+    vendor = (row.get("vendor") or "").strip()
+    product = (row.get("product") or "").strip()
+    cpe_purl = (row.get("cpe_purl") or "").strip()
+    alias_map = aliases or {}
+
+    norm_product = _strip_vendor_prefix(vendor, product)
+    raw_pair = f"{vendor.lower()}::{product.lower()}"
+    override = alias_map.get(cve_id) or alias_map.get(raw_pair)
+
+    if isinstance(override, dict):
+        vendor = override.get("vendor", vendor)
+        norm_product = override.get("product", norm_product)
+        asset_key = override.get("key") or f"{_slugify(vendor)}--{_slugify(norm_product)}"
+    elif (
+        vendor.lower() == "linux"
+        and product.lower() in {"linux", "linux kernel", "linux kernel (bpf)"}
+    ) or "cpe:2.3:o:linux:linux_kernel:" in cpe_purl.lower():
+        vendor = "Linux"
+        norm_product = "Linux Kernel"
+        asset_key = "linux--linux-kernel"
+    else:
+        asset_key = f"{_slugify(vendor)}--{_slugify(norm_product)}"
+
+    if vendor and norm_product and vendor.lower() != norm_product.lower():
+        asset_label = f"{vendor} · {norm_product}"
+    else:
+        asset_label = norm_product or vendor or cve_id
+
+    return {
+        "asset_key": asset_key,
+        "asset_vendor": vendor,
+        "asset_product": norm_product,
+        "asset_label": asset_label,
+    }
+
+
+def is_active_vulnerability(vuln: dict, cutoff_date: str) -> bool:
+    """Keep recent (<=30d) disclosures/updates and any unpatched CISA KEV in the active hot dataset."""
+    status = str(vuln.get("status") or "").upper()
+    if vuln.get("is_kev") and status not in ("PATCHED", "IGNORED"):
+        return True
+    pub_date = str(vuln.get("published_date") or "")[:10]
+    if pub_date >= cutoff_date:
+        return True
+    latest_tl = max(
+        (str(ev.get("event_date") or "")[:10] for ev in vuln.get("timeline", [])),
+        default="",
+    )
+    return latest_tl >= cutoff_date
+
+
+def write_monthly_archives(archived_vulns: list[dict], cutoff_date: str, generated_at: str) -> dict:
+    """Write 30d+ archived records into monthly JSON shards under dashboard/archive/."""
+    ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+    for old_file in ARCHIVE_DIR.glob("*.json"):
+        old_file.unlink()
+
+    buckets: dict[str, list[dict]] = defaultdict(list)
+    for v in archived_vulns:
+        pub = str(v.get("published_date") or "")
+        month = pub[:7] if re.match(r"^\d{4}-\d{2}$", pub[:7]) else "unknown"
+        buckets[month].append(v)
+
+    months_meta = []
+    for month in sorted(buckets.keys(), reverse=True):
+        items = buckets[month]
+        filename = f"{month}.json"
+        shard_payload = {
+            "month": month,
+            "generated_at": generated_at,
+            "count": len(items),
+            "vulnerabilities": items,
+        }
+        (ARCHIVE_DIR / filename).write_text(
+            json.dumps(shard_payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        months_meta.append({
+            "month": month,
+            "file": filename,
+            "count": len(items),
+            "kev_count": sum(1 for x in items if x.get("is_kev")),
+            "poc_count": sum(1 for x in items if x.get("poc_available")),
+            "critical_count": sum(1 for x in items if str(x.get("severity") or "").upper() == "CRITICAL"),
+        })
+
+    archive_meta = {
+        "generated_at": generated_at,
+        "cutoff_date": cutoff_date,
+        "window_days": ACTIVE_WINDOW_DAYS,
+        "total_archived": len(archived_vulns),
+        "months": months_meta,
+    }
+    (ARCHIVE_DIR / "index.json").write_text(
+        json.dumps(archive_meta, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return archive_meta
+
+
+def build_dashboard() -> Path:
+    DASHBOARD_DIR.mkdir(parents=True, exist_ok=True)
+    conn = get_conn()
+    watchlist = load_watchlist()
+    aliases = watchlist.get("asset_aliases", {})
+    generated_at = now_iso()
+    cutoff_date = (datetime.now() - timedelta(days=ACTIVE_WINDOW_DAYS)).strftime("%Y-%m-%d")
+    timeline_cutoff_date = (datetime.now() - timedelta(days=TIMELINE_WINDOW_DAYS)).strftime("%Y-%m-%d")
+
+    active_vulns = []
+    archived_vulns = []
+    for row in conn.execute("SELECT * FROM vulnerabilities ORDER BY is_kev DESC, has_recent_update DESC, COALESCE(cvss, 0) DESC, last_updated_at DESC"):
+        v = dict(row)
+        v["matched_subs"] = json.loads(v.pop("matched_subs") or "[]")
+        v["references"] = json.loads(v.pop("references_json") or "[]")
+        v["poc_urls"] = json.loads(v.pop("poc_urls_json", "[]") or "[]")
+        v["is_kev"] = bool(v["is_kev"])
+        v["poc_available"] = bool(v["poc_available"])
+        v["has_recent_update"] = bool(v["has_recent_update"])
+        v.update(resolve_asset_identity(v, aliases=aliases))
+
+        events = [
+            dict(ev)
+            for ev in conn.execute(
+                "SELECT event_date, event_type, title, detail, source_url FROM timeline WHERE cve_id = ? ORDER BY event_date DESC, id DESC",
+                (v["cve_id"],),
+            )
+        ]
+        v["timeline"] = events
+        if is_active_vulnerability(v, cutoff_date):
+            active_vulns.append(v)
+        else:
+            archived_vulns.append(v)
+
+    recent_events = [
+        dict(r)
+        for r in conn.execute(
+            """
+            SELECT t.cve_id, t.event_date, t.event_type, t.title, t.detail, t.source_url,
+                   v.product, v.severity, v.is_kev
+            FROM timeline t
+            JOIN vulnerabilities v ON v.cve_id = t.cve_id
+            WHERE t.event_date >= ?
+            ORDER BY t.event_date DESC, t.id DESC
+            LIMIT ?
+            """,
+            (timeline_cutoff_date, TIMELINE_MAX_EVENTS),
+        )
+    ]
+
+    runs = [
+        dict(r)
+        for r in conn.execute("SELECT run_at, source, total_processed, new_count, updated_count FROM daily_runs ORDER BY id DESC LIMIT 10")
+    ]
+    conn.close()
+
+    archive_meta = write_monthly_archives(archived_vulns, cutoff_date=cutoff_date, generated_at=generated_at)
+
+    payload = {
+        "generated_at": generated_at,
+        "count": len(active_vulns),
+        "timeline_window_days": TIMELINE_WINDOW_DAYS,
+        "timeline_cutoff_date": timeline_cutoff_date,
+        "watchlist": watchlist,
+        "vulnerabilities": active_vulns,
+        "archive_meta": archive_meta,
+        "recent_events": recent_events,
+        "runs": runs,
+    }
+
+    json_text = json.dumps(payload, ensure_ascii=False, indent=2)
+    VULNS_JSON_PATH.write_text(json_text + "\n", encoding="utf-8")
+
+    js_content = f"window.VULN_TRACKER_DATA = {json_text};\n"
+    DATA_JS_PATH.write_text(js_content, encoding="utf-8")
+
+    if INDEX_HTML_PATH.exists():
+        html_template = INDEX_HTML_PATH.read_text(encoding="utf-8")
+        if DATA_SCRIPT_TAG in html_template:
+            # Escape </ to <\/ so embedded strings like </script> never break the HTML script block
+            inline_js = js_content.replace("</", "<\\/")
+            standalone_html = html_template.replace(
+                DATA_SCRIPT_TAG,
+                f"<script>\n{inline_js}</script>",
+                1,
+            )
+            STANDALONE_HTML_PATH.write_text(standalone_html, encoding="utf-8")
+
+    return DATA_JS_PATH
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Rebuild dashboard/data.js and dashboard/index_standalone.html.")
+    parser.add_argument("--publish", action="store_true", help="Publish standalone HTML to Cloudflare after build")
+    parser.add_argument("--dry-run", action="store_true", help="Validate Cloudflare publish without uploading")
+    args = parser.parse_args()
+
+    out = build_dashboard()
+    print(f"Dashboard data exported to {out}")
+    if VULNS_JSON_PATH.exists():
+        print(f"Active vulnerabilities JSON exported to {VULNS_JSON_PATH}")
+    if STANDALONE_HTML_PATH.exists():
+        print(f"Standalone dashboard exported to {STANDALONE_HTML_PATH}")
+    if args.publish or args.dry_run:
+        deploy_standalone_dashboard(html_path=STANDALONE_HTML_PATH, dry_run=args.dry_run)
+        if not args.dry_run:
+            print(f"Published standalone dashboard to https://{DEFAULT_DOMAIN}/")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,102 @@
+{
+  "month": "2026-09",
+  "generated_at": "2026-12-16T13:42:17+08:00",
+  "count": 2,
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-7866",
+      "title": "RTI Connext Professional Core Libraries 栈缓冲区溢出漏洞",
+      "vendor": "RTI",
+      "product": "Connext Professional",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "epss": 0.00188,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "affected_versions": "RTI Connext Professional >= 7.4.0, < 7.7.0.1；>= 7.0.0, < 7.3.1.6；>= 6.1.0, < 6.1.2.35；>= 6.0.0, < 6.0.x 修复版",
+      "summary": "RTI Connext Professional 核心库（Core Libraries）存在栈缓冲区溢出漏洞（CVSS 10.0），远程攻击者可发送特制 DDS 网络数据包触发栈溢出并实现拒绝服务或任意代码执行。",
+      "remediation": "立即将 RTI Connext Professional 升级至 7.7.0.1、7.3.1.6、6.1.2.35 或官方对应安全修复版本。",
+      "published_date": "2026-09-22",
+      "first_seen_at": "2026-12-16T07:01:25+08:00",
+      "last_updated_at": "2026-12-16T07:01:25+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 工业/嵌入式系统使用受影响版本的 RTI Connext Core Libraries；\n2. RTPS/DDS 通信端口对未受信任网络可达。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-7866",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 RTI Connext Professional (Core Libraries) 实例与依赖清单，核查版本是否处于受影响区间（7.4.0–7.7.0.0 / 7.0.0–7.3.1.5 / 6.1.0–6.1.2.34）；\n2. 互联网暴露面核查：检查相关服务接口、管理面板或端口是否直接暴露于公网或非受控内网，是否已前置 WAF/VPN 鉴权隔离；\n3. 入侵日志与 IOC 排查：审计 DDS 通信节点异常崩溃转储、RTPS 端口异常大包或畸形报文告警及非授权域参与者（DomainParticipant）接入记录。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 启用 DDS Security（身份认证与报文加密签名）阻止未授权节点加入通信域；\n2. 在网络边界封禁 RTPS UDP/TCP 端口的跨网段非授权访问。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://www.rti.com/vulnerabilities/#cve-2026-7866"
+      ],
+      "poc_urls": [],
+      "asset_key": "rti--connext-professional",
+      "asset_vendor": "RTI",
+      "asset_product": "Connext Professional",
+      "asset_label": "RTI · Connext Professional",
+      "timeline": [
+        {
+          "event_date": "2026-09-22",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org (CNA) 公开披露（CVSS 10.0）",
+          "detail": "RTI Connext Professional 核心库（Core Libraries）存在栈缓冲区溢出漏洞（CVSS 10.0），远程攻击者可发送特制 DDS 网络数据包触发栈溢出并实现拒绝服务或任意代码执行。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-7866"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-89708",
+      "title": "Linux Kernel nfsd cl_cb_session 会话销毁释放后重用（UAF）漏洞",
+      "vendor": "Linux",
+      "product": "Linux",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "epss": 0.00444,
+      "status": "NEW",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "affected_versions": "Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < 3d0da9be72bca6f538bd1e53c95fb9c24afa4831；Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < bc330e83739cac94292926a34f0b55dd1f4df7b7；Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < 2775ec1d617e665eab71ce0f13ab1f7959713a2b；Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < f164eb52b6f3cbf40f07fe379f9f421f88e02f76；Linux 2.6.38",
+      "summary": "Linux 内核 nfsd 在 DESTROY_SESSION 会话销毁路径中，若 rpciod 仍有引用 clp->cl_cb_session 的在途回调 rpc_task（如处于 2 秒 NFS4ERR_DELAY 重试），1 秒超时耗尽前会话已被释放，导致释放后重用（UAF）；内核已通过 RCU 保护 cl_cb_session 修复。",
+      "remediation": "",
+      "published_date": "2026-09-11",
+      "first_seen_at": "2026-12-15T10:50:12+08:00",
+      "last_updated_at": "2026-12-15T10:50:12+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-89708",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://git.kernel.org/stable/c/3d0da9be72bca6f538bd1e53c95fb9c24afa4831",
+        "https://git.kernel.org/stable/c/bc330e83739cac94292926a34f0b55dd1f4df7b7",
+        "https://git.kernel.org/stable/c/2775ec1d617e665eab71ce0f13ab1f7959713a2b",
+        "https://git.kernel.org/stable/c/f164eb52b6f3cbf40f07fe379f9f421f88e02f76",
+        "https://git.kernel.org/stable/c/13bdd486c3aad4fc19e6d8b9c3556a4b4c190b25",
+        "https://git.kernel.org/stable/c/01c5d5f58a5db9b0ee5afba2e49d3157788687b2"
+      ],
+      "poc_urls": [],
+      "asset_key": "linux--linux-kernel",
+      "asset_vendor": "Linux",
+      "asset_product": "Linux Kernel",
+      "asset_label": "Linux · Linux Kernel",
+      "timeline": [
+        {
+          "event_date": "2026-09-11",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.8）",
+          "detail": "Linux 内核 nfsd 在 DESTROY_SESSION 会话销毁路径中，若 rpciod 仍有引用 clp->cl_cb_session 的在途回调 rpc_task（如处于 2 秒 NFS4ERR_DELAY 重试），1 秒超时耗尽前会话已被释放，导致释放后重用（UAF）；内核已通过 RCU 保护 cl_cb_session 修复。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-89708"
+        }
+      ]
+    }
+  ]
+}

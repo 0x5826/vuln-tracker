@@ -1,0 +1,132 @@
+# AGENTS.md — Vuln Tracker 每日漏洞情报巡检与校对规范
+
+本仓库是一个**零第三方依赖（纯 Python 3 标准库 + SQLite + 纯静态 HTML 看板）**的企业漏洞情报追踪与进展分析库。任何加载本目录的 AI 智能体在执行每日更新、手工补充或数据修复时，必须严格遵循以下标准作业程序（SOP）。
+
+## 1. 目录与核心文件
+
+- `config/watchlist.json`：自定义软件订阅清单与全局收录阈值（`always_include_kev`、`always_include_itw`、`always_include_critical_cvss`）。
+- `data/vulns.db`：SQLite 主库，包含 `vulnerabilities`、`timeline`、`daily_runs` 三张表。
+- `data/raw/feeds_YYYY-MM-DD.json`：多源采集脚本输出的原始合并数据。
+- `scripts/fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVE.org CVEListV5 滚动 24–48h 增量 + NVD API v2.0 全量分页 + GHSA + FIRST EPSS），仅依赖 Python 3.9+ 标准库。
+- `scripts/db.py`：数据库 Schema、状态/评分 Diff 引擎及中文防覆盖逻辑（`_keep_zh_or_new`：自动英文源更新不会覆盖已有中文文本，但新的中文内容会覆盖旧中文）。
+- `scripts/ingest_intel.py`：将结构化 JSON 写入 `data/vulns.db`、生成 `reports/YYYY-MM-DD.md` 与 `outbox/telegram_msg.txt`，并自动触发看板重建。
+- `scripts/build_dashboard.py`：从 `data/vulns.db` 导出近 30 天披露/更新及未修复 KEV 活跃数据至 `dashboard/data.js`、`dashboard/vulns.json` 与 `dashboard/index_standalone.html`，并将 30 天前无近期进展的历史记录按月（`YYYY-MM`）拆分输出到 `dashboard/archive/`（支持 `--publish` 参数自动发布）。
+- `scripts/deploy_cloudflare.py`：使用 `cf deploy --prebuilt` 将 `dashboard/index_standalone.html`、`dashboard/vulns.json`（及 `dashboard/archive/` 按月归档目录）发布到 Cloudflare（Workers & Pages 静态站点托管），并绑定域名 `vuln-tracker.seckv.com`。
+- `dashboard/index.html` + `dashboard/data.js`：日常双文件静态看板（默认聚焦 `attack_vector = NETWORK` 远程利用漏洞，支持浅色/深色自动跟随、一键复制、Markdown/JSON/PDF 导出）。
+- `dashboard/index_standalone.html`：将 `data.js` 内联后的单文件离线版，用于外部分享。
+
+## 2. 每日「脚本 + AI 全量校对与检索」双引擎 SOP
+
+每次执行每日巡检（推荐频率：每日约东八区 07:00）时，按顺序完成以下 5 步：
+
+### Step 1：读取订阅配置
+读取 `config/watchlist.json`，确认自定义软件订阅清单（`subscriptions`）与全局收录阈值（默认 `always_include_kev: true`、`always_include_itw: true`、`always_include_critical_cvss: 9.0`）。
+
+### Step 2：运行多源结构化采集脚本
+在项目根目录执行（需联网）：
+```bash
+python3 scripts/fetch_feeds.py
+```
+脚本会自动拉取过去 24–48 小时的 CISA KEV、CVEListV5 增量、NVD、GHSA 及 EPSS，并写入 `data/vulns.db` 与 `data/raw/feeds_YYYY-MM-DD.json`。
+
+### Step 3：AI 联网补盲与存量进展核验
+使用搜索引擎补充脚本可能滞后或遗漏的情报（过去 24–48 小时）：
+1. **0-day / 刚披露严重漏洞**：尚未进入 NVD/GHSA 富化的最新 0-day、CNA 刚签发的严重漏洞（CVSS ≥ 9.0）、新增在野利用/CISA KEV、公开 PoC；
+2. **高影响在野利用链**：CVSS 虽低于 9.0，但具备公开利用链或重大企业影响的高危漏洞（入库 JSON 中必须设置 `"force_include": true`）；
+3. **存量漏洞进展追踪**：核查 `data/vulns.db` 中已有高危/在野漏洞的新进展（新增勒索/在野利用态势、PoC 公开、厂商发布补丁或新的临时缓解方案）；
+4. **在野 / 高危缺项强制联网补盲**：凡 `is_kev = true`、公开 PoC 或 `CVSS ≥ 9.0` 但仍缺少 `affected_versions`、`exploit_conditions`、`detection_and_hunting` 或 `mitigation` 的记录，**必须**联网检索厂商官方安全通告、NVD、CISA 警报及权威分析报告补齐；若官方确未公开精确版本或 IOC，须留空或标注待厂商披露，严禁编造；
+5. **自定义订阅组件**：若 `config/watchlist.json` 中配置了企业软件清单，同步检索对应厂商安全通告。
+
+### Step 4：全量数据 AI 校对与分层中文化（必做）
+**不得跳过校对直接交付脚本原始输出。** 对本次所有新增及更新的记录逐条执行：
+
+1. **真实性红线**：所有版本号、修复版本、URL、日志特征与 IOC 必须来自官方安全通告、NVD、CVE.org 或权威安全团队一手报告，**严禁编造**；未知字段明确标注待补充/待追踪。
+2. **版本号格式校对**：
+   - 严禁出现 `0 < 1.7.5`、`* < 2.0`、`unspecified`、`n/a` 等脏格式，统一规范为 `Product < 1.7.5`、`Product <= 1.7.5` 或 `Product >= 1.22.0, < 1.26.3`；
+   - 严格核对 `<` 与 `<=` 边界（尤其注意 CVEListV5 的 `lessThan` vs `lessThanOrEqual`）。
+3. **元数据与噪音校对**：
+   - 补全缺失或为 `n/a` / `unknown` 的 `vendor`、`product`、`attack_vector`（取值限定：`NETWORK` / `ADJACENT` / `LOCAL` / `PHYSICAL`）；
+   - 剔除非企业级消费噪音（如普通 WordPress 插件/主题、家用路由/行车记录仪等，除非列入 KEV 或命中自定义订阅）。
+4. **分层中文化规范**：
+   - **保留原文**：CVE/GHSA 编号、厂商名、产品/包名、精确版本号、CPE/PURL、函数/文件/路径/参数名、命令与 IOC 必须原样保留；
+   - **重点漏洞**（CISA KEV、命中订阅、公开 PoC、CVSS ≥ 9.5、新增进展）：补全全部中文研判字段，并严格拆分「官方修复建议（`remediation`，升级/根治）」与「临时缓解措施（`mitigation`，无需升级的止血/Workaround）」；其中 `detection_and_hunting` 必须严格按 **「1. 受影响资产排查 → 2. 互联网暴露面核查 → 3. 入侵日志与 IOC 排查」** 三段递进格式编写；
+   - **列表换行规范**：`exploit_conditions`、`detection_and_hunting`、`remediation`、`mitigation` 中的多条要点统一使用换行分隔的 `1. ...\n2. ...` 格式（避免 `①②③`、`1)` 或同行分号串写；`scripts/db.py` 入库时亦会自动执行幂等归一化）；
+   - **其余全球高危漏洞**：确保 `title`、`summary`、`remediation` 及对应 `timeline.detail` 全部翻译为精炼 SOC 中文，不得残留英文段落。
+
+### Step 5：入库、重建看板、零异常验收与发布
+1. 将本次 AI 补盲、进展更新与深度研判结果写入 `data/daily_YYYY-MM-DD.json` 并入库：
+   ```bash
+   python3 scripts/ingest_intel.py data/daily_YYYY-MM-DD.json ai-daily-intel
+   ```
+2. 若对 `data/vulns.db` 做了批量汉化或清洗，重新生成双版本看板：
+   ```bash
+   python3 scripts/build_dashboard.py
+   ```
+3. **交付前必须执行全库验收**，确认以下 5 项异常均为 `0`（同时清理所有临时 `tmp_*.json` 文件）：
+   ```bash
+   python3 - << 'EOF'
+   import re, sqlite3
+   conn = sqlite3.connect("data/vulns.db")
+   conn.row_factory = sqlite3.Row
+   has_zh = lambda s: any("\u4e00" <= ch <= "\u9fff" for ch in (s or ""))
+   rows = conn.execute("SELECT * FROM vulnerabilities").fetchall()
+   tl = conn.execute("SELECT id, cve_id, title, detail FROM timeline").fetchall()
+   bad_ver = [r["cve_id"] for r in rows if re.search(r"(?:^|\s)0\s*<|(?<![>=,\s])\s+\d+\.\d+[^\s；;,]*\s*<\s*\S+|n/a\s*n/a", r["affected_versions"] or "", re.I)]
+   bad_meta = [r["cve_id"] for r in rows if not (r["vendor"] or "").strip() or not (r["product"] or "").strip() or (r["vendor"] or "").lower() == "n/a" or (r["product"] or "").lower() == "n/a"]
+   en_v = [(r["cve_id"], f) for r in rows for f in ("title", "summary", "remediation") if (r[f] or "").strip() and not has_zh(r[f])]
+   en_tl = [r["id"] for r in tl if ((r["title"] or "").strip() and not has_zh(r["title"])) or ((r["detail"] or "").strip() and not has_zh(r["detail"]))]
+   print(f"TOTAL={len(rows)} TIMELINE={len(tl)} BAD_VER={len(bad_ver)} BAD_META={len(bad_meta)} EN_VULN={len(en_v)} EN_TL={len(en_tl)}")
+   EOF
+   ```
+4. **发布最新独立版看板到 Cloudflare（零异常验收通过后必做）**：
+   将最新的 `dashboard/index_standalone.html` 发布至 Cloudflare 并更新 `https://vuln-tracker.seckv.com/`（需本机已完成 `cf auth login` 或配置 `CLOUDFLARE_API_TOKEN`）：
+   ```bash
+   python3 scripts/deploy_cloudflare.py
+   ```
+   > 若通过手工命令直接入库或重建看板且已确认数据校对无误，也可在 `ingest_intel.py` 或 `build_dashboard.py` 后附加 `--publish` 一步完成发布。
+
+## 3. 入库 JSON 结构示例（`data/daily_YYYY-MM-DD.json`）
+
+```json
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-XXXXX",
+      "title": "Vendor Product (< X.Y.Z) 未认证远程代码执行漏洞",
+      "vendor": "Vendor",
+      "product": "Product",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "epss": 0.42,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-15",
+      "poc_available": true,
+      "force_include": false,
+      "affected_versions": "Product >= 1.0.0, < 1.2.3（修复于 1.2.3）",
+      "cpe_purl": "cpe:2.3:a:vendor:product:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 公网暴露管理端口；2. 启用了默认组件。",
+      "detection_and_hunting": "1. 检查版本号；2. 回溯 WAF/访问日志中异常请求路径。",
+      "summary": "简明 SOC 中文技术概要。",
+      "remediation": "升级至官方安全版本 1.2.3 或更高版本。",
+      "mitigation": "暂无法升级时：1. 限制管理口访问来源 IP；2. 临时关闭受影响功能。",
+      "official_url": "<官方安全通告 URL>",
+      "agent_prompt": "",
+      "references": ["<官方安全通告或 NVD/CVE.org URL>"],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "PATCH_RELEASED",
+          "title": "厂商发布安全补丁 1.2.3",
+          "detail": "修复未认证远程代码执行漏洞并给出临时缓解方案。",
+          "source_url": "<来源通告 URL>"
+        }
+      ]
+    }
+  ]
+}
+```
+
+> 说明：`status` 常用值为 `NEW` / `POC_PUBLIC` / `EXPLOITED` / `PATCHED` / `IGNORED`；`timeline.event_type` 常用值为 `DISCOVERED` / `PUBLISHED` / `PATCH_RELEASED` / `POC_PUBLIC` / `KEV_ADDED` / `STATUS_CHANGE` / `SCORE_CHANGE` / `UPDATE`。更新存量漏洞时，必须附带新的 `timeline` 事件或状态/评分变化才会触发主记录更新。

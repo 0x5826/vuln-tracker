@@ -1,0 +1,148 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-80325",
+      "title": "Ping Identity PingIDM 策略对象验证不当致任意脚本执行漏洞",
+      "vendor": "Ping Identity",
+      "product": "PingIDM",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "epss": 0.32436,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-04",
+      "poc_available": true,
+      "affected_versions": "Ping Identity PingIDM >= 7.3.0, <= 8.1.1（含 7.5.x、8.0.x、8.1.x；修复于 7.5.4、8.0.3、8.1.2 及以上）",
+      "cpe_purl": "",
+      "exploit_conditions": "1. 部署 PingIDM 7.3.0–8.1.1；2. 攻击者具备低权限认证账号且对 openidm/policy 接口具有未收敛的访问权限。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Ping Identity PingIDM 部署实例，核查版本是否位于 7.3.0–8.1.1，并检查现有实例 conf/access.json 中非管理员角色对 openidm/policy 的授权规则（注意升级现有实例并不会自动更新该配置）；\n2. 互联网暴露面核查：核查 PingIDM Web 管理与 API 接口是否直接暴露于互联网或非信任网段，命中暴露时优先通过防火墙/WAF 收敛访问来源；\n3. 入侵日志与 IOC 排查：仅针对命中且存在可达路径的实例，审计 IDM 访问日志与策略对象变更记录，排查低权限账号调用 openidm/policy 触发异常脚本执行或系统文件篡改痕迹。",
+      "summary": "Ping Identity PingIDM（原 ForgeRock IDM）存在关键资源权限分配不当漏洞（CWE-732），已确认在野利用并列入 CISA KEV。低权限已认证用户可通过策略对象验证（policy object validation）在 IDM 服务器上执行任意脚本，从而接管身份治理系统（SECADV202607）。",
+      "remediation": "升级 PingIDM 至安全版本 8.1.2、8.0.3 或 7.5.4 及以上；对现有升级部署必须按官方通告 SECADV202607 手动更新 conf/access.json，将非管理员角色对 openidm/policy 的默认访问收敛至 policy/managed/*。",
+      "mitigation": "暂无法升级时：1. 手动编辑 conf/access.json 限制非管理员角色对 openidm/policy 的访问范围（仅保留 policy/managed/*）；2. 将 PingIDM 管理与策略接口隔离至内网受控管理平面，禁止公网直接访问。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-80325",
+      "references": [
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-80325"
+      ],
+      "published_date": "2026-12-04",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "UPDATE",
+          "title": "补全 SECADV202607 受影响版本、conf/access.json 修复要求与三阶段排查指引",
+          "detail": "确认受影响范围为 PingIDM 7.3.0–8.1.1（修复于 7.5.4 / 8.0.3 / 8.1.2），并明确现有实例升级后仍需手动更新 conf/access.json 限制 openidm/policy 访问。",
+          "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-80325"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-80326",
+      "title": "Ping Identity PingIDM 托管对象复制字段级越权提权漏洞",
+      "vendor": "Ping Identity",
+      "product": "PingIDM",
+      "severity": "CRITICAL",
+      "cvss": 8.8,
+      "epss": 0.02527,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-04",
+      "poc_available": true,
+      "affected_versions": "Ping Identity PingIDM >= 7.0.0, <= 8.1.1（含 7.0.x–8.1.x；修复于 7.5.4、8.0.3、8.1.2 及以上）",
+      "cpe_purl": "",
+      "exploit_conditions": "1. 部署 PingIDM 7.0.0–8.1.1；2. 攻击者具备低权限已认证账号，可执行托管对象复制操作。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 PingIDM 实例版本是否位于 7.0.0–8.1.1，并核查 conf/access.json 字段级访问控制配置；\n2. 互联网暴露面核查：核查 IDM 服务端点是否暴露于互联网或跨网段可达，优先收敛非授权来源访问；\n3. 入侵日志与 IOC 排查：针对命中且可达的实例，审计托管对象复制与角色权限变更日志，排查低权限用户异常提权或新增特权账号迹象。",
+      "summary": "Ping Identity PingIDM 存在权限保留不当漏洞（CWE-281），已确认在野利用并列入 CISA KEV。低权限已认证用户可通过托管对象复制（managed object copying）绕过字段级访问控制，获取高权限或应用控制权（SECADV202607）。",
+      "remediation": "升级 PingIDM 至 8.1.2、8.0.3 或 7.5.4 及以上版本，并按官方通告 SECADV202607 复核并更新既有部署的 conf/access.json 访问控制策略。",
+      "mitigation": "暂无法升级时，严格限制 PingIDM 接口的网络暴露范围，并收敛低权限用户的托管对象复制与写权限。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-80326",
+      "references": [
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-80326"
+      ],
+      "published_date": "2026-12-04",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "UPDATE",
+          "title": "补全 SECADV202607 受影响版本范围与三阶段排查指引",
+          "detail": "确认受影响范围为 PingIDM 7.0.0–8.1.1（修复于 7.5.4 / 8.0.3 / 8.1.2），并补充配置复核与提权日志审计指引。",
+          "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-80326"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-87887",
+      "title": "Acronis Backup（cPanel & WHM / Plesk 插件）授权绕过敏感信息泄露漏洞",
+      "vendor": "Acronis",
+      "product": "Acronis Backup",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "epss": 0.04833,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-03",
+      "poc_available": true,
+      "affected_versions": "Acronis Backup plugin for cPanel & WHM (Linux) < 1.9.3.1031 及 1.9.4（修复于 1.9.3.1031）；Acronis Backup extension for Plesk (Linux) < 1.8.12.659（修复于 1.8.12.659）",
+      "cpe_purl": "",
+      "exploit_conditions": "1. Linux 主机安装有受影响版本的 Acronis Backup cPanel & WHM 插件或 Plesk 扩展；2. 对应面板管理端口或插件接口在网络可达（无需认证即可触发）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有 Linux 虚拟主机与控制面板节点，核查 cPanel & WHM Acronis Backup 插件版本（是否 < 1.9.3.1031 或为 1.9.4）及 Plesk 扩展版本（是否 < 1.8.12.659）；\n2. 互联网暴露面核查：核查 cPanel/WHM（2083/2087 等）及 Plesk（8443 等）管理面是否直接对互联网开放，命中暴露面立即配置 IP 白名单收敛；\n3. 入侵日志与 IOC 排查：针对命中且可达的节点，检查 Acronis 备份保护计划是否被异常篡改、是否存在未知前置/后置执行命令（pre/post-execution commands）及面板接口异常未认证读取日志。",
+      "summary": "Acronis Backup 针对 Linux 平台的 cPanel & WHM 插件及 Plesk 扩展存在授权控制不当漏洞（CVSS 7.5），已确认针对 cPanel & WHM 部署的在野定向利用并列入 CISA KEV。未认证远程攻击者可绕过授权校验读取服务器敏感信息。",
+      "remediation": "cPanel & WHM 插件升级至 1.9.3.1031 或更高版本（若当前为 1.9.4 须按官方指引先通过 RPM 降级至 1.9.3 再升级修复版）；Plesk 扩展升级至 1.8.12.659 或更高版本。",
+      "mitigation": "暂无法升级时，通过主机防火墙/安全组仅允许可信管理员来源 IP 访问 cPanel/WHM 与 Plesk 管理接口，阻断公网未授权探测。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87887",
+      "references": [
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-87887"
+      ],
+      "published_date": "2026-12-03",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "UPDATE",
+          "title": "补全 Acronis Backup cPanel/Plesk 精确版本、1.9.4 降级路径及排查指引",
+          "detail": "确认受影响版本为 cPanel 插件 < 1.9.3.1031 及 1.9.4、Plesk 扩展 < 1.8.12.659，并补充备份计划与预/后置命令篡改排查指引。",
+          "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-87887"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-139934",
+      "title": "Microsoft Azure API Management (APIM) Classic 授权绕过致密钥管理越权漏洞",
+      "vendor": "Microsoft",
+      "product": "Azure API Management (APIM)",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "epss": 0.09728,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-04",
+      "poc_available": true,
+      "affected_versions": "Microsoft Azure API Management (APIM) Classic 层级（Developer、Basic、Standard、Premium；微软已于 2026-11-19 完成云端平台侧缓解）",
+      "cpe_purl": "",
+      "exploit_conditions": "1. 使用 Azure API Management Classic 层级实例（Developer/Basic/Standard/Premium）；2. 在 2026-11-19 微软平台侧修复前，APIM 管理/网关接口对公网可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点 Azure 订阅中全部 API Management 实例，筛选出 Classic 层级（Developer / Basic / Standard / Premium）清单及其中托管的 Named Values、订阅密钥与后端凭据；\n2. 互联网暴露面核查：核查在 2026-11-19 平台修复前相关 APIM 实例是否对公网开放，并评估是否可配置 VNet / Private Endpoint 收敛访问；\n3. 入侵日志与 IOC 排查：针对曾存在公网可达的 Classic 实例，回溯 Azure Activity Log 与 APIM 诊断日志排查异常管理操作及未授权密钥读取痕迹，并立即全面轮换所有相关订阅密钥、Named Values、访问令牌及后端服务凭据。",
+      "summary": "Microsoft Azure API Management (APIM) Classic 层级存在授权不当漏洞（CWE-863，CVSS 9.8），已发现在野利用并列入 CISA KEV。未认证远程攻击者可在平台修复前通过特制请求绕过授权校验，读取或篡改 APIM 内的密钥、令牌与 Named Values。",
+      "remediation": "微软已于 2026-11-19 部署云端平台侧修复，客户无需手动升级服务版本；但平台修复无法使历史可能泄露的凭据失效，必须在排查后立即轮换全部 APIM 相关密钥、Named Values 与后端访问令牌。",
+      "mitigation": "建议将 APIM 实例迁移至受控 VNet / 私有网络模式或加强 API 管理平面网络访问控制，并启用 Key Vault 引用以简化密钥轮换。",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-139934",
+      "references": [
+        "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-139934"
+      ],
+      "published_date": "2026-12-04",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "UPDATE",
+          "title": "补全 APIM Classic 受影响层级、11-19 平台侧修复及凭据轮换要求",
+          "detail": "确认受影响范围为 APIM Classic（Developer/Basic/Standard/Premium），微软已于 2026-11-19 在平台侧完成修复，客户仍需审计历史日志并轮换全部密钥与 Named Values。",
+          "source_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-139934"
+        }
+      ]
+    }
+  ]
+}

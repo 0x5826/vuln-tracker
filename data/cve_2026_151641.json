@@ -1,0 +1,40 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-151641",
+      "title": "ToolJet Database Join 查询与列默认值 SQL 注入漏洞",
+      "vendor": "ToolJet",
+      "product": "ToolJet",
+      "severity": "CRITICAL",
+      "cvss": 9.4,
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "affected_versions": "受影响版本：ToolJet < 4.0.11-lts（含 4.0.4-beta 等 4.0.x 早期版本）；修复版本：ToolJet 4.0.11-lts 及以上",
+      "exploit_conditions": "1. 目标部署了 ToolJet 且启用了 ToolJet Database 功能；2. 攻击者持有低权限 builder 账号即可通过网络远程利用，无需用户交互；3. 若底层 PostgreSQL 连接具备 superuser 权限，可进一步在数据库宿主机执行系统命令。",
+      "detection_and_hunting": "1. 资产排查：核查部署的 ToolJet 版本是否低于 4.0.11-lts（可通过 Docker 镜像标签、package.json 或界面版本号确认）；2. 审计与日志排查：检查 ToolJet 后端 API 日志及底层 PostgreSQL 审计日志，重点排查 buildJoinQuery() 对应的 join_tables 参数、列默认值（column defaults）及 schema 权限校验请求中是否包含异常 SQL 语句、跨 workspace schema 访问或 COPY TO PROGRAM 等提权指令。",
+      "cpe_purl": "pkg:github/tooljet/tooljet",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-151641",
+      "summary": "ToolJet 4.0.11-lts 之前版本存在高危 SQL 注入漏洞（CWE-89，CNA VulnCheck 评定 CVSS 4.0 为 9.4 / CVSS 3.1 为 9.9）。具备 builder 权限的账号可通过 buildJoinQuery() 的 join_tables 字段、列默认值或权限检查 schema 名称注入未转义 SQL，以 ToolJet Database 管理员身份访问其他工作区数据表，在数据库账户为 superuser 时可导致宿主机命令执行。",
+      "remediation": "1. 立即将 ToolJet 升级至官方修复版本 v4.0.11-lts 或更高版本（对应修复提交 da88215992127126b3b6523df7ea236fbf09ac63）；2. 同步排查同日披露的 ToolJet 4.0.11-lts 同批次高危信息泄露漏洞（CVE-2026-151642 / CVE-2026-151643），升级至 4.0.11-lts 可一并修复。",
+      "mitigation": "1. 升级前严格回收非必要的 ToolJet builder 账号权限，限制仅受信任内网/VPN 访问 ToolJet 管理与开发端口；2. 立即降权 ToolJet Database 底层 PostgreSQL 连接账号，确保其不具备 superuser 权限并禁止执行操作系统命令扩展；3. 在 WAF/反向代理层对 ToolJet Database 相关接口启用 SQL 注入拦截规则。",
+      "agent_prompt": "请作为企业应用安全工程师，排查内部所有 ToolJet 实例是否受 CVE-2026-151641（SQL 注入，CVSS 4.0: 9.4）影响：1. 盘点所有容器/K8s/主机上运行的 ToolJet 版本，标记所有 < 4.0.11-lts 的实例；2. 检查 ToolJet Database 所连接的 PostgreSQL 账号是否拥有 superuser 权限；3. 检索最近 7 天 PostgreSQL 日志中是否存在跨工作区查询或可疑 DDL/COPY 命令；4. 输出受影响实例清单及升级至 v4.0.11-lts 的变更计划。",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-151641",
+        "https://www.vulncheck.com/advisories/tooljet-before-4.0.11-lts-sql-injection-via-database-join-queries-and-column-defaults",
+        "https://github.com/ToolJet/ToolJet/releases/tag/v4.0.11-lts",
+        "https://github.com/ToolJet/ToolJet/commit/da88215992127126b3b6523df7ea236fbf09ac63"
+      ],
+      "published_date": "2026-12-14",
+      "timeline": [
+        {
+          "event_date": "2026-12-14",
+          "event_type": "PUBLISHED",
+          "title": "VulnCheck / NVD 公开披露（CVSS 4.0: 9.4 / 3.1: 9.9）",
+          "detail": "ToolJet < 4.0.11-lts SQL 注入漏洞公开披露，官方已发布 v4.0.11-lts 修复版本。",
+          "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-151641"
+        }
+      ]
+    }
+  ]
+}

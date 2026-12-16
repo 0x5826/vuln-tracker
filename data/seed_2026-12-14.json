@@ -1,0 +1,345 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-143532",
+      "title": "Linux Kernel TCP Port Hijacking Flaw",
+      "vendor": "Linux",
+      "product": "Linux Kernel",
+      "severity": "HIGH",
+      "cvss": 7.8,
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "Linux kernel 4.11 起受影响（EOL 分支 5.10 / 5.15 无官方补丁）",
+      "summary": "Linux 内核端口绑定缓存未正确校验绑定网络设备与 IPv6-only 选项，允许低权限本地用户劫持其他服务监听的 TCP 端口并静默截获新入站连接。",
+      "remediation": "升级至已修复的 Linux 上游稳定内核版本：6.1.194、6.6.164、6.12.121、6.18.67、7.3.8 或 7.4-rc4，或安装对应 Linux 发行版的安全内核更新；EOL 分支（5.10 / 5.15）需规划跨版本升级。",
+      "references": [
+        "https://socprime.com/blog/cve-2026-143532-high-severity-linux-kernel-vulnerability-enables-tcp-port-hijacking/",
+        "https://aviatrix.ai/threat-research-center/linux-2300-cve-2026-tcp-port-hijacking-cve-2026-143532/"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-11-06",
+          "event_type": "DISCOVERED",
+          "title": "漏洞首次发现与报告",
+          "detail": "安全研究员 Juan Agustin Niccolini 报告该潜伏自 2017 年内核 4.11 的端口劫持缺陷。",
+          "source_url": "https://socprime.com/blog/cve-2026-143532-high-severity-linux-kernel-vulnerability-enables-tcp-port-hijacking/"
+        },
+        {
+          "event_date": "2026-12-06",
+          "event_type": "PATCH_RELEASED",
+          "title": "上游稳定内核分支发布修复补丁",
+          "detail": "Linux kernel 6.1.194 / 6.6.164 / 6.12.121 / 6.18.67 / 7.3.8 / 7.4-rc4 合入修复。",
+          "source_url": "https://socprime.com/blog/cve-2026-143532-high-severity-linux-kernel-vulnerability-enables-tcp-port-hijacking/"
+        },
+        {
+          "event_date": "2026-12-09",
+          "event_type": "POC_PUBLIC",
+          "title": "公开 PoC 利用脚本曝光",
+          "detail": "公开可用的 PoC 脚本可直接在无特殊权限条件下绑定恶意 socket 截获流量，建议尽快升级。",
+          "source_url": "https://socprime.com/blog/cve-2026-143532-high-severity-linux-kernel-vulnerability-enables-tcp-port-hijacking/"
+        }
+      ],
+      "exploit_conditions": "本地利用：攻击者需先获得目标主机上的本地普通用户代码执行权限（无需 root 或特殊 capability），且目标主机或同一网络命名空间内运行有监听 TCP 端口的服务。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/cve-2026-143532",
+      "cpe_purl": "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1) 版本自检：执行 uname -r 核对是否低于各稳定分支修复版（6.1.194 / 6.6.164 / 6.12.121 / 6.18.67 / 7.3.8），并确认发行版内核安全公告是否已 backport 修复。\n2) 主机行为检测：通过 Linux Audit、eBPF 或 EDR 监控非预期进程的 bind()/listen() 行为、异常 TCP 监听端口及 socket 属主变化（ss -tlnp 对比业务白名单）。",
+      "mitigation": "暂无法重启升级内核时：对多租户/共享宿主机实施严格的网络命名空间与容器隔离，收敛非特权本地账号权限，并开启 Linux Audit / eBPF 对异常 TCP socket 绑定告警。"
+    },
+    {
+      "cve_id": "CVE-2026-52910",
+      "title": "Linux Kernel BPF Reuseport Race Condition Vulnerability",
+      "vendor": "Linux",
+      "product": "Linux Kernel (BPF)",
+      "severity": "HIGH",
+      "cvss": 7.8,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": true,
+      "affected_versions": "受影响的 Linux Kernel BPF reuseport 实现分支",
+      "summary": "Linux 内核 BPF reuseport 子系统存在竞态条件漏洞，已被确认存在在野利用活动。",
+      "remediation": "安装各 Linux 发行版针对 CVE-2026-52910 发布的内核安全更新并重启生效。",
+      "references": [
+        "https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-09",
+      "timeline": [
+        {
+          "event_date": "2026-12-09",
+          "event_type": "KEV_ADDED",
+          "title": "列入 CISA KEV 在野利用目录",
+          "detail": "CISA 基于在野利用证据将 CVE-2026-52910 加入 KEV 目录。",
+          "source_url": "https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog"
+        }
+      ],
+      "exploit_conditions": "本地利用：需在受影响 Linux 主机上具备触发 BPF reuseport 竞态条件的本地执行能力（通常涉及启用非特权 eBPF 或特定 BPF 权限配置）。",
+      "official_url": "https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog",
+      "cpe_purl": "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1) 配置自检：执行 sysctl kernel.unprivileged_bpf_disabled 检查是否已禁用非特权 eBPF（推荐为 1 或 2）。\n2) 主机检测：结合 EDR/Auditd 排查异常 bpf() 系统调用及可疑本地提权进程链。",
+      "mitigation": "在无法立即升级内核的节点上，通过 sysctl -w kernel.unprivileged_bpf_disabled=1（并写入 /etc/sysctl.conf）禁用非特权用户的 eBPF 调用以缩小攻击面。"
+    },
+    {
+      "cve_id": "CVE-2026-143136",
+      "title": "Linux Kernel GRO Packet Handling Stale Memory Read/Write",
+      "vendor": "Linux",
+      "product": "Linux Kernel",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "status": "NEW",
+      "is_kev": false,
+      "poc_available": false,
+      "affected_versions": "Linux kernel 5.6 及以上版本",
+      "summary": "Linux 内核 Generic Receive Offload (GRO) 数据包处理存在陈旧内存读写漏洞，远程攻击者在特定条件下可导致内存破坏。",
+      "remediation": "升级至包含 GRO 内存安全修复的 Linux 发行版内核更新版本。",
+      "references": [
+        "https://aviatrix.ai/threat-research-center/linux-2300-cve-2026-tcp-port-hijacking-cve-2026-143532/"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-08",
+          "event_type": "DISCOVERED",
+          "title": "披露高危 GRO 内存破坏漏洞 (CVSS 8.1)",
+          "detail": "随 12 月 Linux 内核批量公告披露，影响 5.6+ 内核。",
+          "source_url": "https://aviatrix.ai/threat-research-center/linux-2300-cve-2026-tcp-port-hijacking-cve-2026-143532/"
+        }
+      ],
+      "exploit_conditions": "远程利用（攻击复杂度高）：攻击者需能向目标主机的网络接口发送构造数据包，且目标内核启用 Generic Receive Offload (GRO) 处理路径。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143136",
+      "cpe_purl": "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1) 版本与网卡特性自检：执行 uname -r 确认内核版本（5.6+）及 ethtool -k <iface> | grep generic-receive-offload 查看 GRO 状态。\n2) 异常监控：关注 dmesg / 内核日志中的网络栈内存破坏、Oops 或内核崩溃记录。",
+      "mitigation": "暂无法升级内核时，可在高风险公网暴露网卡上临时评估关闭 GRO（ethtool -K <iface> gro off，注意对高吞吐网络性能的影响），并在边界侧限制异常分片/畸形包。"
+    },
+    {
+      "cve_id": "CVE-2026-143240",
+      "title": "Linux Kernel TCP Stack CPU Exhaustion DoS",
+      "vendor": "Linux",
+      "product": "Linux Kernel",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "status": "NEW",
+      "is_kev": false,
+      "poc_available": false,
+      "affected_versions": "Linux kernel 6.2 及以上版本",
+      "summary": "未认证远程对端可通过反复触发 Linux 内核 TCP 协议栈接收队列工作项耗尽 CPU 资源，导致可达 TCP 服务拒绝服务。",
+      "remediation": "升级至已合入 TCP 接收队列修复的 Linux 内核版本。",
+      "references": [
+        "https://aviatrix.ai/threat-research-center/linux-2300-cve-2026-tcp-port-hijacking-cve-2026-143532/"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-08",
+          "event_type": "DISCOVERED",
+          "title": "披露远程 TCP 栈 CPU 耗尽拒绝服务漏洞",
+          "detail": "影响 6.2+ 内核的所有公网可达 TCP 服务。",
+          "source_url": "https://aviatrix.ai/threat-research-center/linux-2300-cve-2026-tcp-port-hijacking-cve-2026-143532/"
+        }
+      ],
+      "exploit_conditions": "远程无需认证：目标主机存在攻击者网络可达的 TCP 监听端口即可反复触发接收队列工作项耗尽 CPU。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-143240",
+      "cpe_purl": "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1) 暴露面与版本自检：核对 6.2+ 内核且存在公网可达 TCP 端口的主机。\n2) 流量与性能监控：监控软中断（ksoftirqd / si%）突增、TCP 接收队列异常堆积与单源高频连接行为。",
+      "mitigation": "暂无法升级时，在边界防火墙/负载均衡侧配置单源连接速率限制、SYN/连接并发阈值与异常长连接回收策略，收敛非必要公网 TCP 暴露端口。"
+    },
+    {
+      "cve_id": "CVE-2026-140097",
+      "title": "Vite Improper Encoding or Escaping of Output Vulnerability",
+      "vendor": "Vite",
+      "product": "Vite",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-11",
+      "poc_available": true,
+      "affected_versions": "vite 4.0.0–6.4.5、7.0.0–7.3.7、8.0.0–8.1.6、8.2.0–8.2.4、8.3.0–8.3.6；vite-plus < 1.5.1（仅在 dev server 暴露网络时可被远程利用）",
+      "summary": "Vite dev server 输出编码/转义不当导致未认证远程代码执行与本地文件读取，已被攻击者在野利用，用于向开发者工作站植入针对 Claude Code 与 Codex 的后门。",
+      "remediation": "立即升级至官方修复版本：vite 6.4.6、7.3.8、8.1.7、8.2.5、8.3.7（Vite 8 需确认同步更新对应 Rolldown 修复版）或 vite-plus 1.5.1；若曾暴露于公网，升级后需轮换主机上的 .env、云密钥与 API Token。",
+      "references": [
+        "https://www.cisa.gov/news-events/alerts/2026/12/11/cisa-adds-one-known-exploited-vulnerability-catalog",
+        "https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html"
+      ],
+      "published_date": "2026-12-11",
+      "timeline": [
+        {
+          "event_date": "2026-12-11",
+          "event_type": "KEV_ADDED",
+          "title": "列入 CISA KEV 目录（限期 12 月 14 日修复）",
+          "detail": "CISA 确认存在活跃在野利用，紧急要求联邦机构于 2026-12-14 前完成修补。",
+          "source_url": "https://www.cisa.gov/news-events/alerts/2026/12/11/cisa-adds-one-known-exploited-vulnerability-catalog"
+        },
+        {
+          "event_date": "2026-12-13",
+          "event_type": "UPDATE",
+          "title": "在野攻击细节披露：针对开发机植入后门",
+          "detail": "威胁情报披露攻击者正利用该漏洞向开发者工作站植入针对 Claude Code 与 Codex 的后门。",
+          "source_url": "https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html"
+        }
+      ],
+      "exploit_conditions": "远程无需认证：仅当 Vite dev server 运行中且对攻击者网络可达时可利用（默认仅监听 localhost；若通过 --host、容器端口映射、反向代理或云开发环境暴露则直接受影响）。静态构建产物或 vite preview 不受此条件影响。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/cve-2026-140097",
+      "cpe_purl": "pkg:npm/vite | pkg:npm/vite-plus",
+      "detection_and_hunting": "1) 资产与暴露面自检：盘点开发机、CI/CD、容器及预发环境中运行中的 vite dev 进程，检查监听地址是否绑定 0.0.0.0 或被反代/端口映射暴露（生产静态构建产物与 vite preview 不受影响）。\n2) 失陷排查：对曾暴露的受影响主机，排查针对 Claude Code / Codex 的异常持久化后门、可疑外连进程，并在升级后立刻轮换主机上的 .env、云密钥与 API Token。",
+      "mitigation": "暂无法升级时：立刻停止将 vite dev server 暴露到不可信网络，强制仅监听 localhost（移除 --host / 0.0.0.0 绑定及外网反向代理/端口映射），多人协作预览改走鉴权 VPN/隧道或改用静态构建产物部署。"
+    },
+    {
+      "cve_id": "CVE-2026-142748",
+      "title": "Microsoft .NET Framework / ASP.NET Code Injection ('NemesIIS')",
+      "vendor": "Microsoft",
+      "product": ".NET Framework / ASP.NET on IIS",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": true,
+      "affected_versions": ".NET Framework 3.5, 4.6.2, 4.7, 4.7.1, 4.7.2, 4.8, 4.8.1 (托管于 IIS)",
+      "summary": "代号 NemesIIS 的代码注入漏洞，未认证远程攻击者向受影响 IIS/ASP.NET 服务器（含默认应用配置）发送特制 HTTP 请求即可远程代码执行。",
+      "remediation": "立即安装 2026-12-08 微软 .NET Framework 安全更新并重启受影响 IIS 服务器；完成修补后务必轮换 ASP.NET machine keys 并再次重启 IIS。",
+      "references": [
+        "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching",
+        "https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-09",
+      "timeline": [
+        {
+          "event_date": "2026-12-08",
+          "event_type": "PATCH_RELEASED",
+          "title": "Microsoft 发布 .NET Framework 紧急安全更新",
+          "detail": "修复 ASP.NET 运行时编译管线代码注入问题。",
+          "source_url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching"
+        },
+        {
+          "event_date": "2026-12-09",
+          "event_type": "KEV_ADDED",
+          "title": "列入 CISA KEV 在野利用目录",
+          "detail": "确认存在针对公网 IIS 服务器的活跃利用。",
+          "source_url": "https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "event_date": "2026-12-14",
+          "event_type": "UPDATE",
+          "title": "CISA 更新警报：补充微软利用细节与失陷排查指南",
+          "detail": "建议排查 HTTPERR 与 WAF 日志，并在打补丁后轮换 ASP.NET machine keys。",
+          "source_url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching"
+        }
+      ],
+      "exploit_conditions": "远程无需认证：目标主机运行 IIS 并托管受影响版本 .NET Framework 的 ASP.NET 应用（包括默认配置），且 HTTP/HTTPS 服务对攻击者网络可达。",
+      "official_url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching",
+      "cpe_purl": "cpe:2.3:a:microsoft:.net_framework:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1) 资产自检：盘点公网可达的 IIS 服务器及托管的 ASP.NET 应用（含默认站点），核对 2026-12-08 .NET Framework 安全更新安装状态。\n2) 日志排查：重点检索 WAF、反向代理、IIS 访问日志及 HTTPERR 日志，筛查 URL 路径中包含编码引号、异常 Unicode 标点变体或行分隔符的请求。\n3) 补丁后加固：完成补丁安装后务必轮换 ASP.NET machine keys 并重启 IIS。",
+      "mitigation": "暂无法停机打补丁时：在公网入口 WAF / 反向代理部署拦截规则（参照微软 Azure WAF 缓解指引，阻断 URL 路径中含编码引号、异常 Unicode 标点变体及行分隔符的请求），并尽量限制受影响 IIS 站点的外网访问范围。"
+    },
+    {
+      "cve_id": "CVE-2026-105519",
+      "title": "Microsoft IIS Path Equivalence Remote Code Execution Zero-Day",
+      "vendor": "Microsoft",
+      "product": "Microsoft IIS",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-10",
+      "poc_available": true,
+      "affected_versions": "多个版本的 Windows Server、Windows 11 与 Windows 10 (IIS)",
+      "summary": "IIS 路径等价解析缺陷允许未认证攻击者绕过应用限制并实现远程代码执行，已被确认为在野利用 0-Day。",
+      "remediation": "立即安装 2026-12-10 微软带外（OOB）Windows / Windows Server IIS 安全更新并重启主机。",
+      "references": [
+        "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching"
+      ],
+      "published_date": "2026-12-10",
+      "timeline": [
+        {
+          "event_date": "2026-12-10",
+          "event_type": "KEV_ADDED",
+          "title": "微软发布带外补丁，CISA 同日列入 KEV",
+          "detail": "确认在野利用，CISA 将其纳入 KEV 目录。",
+          "source_url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching"
+        },
+        {
+          "event_date": "2026-12-14",
+          "event_type": "UPDATE",
+          "title": "CISA 再次更新联合警报",
+          "detail": "补充微软最新在野利用态势分析与失陷应急处置步骤。",
+          "source_url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching"
+        }
+      ],
+      "exploit_conditions": "远程无需认证：目标 Windows / Windows Server 主机启用 IIS 且 Web 服务对攻击者网络可达，无 WAF 拦截畸形路径等价请求。",
+      "official_url": "https://www.cisa.gov/news-events/alerts/2026/12/10/critical-vulnerabilities-impacting-aspnet-and-net-framework-require-immediate-patching",
+      "cpe_purl": "cpe:2.3:a:microsoft:internet_information_services:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1) 资产自检：核对所有暴露面 IIS 主机是否已安装 2026-12-10 微软带外（OOB）IIS 安全更新。\n2) 日志排查：检索 WAF / IIS / HTTPERR 日志中的畸形路径等价绕过请求与异常 4xx/5xx 后紧跟的异常子进程执行记录（如 w3wp.exe 拉起 cmd/powershell）。",
+      "mitigation": "暂无法打补丁时：通过边界 WAF / 反向代理启用严格 URL 规范化与异常路径等价请求拦截规则，临时收紧非必要公网 IIS 站点访问权限。"
+    },
+    {
+      "cve_id": "CVE-2026-145717",
+      "title": "F5 BIG-IP APM Eval Injection Vulnerability",
+      "vendor": "F5",
+      "product": "BIG-IP APM",
+      "severity": "CRITICAL",
+      "cvss": 9.0,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": false,
+      "affected_versions": "已启用 BIG-IP APM 且配置了 VDI Profile 的未 EoTS 版本（具体版本矩阵详见 F5 官方通告 K000163963）",
+      "summary": "F5 BIG-IP APM 启用 VDI Profile 时存在未认证远程代码执行（数据面 TMM 代码执行），F5 与 CISA 均确认存在在野利用。",
+      "remediation": "参照 F5 官方通告 K000163963，升级至对应受支持分支的修复版本或安装 MyF5 提供的工程热补丁（Engineering Hotfix）。",
+      "references": [
+        "https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-09",
+      "timeline": [
+        {
+          "event_date": "2026-12-09",
+          "event_type": "KEV_ADDED",
+          "title": "列入 CISA KEV 在野利用目录",
+          "detail": "与 F5 AI Guardrails SSRF (CVE-2026-144435) 同批纳入 KEV。",
+          "source_url": "https://www.cisa.gov/news-events/alerts/2026/12/09/cisa-adds-six-known-exploited-vulnerabilities-catalog"
+        }
+      ],
+      "exploit_conditions": "远程无需认证：需同时满足 ① BIG-IP 已启用 APM 模块，② 配置了 VDI Profile，③ 数据面虚拟服务对攻击者网络可达（仅影响数据面 TMM，不涉及控制面）。",
+      "official_url": "https://my.f5.com/manage/s/article/K000163963",
+      "cpe_purl": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+      "detection_and_hunting": "1) 配置自检：确认 BIG-IP 是否启用 APM 模块且配置了 VDI Profile。\n2) 失陷排查（官方 K000163963）：运行 F5 System Scanner 检查敏感系统文件篡改，重点核查 /etc/bigstart/scripts/ 下的 wocplugin 与 wocplugin.startup.pre；关联分析 Tcl 报错、TMM 崩溃日志、iControl 变更及异常 DNS/SSH 外连。",
+      "mitigation": "暂无法升级时：如业务允许可临时移除或停用非必要虚拟服务器上的 VDI Profile 配置，收紧暴露面访问白名单，并持续监控 TMM 崩溃与 Tcl 异常日志。"
+    },
+    {
+      "cve_id": "CVE-2026-147577",
+      "title": "Fortinet FortiManager and FortiAnalyzer Actively Exploited Vulnerability",
+      "vendor": "Fortinet",
+      "product": "FortiManager / FortiAnalyzer",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-10",
+      "poc_available": false,
+      "affected_versions": "仅限 8.0.1–8.0.2 与 7.6.8（含 FortiManager、FortiAnalyzer 及对应 Cloud 版）；7.4 与 7.2 分支不受影响",
+      "summary": "Fortinet FortiManager / FortiAnalyzer Web 管理界面认证不当（CWE-287），未认证攻击者可通过特制 HTTP/HTTPS 请求执行未授权命令，已在 FortiManager 上发现在野利用（通告 FG-IR-26-290）。",
+      "remediation": "将 FortiManager、FortiAnalyzer 及对应 Cloud 版立即升级至 8.0.3+ 或 7.6.9+（HA 集群需升级全部成员节点）；7.4 与 7.2 分支不受此漏洞影响，切勿升级至 7.6.8 / 8.0.1 / 8.0.2。",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/cve-2026-147577",
+        "https://www.tuskira.ai/advisories/cve-2026-147577",
+        "https://threatdefence.com/article/fortimanager-cve-2026-147577-auth-bypass-patching-hunting"
+      ],
+      "published_date": "2026-12-11",
+      "timeline": [
+        {
+          "event_date": "2026-12-11",
+          "event_type": "KEV_ADDED",
+          "title": "确认在野利用并列入 CISA KEV",
+          "detail": "威胁情报披露针对边界管理设备的活跃利用活动。",
+          "source_url": "https://www.scworld.com/brief/cisa-adds-four-critical-vulnerabilities-to-known-exploited-catalog-7073"
+        }
+      ],
+      "exploit_conditions": "远程无需认证（低复杂度）：目标 FortiManager / FortiAnalyzer（含 Cloud 版）开启了 HTTP 或 HTTPS Web 管理界面、对攻击者网络可达，且未通过 local-in 策略或全部管理员的 trusted hosts 限制访问来源。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/cve-2026-147577",
+      "cpe_purl": "cpe:2.3:o:fortinet:fortimanager:8.0.1-8.0.2,7.6.8 | cpe:2.3:o:fortinet:fortianalyzer:8.0.1-8.0.2,7.6.8",
+      "detection_and_hunting": "1) 暴露面自检：检查 8.0.1–8.0.2 / 7.6.8 版本实例是否开启了公网可达的 HTTP/HTTPS 管理界面，且确保每个管理员账号均配置了 trusted hosts（漏配任一账号即可能暴露）。\n2) 官方失陷排查（FG-IR-26-290）：在设备端执行 diagnose system filesystem list tmp 检查是否存在异常落地文件 /tmp/a_auth_keys.bak；并在防火墙/管理日志中溯源以下已知攻击源 IP：166.88.100[.]226、13.193.195[.]208、96.126.191[.]254、107.149.105[.]246。",
+      "mitigation": "暂无法升级时（Fortinet FG-IR-26-290 给出三种止血方案，无需重启）：① 配置 local-in 策略仅允许管理员 IP 访问 443 端口；② 为全部管理员账号设置 trusted hosts（注意漏配任一账号均会失效）；③ 直接关闭管理接口的 HTTP/HTTPS 访问。"
+    }
+  ]
+}

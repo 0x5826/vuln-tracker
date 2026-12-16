@@ -1,0 +1,149 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-125936",
+      "title": "Sungrow Logger1000A 可预测轮换服务账号密码认证绕过漏洞",
+      "vendor": "Sungrow",
+      "product": "Logger1000A",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "epss": 0.00537,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "Sungrow Logger1000A < LOGGER-SV300.001.00.P065B002（修复于 LOGGER-SV300.001.00.P065B002）",
+      "cpe_purl": "",
+      "exploit_conditions": "1. 设备管理接口在网络可达；2. 特权服务账号处于启用状态。",
+      "detection_and_hunting": "1. 核查 Sungrow Logger1000A 当前固件版本是否低于 LOGGER-SV300.001.00.P065B002；2. 检查设备网络暴露面及管理接口异常服务账号登录记录。",
+      "summary": "Sungrow Logger1000A 数据采集器中某特权服务账号采用可预测的密码生成机制（CWE-305）。若该账号处于启用状态，远程攻击者可推算出有效凭据并获取设备高权限未授权访问（CISA ICSA-26-344-04）。",
+      "remediation": "立即将 Sungrow Logger1000A 固件升级至 LOGGER-SV300.001.00.P065B002 或更高版本。",
+      "mitigation": "暂无法停机升级时：1. 将工控与光伏监控管理接口隔离至受控 OT 管理网段，严禁直接暴露于公网；2. 排查并禁用非必要的特权服务账号。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04",
+        "https://www.cve.org/CVERecord?id=CVE-2026-125936"
+      ],
+      "published_date": "2026-12-11",
+      "timeline": [
+        {
+          "event_date": "2026-12-11",
+          "event_type": "PUBLISHED",
+          "title": "CISA ICSA-26-344-04 与 CVE.org 公开披露（CVSS 9.9）",
+          "detail": "披露 Sungrow Logger1000A 特权服务账号存在可预测轮换密码生成机制，影响 LOGGER-SV300.001.00.P065B002 之前版本，官方已发布修复固件。",
+          "source_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-125937",
+      "title": "Sungrow Logger1000A 恶意固件包上传致远程任意代码执行漏洞",
+      "vendor": "Sungrow",
+      "product": "Logger1000A",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "epss": 0.00293,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "Sungrow Logger1000A < LOGGER-SV300.001.00.P065B002（修复于 LOGGER-SV300.001.00.P065B002）",
+      "cpe_purl": "",
+      "exploit_conditions": "1. 设备管理面网络可达；2. 攻击者具备认证会话（可与 CVE-2026-125936 / CVE-2026-125938 组合利用）。",
+      "detection_and_hunting": "1. 盘点 Logger1000A 固件版本是否低于 LOGGER-SV300.001.00.P065B002；2. 审计近期非授权时间窗口的固件升级与重启记录。",
+      "summary": "Sungrow Logger1000A 固件更新机制存在签名校验缺陷，已认证攻击者可上传并安装恶意固件包，从而以高权限执行任意代码（CISA ICSA-26-344-04）。",
+      "remediation": "将 Sungrow Logger1000A 固件升级至 LOGGER-SV300.001.00.P065B002 或更高版本。",
+      "mitigation": "暂无法升级时，通过防火墙/ACL 严格限制管理接口与固件更新端口的访问来源 IP，并与公网完全隔离。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04",
+        "https://www.cve.org/CVERecord?id=CVE-2026-125937"
+      ],
+      "published_date": "2026-12-11",
+      "timeline": [
+        {
+          "event_date": "2026-12-11",
+          "event_type": "PUBLISHED",
+          "title": "CISA ICSA-26-344-04 与 CVE.org 公开披露（CVSS 9.3）",
+          "detail": "披露 Sungrow Logger1000A 固件包校验不当导致恶意固件安装与高权限代码执行，影响 LOGGER-SV300.001.00.P065B002 之前版本。",
+          "source_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-125938",
+      "title": "Sungrow Logger1000A 密码重置硬编码密钥认证绕过漏洞",
+      "vendor": "Sungrow",
+      "product": "Logger1000A",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "epss": 0.00628,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "Sungrow Logger1000A < LOGGER-SV300.001.00.P065B002（修复于 LOGGER-SV300.001.00.P065B002）",
+      "cpe_purl": "",
+      "exploit_conditions": "1. 设备管理界面在网络可达；2. 攻击者掌握设备序列号等特定信息。",
+      "detection_and_hunting": "1. 核查 Sungrow Logger1000A 固件版本是否低于 LOGGER-SV300.001.00.P065B002；2. 审计密码重置接口请求及特权账号密码变更日志。",
+      "summary": "Sungrow Logger1000A 的密码找回机制依赖硬编码密码学材料与可预测输入。掌握设备特定信息的攻击者可伪造有效的密码重置凭据，从而未授权接管特权账号（CISA ICSA-26-344-04）。",
+      "remediation": "立即将 Sungrow Logger1000A 固件升级至 LOGGER-SV300.001.00.P065B002 或更高版本。",
+      "mitigation": "暂无法升级时：1. 将 Logger1000A 管理平面隔离至专用管理网段并禁止互联网暴露；2. 监控或限制对设备管理登录及密码重置页面的访问。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04",
+        "https://www.cve.org/CVERecord?id=CVE-2026-125938"
+      ],
+      "published_date": "2026-12-11",
+      "timeline": [
+        {
+          "event_date": "2026-12-11",
+          "event_type": "PUBLISHED",
+          "title": "CISA ICSA-26-344-04 与 CVE.org 公开披露（CVSS 9.9）",
+          "detail": "披露 Sungrow Logger1000A 密码找回机制使用硬编码密钥与可预测输入，可导致特权账号被接管，影响 LOGGER-SV300.001.00.P065B002 之前版本。",
+          "source_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-344-04"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145693",
+      "title": "Microsoft Exchange Server OWA 跨站脚本（XSS）0-day 漏洞",
+      "vendor": "Microsoft",
+      "product": "Exchange Server",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "epss": 0.23785,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-07",
+      "poc_available": true,
+      "force_include": false,
+      "affected_versions": "Microsoft Exchange Server Subscription Edition (SE) 所有更新版本；已停止支持的 Exchange Server 2016/2019 同样受影响且不再提供官方修复；Exchange Online (Microsoft 365) 不受影响",
+      "cpe_purl": "",
+      "exploit_conditions": "1. 本地部署受影响的 Exchange Server OWA；2. 受害者在 OWA 中查看攻击者发送的特制恶意邮件。",
+      "detection_and_hunting": "1. 使用 Microsoft Exchange Health Checker 或 PowerShell Get-WebConfiguration 检查 OWA 虚拟目录是否已启用出站 CSP 重写规则（EEMS M2.1 OWA CSP - outbound）；2. 排查 OWA 访问日志与异常邮件读取/转发/发送审计记录。",
+      "summary": "Microsoft Exchange Server 本地版 OWA 存在跨站脚本（XSS）与欺骗 0-day 漏洞（CVSS 9.3），已确认在野利用并列入 CISA KEV。未认证攻击者可通过发送特制邮件在受害者 OWA 会话上下文中执行任意脚本，以受害者身份读取或发送邮件。",
+      "remediation": "截至 2026-12-15 微软尚未发布永久安全补丁，持续追踪 MSRC 官方更新；对已停服的 Exchange Server 2016/2019 应尽快迁移升级至受支持版本或 Exchange Online。",
+      "mitigation": "在永久补丁发布前立即实施微软官方应急缓解：1. 针对 Exchange Server SE（2026 年 6 月及以后构建）启用 Exchange Emergency Mitigation (EEMS) 服务自动下发 CSP 规则；2. 离线或手动场景运行最新版 Microsoft Unified EOMT 脚本在 OWA 虚拟目录强制实施出站 CSP 策略（注意若此前曾手动移除 CVE-2026-42897 缓解规则，需重新应用）；3. 禁止使用 IE 或 Edge IE 模式访问 OWA（该缓解对 IE 内核无效）。",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693",
+      "references": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-07",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "UPDATE",
+          "title": "确认暂无永久补丁并明确 EEMS / EOMT 应急 CSP 缓解细节",
+          "detail": "核验微软与安全社区最新通告：CVE-2026-145693（CVSS 9.3）目前仍无永久补丁，需通过 EEMS 或最新版 Unified EOMT 脚本部署 EEMS M2.1 OWA CSP 出站规则；此前移除过 CVE-2026-42897 缓解的实例不会自动恢复，且该规则对 IE / Edge IE 模式无效。",
+          "source_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693"
+        }
+      ]
+    }
+  ]
+}

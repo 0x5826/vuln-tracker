@@ -1,0 +1,505 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-123903",
+      "title": "Broadcom VMware vCenter Server vmdir 认证绕过漏洞（CISA KEV / 3天应急限期）",
+      "vendor": "Broadcom",
+      "product": "VMware vCenter Server",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "epss": 0.20709,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-15",
+      "poc_available": true,
+      "force_include": false,
+      "affected_versions": "VMware vCenter Server >= 9.1.0, < 9.1.2；VMware vCenter Server >= 9.0.0, < 9.0.2.0300；VMware vCenter Server >= 8.0, < 8.0 U3m；VMware Cloud Foundation >= 5.0, < 5.2.5；VMware Telco Cloud Platform 3.0 / 4.x / 5.0.x / 5.1.x / 5.2 与 Infrastructure 3.0（修复于 VMSA-2026-0011 / KB463501）",
+      "cpe_purl": "cpe:2.3:a:vmware:vcenter_server:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 目标 vCenter Server 运行受影响版本，且 VMware Directory Service（vmdir）端口在网络层对攻击者可达；\n2. 攻击者无需预先身份认证即可向 vmdir 发起特制 LDAP/SASL 绑定序列，绕过认证校验并获取特权目录访问权限。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 VMware vCenter Server、VMware Cloud Foundation（VCF）与 Telco Cloud 实例版本，核查是否低于 9.1.2、9.0.2.0300、8.0 U3m 或 VCF 5.2.5；\n2. 互联网暴露面核查：核查 vCenter 管理接口与目录服务端口（TCP 443、2012、5480、22 及 LDAP 389/636）是否暴露于公网或非受信业务网段，是否仅限专用运维跳板机访问；\n3. 入侵日志与 IOC 排查：审计 `/var/log/vmware/vmdird/` 与 `/var/log/vmdir/` 中异常 LDAP SASL 绑定失败后紧跟高权限目录查询/修改的记录，核查 SSO 域（`vsphere.local`）中是否存在未知新增管理员账号或组权限变更。",
+      "summary": "Broadcom VMware vCenter Server 的 VMware Directory Service（vmdir）组件存在认证不当漏洞（CWE-287）。未认证远程攻击者可利用 LDAP SASL 绑定状态处理缺陷绕过认证，执行特权目录操作、创建未授权管理员账号并访问敏感 SSO 凭据。该漏洞已存在公开 PoC 且确认在野利用，CISA 于 2026-12-15 将其列入 KEV 目录并设定 3 天紧急修复限期（2026-12-18）及 BOD 26-04 取证分诊要求。",
+      "remediation": "立即按照 Broadcom 安全通告 VMSA-2026-0011 升级至官方修复版本：\n1. VMware vCenter Server 9.1.x 升级至 9.1.2 及以上；\n2. VMware vCenter Server 9.0.x 升级至 9.0.2.0300 及以上；\n3. VMware vCenter Server 8.0 升级至 8.0 U3m 及以上；\n4. VMware Cloud Foundation 5.x 升级至 VCF 5.2.5 及以上，Telco Cloud 环境应用 KB463501 补丁。",
+      "mitigation": "Broadcom 官方明确表示该漏洞无配置级临时 Workaround，必须尽快应用补丁；在升级窗口前务必通过防火墙/ACL 严格封禁公网及非管理网段对 vCenter 443、2012、5480、22 及 389/636 端口的访问，仅放行受控堡垒机/管理跳板机，并立即开展失陷排查。",
+      "official_url": "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/36685",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-123903",
+        "https://www.cve.org/CVERecord?id=CVE-2026-123903",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-11-26",
+      "timeline": [
+        {
+          "event_date": "2026-11-26",
+          "event_type": "PUBLISHED",
+          "title": "Broadcom 发布 VMSA-2026-0011 安全通告（CVSS 9.8）",
+          "detail": "披露 VMware vCenter Server vmdir 组件存在认证绕过漏洞，影响 8.0/9.0/9.1 及 VCF 5.x 等版本并发布修复构建。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-123903"
+        },
+        {
+          "event_date": "2026-12-15",
+          "event_type": "KEV_ADDED",
+          "title": "列入 CISA KEV 在野利用目录（3天限期与取证要求）",
+          "detail": "确认存在在野利用活动与公开利用代码，CISA 依据 BOD 26-04 设定 2026-12-18 紧急修复截止日并要求开展强制取证排查。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        },
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 VMSA-2026-0011 影响矩阵与 vmdir 狩猎路径核验",
+          "detail": "补全 Broadcom 官方修复版本矩阵（9.1.2 / 9.0.2.0300 / 8.0 U3m / VCF 5.2.5）、无 Workaround 提示及 vmdir 日志狩猎基线。",
+          "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-123903"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-142119",
+      "title": "ONLYOFFICE Workspace (<= 12.8.0) ASP.NET ViewState 未认证远程代码执行漏洞",
+      "vendor": "ONLYOFFICE",
+      "product": "OnlyOffice Workspace",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "epss": 0.05861,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-15",
+      "poc_available": true,
+      "force_include": false,
+      "affected_versions": "ONLYOFFICE Workspace <= 12.8.0（Linux/Mono 部署环境；修复于 12.9.0）",
+      "cpe_purl": "cpe:2.3:a:onlyoffice:workspace:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. Linux 服务器通过 Mono 运行 ONLYOFFICE Workspace 12.8.0 及更早版本；\n2. 门户或认证相关 Web 页面暴露于网络可达范围，未认证攻击者可向目标提交特制 `__VIEWSTATE` POST 请求触发不安全反序列化。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有 Linux/Mono 部署的 ONLYOFFICE Workspace 实例，核查版本号是否为 12.8.0 及以下（需升级至 12.9.0+）；\n2. 互联网暴露面核查：核查 ONLYOFFICE 门户登录及认证路径是否直接暴露于公网，是否已通过 WAF 或反向代理限制外部未认证访问；\n3. 入侵日志与 IOC 排查：检索 Nginx/Apache/Mono Web 日志中携带超长或异常 `__VIEWSTATE` 参数的 POST 请求，排查 Mono/ONLYOFFICE 服务进程异常拉起 `/bin/sh`、`/bin/bash` 子进程、对外反弹连接及 `/tmp` 与 Web 根目录可疑落地文件。",
+      "summary": "运行在 Linux/Mono 环境上的 ONLYOFFICE Workspace 12.8.0 及之前版本未在受影响认证页面校验 ASP.NET ViewState 数据完整性（MAC 签名校验缺失）。未认证远程攻击者可提交恶意 ViewState 反序列化载荷，以 ONLYOFFICE 服务账号权限执行任意命令。该漏洞已于 2026-12-15 列入 CISA KEV 目录，并于 2026-12-16 检测到公开 PoC。",
+      "remediation": "立即将 ONLYOFFICE Workspace 升级至官方安全版本 12.9.0 或更高版本。",
+      "mitigation": "暂无法停机升级时：\n1. 通过 WAF、反向代理或防火墙限制外部未认证流量访问 ONLYOFFICE Workspace 登录与认证接口，仅对受信任内网或 VPN 放行；\n2. 对含异常 `__VIEWSTATE` 长度或常见 .NET 反序列化特征的 POST 请求实施 WAF 拦截；\n3. 核查运行 Mono/ONLYOFFICE 的服务账号遵循最小权限原则。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-142119",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-142119",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-142119",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-07",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：确认修复版本 12.9.0 并补全 ViewState 狩猎指引",
+          "detail": "随着 2026-12-15 列入 CISA KEV 与 2026-12-16 公开利用细节曝光，已补齐 12.9.0 升级方案及 Mono 子进程/ViewState 日志狩猎步骤。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-141110",
+      "title": "Citrix NetScaler SVM 管理接口未认证访问绕过漏洞（确认在野自动化利用）",
+      "vendor": "Citrix",
+      "product": "NetScaler SVM",
+      "severity": "CRITICAL",
+      "cvss": 9.4,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "poc_available": true,
+      "force_include": true,
+      "affected_versions": "Citrix NetScaler ADC / Gateway / SVM >= 14.1, < 14.1-73.64；Citrix NetScaler >= 13.1, < 13.1-64.43（修复于 CTX697390）",
+      "cpe_purl": "cpe:2.3:a:citrix:netscaler_svm:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 目标部署受影响版本 NetScaler SVM（Service VM）或管理平面；\n2. 管理接口在网络层可达，攻击者无需凭证即可绕过认证控制访问受限管理资源。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全部 NetScaler SDX/SVM、ADC 与 Gateway 设备版本，核查是否低于 14.1-73.64 或 13.1-64.43；\n2. 互联网暴露面核查：严格核查 NetScaler SVM 管理口（NSIP/SVM IP）是否暴露于公网或跨部门非隔离网段；\n3. 入侵日志与 IOC 排查：审计 SVM 管理口 Web 访问日志及 `/var/log/` 认证与配置审计记录，排查未认证会话访问管理 API、配置导出窃取及异常持久化账户/密钥新增痕迹。",
+      "summary": "Citrix NetScaler SVM 14.1-73.64 之前版本及 13.1-64.43 之前版本存在认证不当漏洞（CTX697390）。未认证攻击者可绕过认证控制直接访问受限管理资源。最新威胁情报监测到已有针对该漏洞的自动化及 AI 驱动在野利用活动，用于窃取设备配置并建立持久化控制。",
+      "remediation": "立即按照 Citrix 安全公告 CTX697390 将 NetScaler 升级至 14.1-73.64、13.1-64.43 或更高修复版本。",
+      "mitigation": "暂无法升级时：\n1. 立即切断管理接口的公网暴露，通过带外管理网与 ACL 仅允许受信任运维堡垒机访问 NetScaler SVM 管理面；\n2. 排查并轮换设备中可能已遭访问的管理凭据与证书。",
+      "official_url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-141110",
+        "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390"
+      ],
+      "published_date": "2026-12-10",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "威胁情报确认存在在野自动化利用活动（CTX697390）",
+          "detail": "监测到攻击者利用自动化工具探测并利用未修补 NetScaler SVM 管理口窃取配置与植入持久化后门，状态更新为 EXPLOITED。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-133354",
+      "title": "Red Hat OpenShift OLMv0 RBAC 角色聚合跨命名空间集群提权汇总漏洞（RHSB-2026-022）",
+      "vendor": "Red Hat",
+      "product": "OpenShift Operator Lifecycle Manager (OLMv0)",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": true,
+      "affected_versions": "Red Hat OpenShift Container Platform 4.x 启用 OLMv0 经典角色聚合机制的多租户集群及多款受影响 Operator（RHSB-2026-022）",
+      "cpe_purl": "cpe:2.3:a:redhat:openshift:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. OpenShift 集群使用 OLMv0（OLM Classic）默认角色聚合，将 Operator 自定义资源（CRD）权限聚合至内置 edit/admin 等命名空间角色；\n2. 低权限租户拥有在受控命名空间内创建或修改特定 Operator CR（如 SecuredCluster、ComplianceRemediation、SSP 等）的权限。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有 OpenShift 4.x 集群是否启用 OLMv0 角色聚合，并核查是否部署了 RHACS Operator、Compliance Operator、Security Profiles Operator、OpenShift Virtualization（SSP）或 MTV/Forklift 等组件；\n2. 暴露面与权限核查：审计多租户命名空间中普通用户/CI 账号绑定的 `admin`、`edit`、`view` 聚合权限，确认非集群管理员是否可创建高敏 Operator CR；\n3. 入侵日志与 IOC 排查：检索 Kubernetes Audit Log 中非管理命名空间异常创建的 Operator CR、跨命名空间读取 Secret、创建特权 Pod 或异常 ClusterRoleBinding 绑定记录。",
+      "summary": "Red Hat 安全公告 RHSB-2026-022 披露 OLMv0 角色聚合机制存在系统性权限提升风险（汇总编号 CVE-2026-133354，关联整合了 CVE-2026-123146、CVE-2026-124957、CVE-2026-127925、CVE-2026-152697、CVE-2026-152749 等多起 Operator 提权缺陷）。仅具备单个命名空间权限的低权限租户可借聚合后的 Operator CR 权限诱使高权限 Operator 代理跨命名空间操作，最终实现集群管理员提权或节点破坏。",
+      "remediation": "参照 Red Hat 安全公告 RHSB-2026-022 升级受影响集群及对应 Operator 至官方修复版本，并按官方指引评估升级至无隐式 RBAC 聚合的 Operator 管理模式。",
+      "mitigation": "暂无法完成全集群升级时：\n1. 按 RHSB-2026-022 指引通过修改 `OLMConfig` 禁用非必要的 OLMv0 自动 RBAC 角色聚合；\n2. 收紧多租户命名空间中对 Operator CRD（如 `SecuredCluster`、`ComplianceRemediation`、`RawSelinuxProfile`）的创建与编辑权限，仅授权可信平台管理员操作。",
+      "official_url": "https://access.redhat.com/security/vulnerabilities/RHSB-2026-022",
+      "references": [
+        "https://access.redhat.com/security/vulnerabilities/RHSB-2026-022",
+        "https://access.redhat.com/security/cve/CVE-2026-133354"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "PUBLISHED",
+          "title": "Red Hat 发布 RHSB-2026-022 集群提权安全公告",
+          "detail": "将多款 OpenShift Operator 跨命名空间提权漏洞统一归并至 CVE-2026-133354 并提供 OLMConfig 缓解与修复勘误。",
+          "source_url": "https://access.redhat.com/security/vulnerabilities/RHSB-2026-022"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-125690",
+      "title": "TeamViewer 全平台客户端认证校验与内存破坏组合链未认证 RCE 漏洞",
+      "vendor": "TeamViewer",
+      "product": "TeamViewer Remote / Tensor / ONE",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "TeamViewer Full Client / Host / Quick Support / Portable（含 Remote、Tensor、ONE；Windows/macOS/Linux/Android/iOS）< 15.84.7（修复于 15.84.7）",
+      "cpe_purl": "cpe:2.3:a:teamviewer:teamviewer:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 目标终端运行受影响版本（< 15.84.7）的 TeamViewer 客户端；\n2. 攻击者网络可达且获知目标设备的 TeamViewer ID（无需密码、凭证或用户交互）。",
+      "detection_and_hunting": "1. 受影响资产排查：通过 EDR/资产管理平台清点全网 Windows、macOS、Linux、Android 与 iOS 终端安装的 TeamViewer 客户端版本是否低于 15.84.7；\n2. 互联网暴露面核查：排查生产服务器、跳板机与核心办公终端是否常驻运行未升级的 TeamViewer Host/Full Client 并允许外部直连或 TeamViewer ID 连接；\n3. 入侵日志与 IOC 排查：核查 TeamViewer `Connections_incoming.txt`、`TeamViewer15_Logfile.log` 中来自陌生 ID/IP 的异常连接记录，以及 TeamViewer 进程异常派生系统 Shell/PowerShell 子进程的行为。",
+      "summary": "TeamViewer 客户端（Full Client / Host / Quick Support / Portable，覆盖 TeamViewer Remote、Tensor 与 ONE）存在认证校验缺陷与越界内存破坏组合利用漏洞。已掌握目标设备 TeamViewer ID 的未认证远程攻击者无需用户交互即可触发高危漏洞链，以系统或 root 权限执行任意代码（CVSS 10.0）。官方已发布 15.84.7 修复版本，暂未发现公开 PoC 或在野利用。",
+      "remediation": "立即通过终端管理平台或官方自动更新将全部 TeamViewer 客户端（Full Client、Host、Quick Support、Portable）升级至 15.84.7 或更高安全版本。",
+      "mitigation": "暂无法批量升级时：\n1. 在终端临时关闭非必要机器上的 TeamViewer 常驻服务；\n2. 通过 TeamViewer 管理策略启用允许列表（Allowlist），仅允许受信任企业账号连接，并限制局域网/防火墙仅放行必要远程控制流量。",
+      "official_url": "https://www.teamviewer.com/en/resources/trust-center/security-bulletins/tv-2026-1009/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-125690",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-125690"
+      ],
+      "published_date": "2026-12-07",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补全：TeamViewer 全平台修复版 15.84.7 与客户端狩猎清单",
+          "detail": "确认受影响范围为 15.84.7 之前全平台客户端，暂未见公开 PoC 与在野利用，建议企业终端优先统一下发升级。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-125690"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-152979",
+      "title": "mcp-atlassian SSE 传输层 (/sse、/messages) 认证绕过漏洞",
+      "vendor": "sooperset",
+      "product": "mcp-atlassian",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "mcp-atlassian >= 0.22.0, < 0.23.1（修复于 0.23.1）",
+      "cpe_purl": "cpe:2.3:a:sooperset:mcp-atlassian:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 服务端部署受影响版本 mcp-atlassian（0.22.0 至 0.23.0）且以 SSE（Server-Sent Events）传输模式对外提供服务；\n2. 启用了 `ALLOW_GLOBAL_CRED_FALLBACK` 配置项，允许工具回退使用服务端全局 Jira/Confluence 凭据。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 AI Agent 平台与内部研发工具链中部署的 `sooperset/mcp-atlassian` 容器镜像或 Python 包版本是否位于 0.22.0 至 0.23.0；\n2. 互联网暴露面核查：核查 mcp-atlassian 的 SSE 端口与 `/sse`、`/messages` 路由是否未经过网关鉴权直接暴露于内网大网段或公网；\n3. 入侵日志与 IOC 排查：审计反向代理与 mcp-atlassian 访问日志中未携带有效 Authorization 头的 `/sse`、`/messages` 请求，并核查 Jira/Confluence 全局服务账号的异常读取、附件下载或变更操作。",
+      "summary": "mcp-atlassian 0.22.0 至 0.23.1 之前版本存在认证绕过漏洞（CVSS 10.0）。由于 `UserTokenMiddleware` 在 SSE 传输模式下未匹配 `/sse` 与 `/messages` 路径，未认证远程攻击者可直接绕过身份校验调用 MCP 工具；若同时启用了 `ALLOW_GLOBAL_CRED_FALLBACK`，攻击者可利用服务端全局凭据未授权操作企业 Jira 与 Confluence。",
+      "remediation": "立即将 `mcp-atlassian` 升级至 0.23.1 或最新稳定版本（建议同步升级至 0.24.1+ 以一并修复 CVE-2026-152952）。",
+      "mitigation": "暂无法升级时：\n1. 在配置中关闭 `ALLOW_GLOBAL_CRED_FALLBACK` 或切换至非受影响的 `streamable-http` / 本地 `stdio` 传输模式；\n2. 在前置反向代理/API 网关层对 `/sse` 与 `/messages` 路径强制实施统一身份认证与源 IP 白名单控制。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-152979",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-152979"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补全：mcp-atlassian SSE 鉴权绕过机制与缓解方案",
+          "detail": "确认受影响版本为 0.22.0 至 0.23.0，建议立即升级至 0.23.1+（或 0.24.1+）并关闭 ALLOW_GLOBAL_CRED_FALLBACK。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-152979"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149353",
+      "title": "secunet konnektor PTV6 备用恢复登录认证绕过与默认 SUPER_ADMIN 接管漏洞",
+      "vendor": "secunet Security Networks AG",
+      "product": "secunet konnektor PTV6",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "secunet konnektor PTV6 < 6.1.4（修复于 6.1.4）",
+      "cpe_purl": "cpe:2.3:h:secunet:konnektor_ptv6:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 目标医疗/政企通信网关运行 secunet konnektor PTV6 低于 6.1.4 的固件版本；\n2. 设备管理端口在网络层对未认证攻击者可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全部 secunet konnektor PTV6 设备固件版本是否低于 6.1.4；\n2. 互联网暴露面核查：核查 konnektor 管理口是否隔离于专用带外管理 VLAN，严禁对非受控终端或公网开放；\n3. 入侵日志与 IOC 排查：审计设备管理面中是否存在异常的出厂重置（factory reset）备用登录调用、原有管理账号被批量清除或默认 `SUPER_ADMIN` 账号登录记录。",
+      "summary": "secunet konnektor PTV6 6.1.4 之前版本的出厂重置备用登录接口在重置时间窗口外仍接受固定响应。能够访问管理端口的未认证攻击者可触发清除所有现有管理账号，随后设备将回退启用所有设备完全相同的默认 `SUPER_ADMIN` 账号，导致全管理权限被接管（CVSS 10.0）。",
+      "remediation": "立即将 secunet konnektor PTV6 固件升级至 6.1.4 或更高修复版本。",
+      "mitigation": "暂无法升级时，严格通过网络 ACL/防火墙将 konnektor 管理端口限制为仅受信任管理终端可达，并禁止一切外部及业务网段直连管理口。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-149353",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-149353"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补全：secunet konnektor PTV6 修复版 6.1.4 与狩猎基线",
+          "detail": "确认 6.1.4 已修复备用恢复登录默认账号接管缺陷。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-149353"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-96785",
+      "title": "dromara MaxKey 手机验证码登录绕过认证漏洞（GHSA-923q-pfgg-g74r）",
+      "vendor": "dromara",
+      "product": "MaxKey",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "dromara MaxKey < 4.2.0（修复于 4.2.0）",
+      "cpe_purl": "cpe:2.3:a:dromara:maxkey:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 部署版本低于 4.2.0 的 MaxKey 单点登录认证系统且启用了手机号登录流程；\n2. 系统全局双因素认证开关 `LOGIN_MFA_ENABLED` 配置为 `false`。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点企业内部部署的 MaxKey IAM/SSO 服务版本是否低于 4.2.0，并核查 `LOGIN_MFA_ENABLED` 配置状态；\n2. 互联网暴露面核查：确认作为公网统一身份认证入口的 MaxKey 实例是否开放了手机号快捷登录接口；\n3. 入侵日志与 IOC 排查：审计 MaxKey 登录审计日志中无前置短信验证码发送成功记录却完成手机号登录的异常会话，重点核查高权限/管理员手机号对应账号的登录 IP 与会话发放记录。",
+      "summary": "dromara MaxKey 单点登录系统 4.2.0 之前版本在关闭全局双因素认证（`LOGIN_MFA_ENABLED=false`）时，手机号登录流程未校验短信验证码有效性。未认证远程攻击者仅凭目标用户手机号即可绕过认证直接接管任意账号（CVSS 10.0，GHSA-923q-pfgg-g74r）。",
+      "remediation": "立即将 dromara MaxKey 升级至 4.2.0 或更高官方修复版本。",
+      "mitigation": "暂无法升级时：\n1. 立即在配置中开启全局双因素认证（`LOGIN_MFA_ENABLED=true`）或暂时禁用手机号短信登录入口；\n2. 对核心管理员账号禁用手机号免密/验证码登录。",
+      "official_url": "https://github.com/dromara/MaxKey/security/advisories/GHSA-923q-pfgg-g74r",
+      "references": [
+        "https://github.com/dromara/MaxKey/security/advisories/GHSA-923q-pfgg-g74r",
+        "https://www.cve.org/CVERecord?id=CVE-2026-96785"
+      ],
+      "published_date": "2026-12-10",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补全：MaxKey 修复版 4.2.0 与临时止血配置",
+          "detail": "规范版本号为 < 4.2.0，补充开启 LOGIN_MFA_ENABLED=true 的临时止血方案与审计排查要点。",
+          "source_url": "https://github.com/dromara/MaxKey/security/advisories/GHSA-923q-pfgg-g74r"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151937",
+      "title": "DrayTek Vigor2962 / 3910 / 3912 系列企业路由器 DrayOS DNS 响应栈缓冲区溢出漏洞",
+      "vendor": "DrayTek",
+      "product": "Vigor2962 / Vigor3910 / Vigor3912",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "DrayTek Vigor2962 / Vigor2962P / Vigor3910 / Vigor3912 / Vigor3912S 4.4.6.0–4.4.6.3（修复于 4.4.6.4）",
+      "cpe_purl": "cpe:2.3:o:draytek:drayos:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 分支机构或边界部署受影响型号 DrayTek 企业多 WAN VPN 路由器且固件处于 4.4.6.0 至 4.4.6.3；\n2. 路由器对外网 DNS 响应或中间人可篡改的 DNS 解析链路可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 DrayTek Vigor2962/2962P/3910/3912/3912S 设备固件版本是否位于 4.4.6.0–4.4.6.3；\n2. 互联网暴露面核查：核查边缘网关管理口、DNS 代理服务暴露面及设备是否向不可信外部 DNS 发起递归查询；\n3. 入侵日志与 IOC 排查：检查路由器异常重启记录、Syslog 中 DNS 服务崩溃告警以及边界防火墙异常出站/持久化隧道连接。",
+      "summary": "DrayTek Vigor2962、Vigor2962P、Vigor3910、Vigor3912 及 Vigor3912S（DrayOS 4.4.6.0–4.4.6.3）的 DNS Response Handler 组件存在栈缓冲区溢出漏洞（CVSS 10.0）。攻击者可远程向受影响设备返回特制 DNS 响应触发内存破坏与远程代码执行。厂商已发布 4.4.6.4 修复固件。",
+      "remediation": "立即将受影响 DrayTek Vigor 系列路由器固件升级至 4.4.6.4 或更高安全版本。",
+      "mitigation": "暂无法升级时：\n1. 限制路由器仅使用受信任的内部或加密安全上游 DNS 解析器，阻止来自外部不可信源的异常大尺寸 UDP/TCP DNS 响应报文；\n2. 关闭边界设备非必要的管理与服务暴露端口。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151937",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151937"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补全：DrayTek Vigor 4.4.6.4 修复版本与网络层防护",
+          "detail": "确认 4.4.6.4 固件已修复 DrayOS DNS 响应栈溢出漏洞。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151937"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-132874",
+      "title": "Adobe Experience Manager Forms JEE 服务端请求伪造（SSRF）权限提升漏洞",
+      "vendor": "Adobe",
+      "product": "AEM Forms JEE",
+      "severity": "CRITICAL",
+      "cvss": 9.6,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "Adobe AEM Forms 6.5 JEE <= Service Pack 25；AEM Forms 6.5 LTS JEE <= Service Pack 3（修复于 APSB26-106）",
+      "cpe_purl": "cpe:2.3:a:adobe:experience_manager_forms:*:*:*:*:jee:*:*:*",
+      "exploit_conditions": "1. 企业部署受影响版本 Adobe AEM Forms 6.5 JEE 或 6.5 LTS JEE；\n2. 攻击者具备低权限应用访问身份且服务端出站请求未做内网访问隔离。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有 Adobe AEM Forms JEE 部署实例，核查版本是否未应用 2026 年 12 月 APSB26-106 补丁；\n2. 互联网暴露面核查：确认 AEM Forms 表单与管理入口是否暴露于公网，并检查服务器出站防火墙及云元数据接口（如 169.254.169.254）阻断情况；\n3. 入侵日志与 IOC 排查：审计 AEM Forms 访问日志与出站网络流日志，排查向内网管理端口、本地回环或云元数据地址发起的异常服务端探测请求。",
+      "summary": "Adobe Experience Manager Forms JEE 存在服务端请求伪造（SSRF，CWE-918）漏洞（CVSS 9.6）。低权限已认证攻击者可诱导服务端向内网敏感接口发起未授权请求，从而获取未授权读写权限并实现权限提升（APSB26-106）。",
+      "remediation": "参照 Adobe 安全公告 APSB26-106 立即安装对应 AEM Forms 6.5 JEE / 6.5 LTS JEE 最新安全补丁与 Service Pack。",
+      "mitigation": "暂无法升级时：\n1. 通过主机防火墙或出站代理严格限制 AEM Forms 服务器向内网私有地址段（RFC1918）及云元数据地址（169.254.169.254）发起 HTTP/HTTPS 连接；\n2. 最小化普通用户及低权限账号对表单集成与外部数据源调用功能的访问权限。",
+      "official_url": "https://helpx.adobe.com/security/products/aem-forms/apsb26-106.html",
+      "references": [
+        "https://helpx.adobe.com/security/products/aem-forms/apsb26-106.html",
+        "https://www.cve.org/CVERecord?id=CVE-2026-132874"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补全：规范版本格式并补充 APSB26-106 缓解指引",
+          "detail": "清洗原始版本号格式，补齐 AEM Forms JEE SSRF 出站隔离缓解措施与日志狩猎方法。",
+          "source_url": "https://helpx.adobe.com/security/products/aem-forms/apsb26-106.html"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-118158",
+      "title": "Microsoft Exchange Server SE 释放后重用（UAF）未认证远程代码执行漏洞",
+      "vendor": "Microsoft",
+      "product": "Exchange Server Subscription Edition",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "Microsoft Exchange Server Subscription Edition CU1 >= 15.0.0.0, < 15.02.2956.006；Subscription Edition RTM >= 15.02.0.0, < 15.02.2562.058（修复于 2026年12月安全更新 SU13）",
+      "cpe_purl": "cpe:2.3:a:microsoft:exchange_server:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 本地部署受影响版本的 Microsoft Exchange Server Subscription Edition（RTM 或 CU1）；\n2. Exchange 服务端接口在网络层可达，攻击者无需事先认证即可触发内存释放后重用。",
+      "detection_and_hunting": "1. 受影响资产排查：在所有本地 Exchange Server 节点运行 Microsoft Exchange Server Health Checker 脚本，核查版本是否低于 15.02.2562.058（RTM）或 15.02.2956.006（CU1）；\n2. 互联网暴露面核查：核查公网暴露的 Exchange OWA/ECP/EWS/MAPI 端口及前置代理（如 WAF/负载均衡）访问控制策略；\n3. 入侵日志与 IOC 排查：审计 IIS/Exchange HTTP Proxy 日志、Windows 事件日志中 w3wp.exe 进程崩溃与异常派生 `cmd.exe`/`powershell.exe` 行为，排查邮箱后端异常 Webshell 落地。",
+      "summary": "Microsoft Exchange Server Subscription Edition（RTM 与 CU1）存在释放后重用（Use-After-Free）漏洞（CVSS 9.8）。未认证攻击者可通过网络发送特制请求触发内存破坏并在 Exchange 服务端执行任意代码。微软已于 2026 年 12 月补丁周二发布 SU13 安全更新修复该问题。",
+      "remediation": "立即按照 MSRC 2026 年 12 月安全更新指引为 Exchange Server SE RTM / CU1 安装 SU13 补丁（KB5133455 / KB5133456 等），升级后使用 Health Checker 验证版本达到 15.02.2562.058 / 15.02.2956.006 及以上。",
+      "mitigation": "暂无法在维护窗口内完成更新时：\n1. 在边界网关/WAF 限制外部仅允许可信客户端或 VPN 访问非必要 Exchange 管理及后端服务接口；\n2. 启用 Exchange Extended Protection（扩展保护）并加强 w3wp 进程行为 EDR 阻断。",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-118158",
+      "references": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-118158",
+        "https://www.cve.org/CVERecord?id=CVE-2026-118158"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补全：Exchange SE SU13 修复构建号与狩猎指南",
+          "detail": "补全 2026 年 12 月安全更新 SU13（15.02.2562.058 / 15.02.2956.006）修复信息及 Exchange 进程/日志排查方法。",
+          "source_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-118158"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-132575",
+      "title": "Microsoft Exchange Server SE 内存释放后重用（UAF）远程代码执行漏洞",
+      "vendor": "Microsoft",
+      "product": "Exchange Server Subscription Edition",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "Microsoft Exchange Server Subscription Edition CU1 >= 15.0.0.0, < 15.02.2956.006；Subscription Edition RTM >= 15.02.0.0, < 15.02.2562.058（修复于 2026年12月安全更新 SU13）",
+      "cpe_purl": "cpe:2.3:a:microsoft:exchange_server:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 本地部署未应用 2026 年 12 月 SU13 更新的 Exchange Server Subscription Edition；\n2. 攻击者通过网络向受影响 Exchange 端点发送特制触发载荷。",
+      "detection_and_hunting": "1. 受影响资产排查：运行 Exchange Server Health Checker 确认所有 Exchange SE RTM/CU1 节点是否已升级至 15.02.2562.058 / 15.02.2956.006 及以上；\n2. 互联网暴露面核查：核查 Exchange 公网暴露服务面与前置安全网关策略，避免非必要管理接口对外暴露；\n3. 入侵日志与 IOC 排查：审计 Exchange HttpProxy 日志与终端安全告警，排查 w3wp.exe 异常崩溃转储、未知进程派生及持久化脚本落地。",
+      "summary": "Microsoft Exchange Server Subscription Edition（RTM 与 CU1）存在又一释放后重用（Use-After-Free）漏洞（CVSS 9.8）。未认证攻击者可通过网络远程执行任意代码。该漏洞与 CVE-2026-118158 同步在 2026 年 12 月补丁周二 SU13 更新中修复。",
+      "remediation": "立即安装 MSRC 2026 年 12 月 Exchange Server SE 安全更新 SU13（确保版本达到 15.02.2562.058 或 15.02.2956.006 及以上）。",
+      "mitigation": "暂无法升级时，参照微软最佳实践确保开启 Exchange 扩展保护（Extended Protection），限制外部直接访问非必要服务端口并部署 EDR 进程行为拦截。",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-132575",
+      "references": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-132575",
+        "https://www.cve.org/CVERecord?id=CVE-2026-132575"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补全：Exchange SE SU13 修复信息与排查要点",
+          "detail": "确认可通过 2026 年 12 月 SU13 安全更新统一修复。",
+          "source_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-132575"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-150454",
+      "title": "NASA Core Flight System TO_LAB_ProcessGroundCommand 输入验证缺陷（公开 PoC）",
+      "vendor": "NASA",
+      "product": "Core Flight System (cFS)",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "force_include": false,
+      "affected_versions": "NASA Core Flight System <= 7.0.2-rc2-oss（截至披露尚无官方确认修复版本）",
+      "cpe_purl": "cpe:2.3:a:nasa:core_flight_system:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 航天/嵌入式仿真或飞控测试系统部署受影响版本的 NASA Core Flight System（含默认或未加固的 `to_lab` 测试遥测输出模块）；\n2. 地面指令通道在网络层对攻击者可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点研发仿真、地面站与测试环境中的 NASA cFS 源码及镜像，核查版本是否 <= 7.0.2-rc2-oss 及是否编译加载 `apps/to_lab` 模块；\n2. 互联网暴露面核查：核查 cFS 遥测/遥控 UDP/TCP 地面指令端口是否违规暴露于非隔离试验网或外部网络；\n3. 入侵日志与 IOC 排查：审计仿真与飞控节点接收到的异常 `TO_LAB_ProcessGroundCommand` 指令包及服务异常崩溃、越权遥测转发记录。",
+      "summary": "NASA Core Flight System（<= 7.0.2-rc2-oss）的 `apps/to_lab/fsw/src/to_lab_dispatch.c` 文件中 `TO_LAB_ProcessGroundCommand` 函数存在输入验证不当漏洞（CVSS 10.0）。远程攻击者可通过特制指令包触发越权操作或异常控制，相关 PoC 利用代码已在 GitHub 公开，厂商暂未发布官方补丁响应。",
+      "remediation": "密切关注 NASA Core Flight System 上游仓库补丁进展；生产/关键飞行软件环境应按 cFS 安全加固要求移除 `to_lab` 等实验性测试应用模块。",
+      "mitigation": "目前无官方修复补丁时：\n1. 在生产与关键部署中禁止编译或加载 `to_lab` 实验室测试模块；\n2. 将 cFS 地面指令通信严格隔离在独立物理网段或认证加密隧道内，禁止外部网络访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-150454",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-150454",
+        "https://github.com/Axelioc/CVE/blob/main/NASA/cFS/TO_LAB_ProcessGroundCommand/TO_LAB_ProcessGroundCommand.md"
+      ],
+      "published_date": "2026-12-12",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "POC_PUBLIC",
+          "title": "AI 巡检补盲：标记公开 PoC 并补充 to_lab 模块隔离缓解方案",
+          "detail": "确认公开资料中已包含 GitHub PoC 利用文档且厂商尚未响应，标记 poc_available=true 并给出禁用 to_lab 与网络隔离方案。",
+          "source_url": "https://github.com/Axelioc/CVE/blob/main/NASA/cFS/TO_LAB_ProcessGroundCommand/TO_LAB_ProcessGroundCommand.md"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-142748",
+      "title": "Microsoft .NET Framework / ASP.NET 动态编译代码注入漏洞（NemesIIS）",
+      "vendor": "Microsoft",
+      "product": ".NET Framework / IIS ASP.NET",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "poc_available": true,
+      "force_include": false,
+      "affected_versions": "Microsoft .NET Framework 3.5、4.6.2–4.7.2、4.8、4.8.1（全受支持 Windows 客户端与 Server 版本，修复于 2026 年 12 月安全更新）",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+      "references": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "在野勒索态势更新：Sorry / Weaxor 勒索软件投放与 machineKey 内存窃取持久化",
+          "detail": "多方威胁情报监测到攻击者批量利用 NemesIIS 投递 Webshell、Sorry（.sorry 后缀）与 Weaxor 勒索软件，并从内存转储 ASP.NET machineKey 以在打补丁后维持持久化，需在修补后强制轮换 machineKey。",
+          "source_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748"
+        }
+      ]
+    }
+  ]
+}

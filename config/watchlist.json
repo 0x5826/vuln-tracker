@@ -1,0 +1,11 @@
+{
+  "settings": {
+    "always_include_kev": true,
+    "always_include_itw": true,
+    "always_include_critical_cvss": 9.0,
+    "default_min_cvss": 7.0,
+    "epss_alert_threshold": 0.5,
+    "timezone": "America/Los_Angeles"
+  },
+  "subscriptions": []
+}

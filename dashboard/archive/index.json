@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-16T13:42:17+08:00",
+  "cutoff_date": "2026-11-16",
+  "window_days": 30,
+  "total_archived": 9,
+  "months": [
+    {
+      "month": "2026-10",
+      "file": "2026-10.json",
+      "count": 2,
+      "kev_count": 0,
+      "poc_count": 0,
+      "critical_count": 2
+    },
+    {
+      "month": "2026-09",
+      "file": "2026-09.json",
+      "count": 2,
+      "kev_count": 0,
+      "poc_count": 0,
+      "critical_count": 2
+    },
+    {
+      "month": "2026-08",
+      "file": "2026-08.json",
+      "count": 1,
+      "kev_count": 0,
+      "poc_count": 0,
+      "critical_count": 1
+    },
+    {
+      "month": "2026-06",
+      "file": "2026-06.json",
+      "count": 2,
+      "kev_count": 0,
+      "poc_count": 0,
+      "critical_count": 2
+    },
+    {
+      "month": "2024-08",
+      "file": "2024-08.json",
+      "count": 1,
+      "kev_count": 0,
+      "poc_count": 0,
+      "critical_count": 1
+    },
+    {
+      "month": "2024-04",
+      "file": "2024-04.json",
+      "count": 1,
+      "kev_count": 0,
+      "poc_count": 0,
+      "critical_count": 1
+    }
+  ]
+}

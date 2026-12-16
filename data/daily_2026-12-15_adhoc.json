@@ -1,0 +1,247 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-128787",
+      "title": "Mitsubishi Electric GX Works3 块密码认证绕过漏洞",
+      "vendor": "Mitsubishi Electric",
+      "product": "GX Works3",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "LOCAL",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "Mitsubishi Electric GX Works3 < 1.096A（修复于 1.096A，且需配置安全版本 2）",
+      "exploit_conditions": "1. 目标工程师站或工业控制主机安装有未升级的 Mitsubishi Electric GX Works3；\n2. 攻击者具备本地低权限访问权限，可直接读取 GX Works3 工程文件。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全部 OT 工程师站与控制主机，核查安装的 GX Works3 版本是否低于 1.096A，并确认工程文件 Security Version 是否已启用“2”；\n2. 暴露面核查：检查工程师站是否违规启用远程桌面（RDP/VNC）、共享目录或接入非受控 IT 网段；\n3. 入侵日志与 IOC 排查：审计工程师站近期异常本地登录、工程文件读取/修改时间线及 PLC 程序非授权下装/变更记录。",
+      "summary": "Mitsubishi Electric GX Works3 的块密码（Block Password）功能存在替代路径认证绕过漏洞（CWE-288）。具备本地低权限的攻击者可直接打开 GX Works3 工程文件中的控制程序信息以绕过密码保护，进而查看、篡改或删除受保护的控制程序（官方通告 2026-008）。",
+      "remediation": "升级 Mitsubishi Electric GX Works3 至 1.096A 或更高版本，并在更新后按官方手册（15.9 节）将工程安全版本（Security Version）设置为“2”。",
+      "mitigation": "暂无法升级时：\n1. 严格限制对运行 GX Works3 的工程师站及关联网络设备的物理与本地访问权限；\n2. 将工程师站隔离在受信任 OT 局域网内，禁止不可信网段的远程登录，必须跨网连接时通过防火墙/VPN 仅放行受信任运维人员；\n3. 保持终端防病毒软件更新，严禁在工程师站打开来源不明的邮件附件或访问不可信网页。",
+      "official_url": "https://www.mitsubishielectric.com/psirt/vulnerability/pdf/2026-008_en.pdf",
+      "references": [
+        "https://www.mitsubishielectric.com/psirt/vulnerability/pdf/2026-008_en.pdf",
+        "https://jvn.jp/vu/JVNVU91053774/",
+        "https://www.cve.org/CVERecord?id=CVE-2026-128787"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "PATCH_RELEASED",
+          "title": "Mitsubishi Electric 发布 PSIRT 安全通告（2026-008）与修复版本 1.096A",
+          "detail": "披露 GX Works3 块密码认证绕过漏洞（CVSS 4.0: 9.3），建议升级至 1.096A 及以上版本并将工程安全版本设为 2。",
+          "source_url": "https://www.mitsubishielectric.com/psirt/vulnerability/pdf/2026-008_en.pdf"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151668",
+      "title": "XWiki Pro Macros Button 宏未转义参数致远程代码执行漏洞",
+      "vendor": "XWiki",
+      "product": "XWiki Pro Macros",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "XWiki Pro Macros >= 1.31.0, < 1.31.3（修复于 1.31.3）",
+      "exploit_conditions": "1. XWiki 实例手动安装了非默认捆绑的 XWiki Pro Macros 扩展且版本位于 1.31.0 至 1.31.2；\n2. 实例允许访客（Guest）或普通注册用户编辑页面或触发 Button 宏渲染。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有 XWiki 知识库实例，核查 Extension Manager 中是否安装了 com.xwiki.macros:pro-macros，且版本位于 1.31.0–1.31.2；\n2. 互联网暴露面核查：核查 XWiki 实例是否直接暴露于公网或开放访客匿名浏览/编辑权限，若存在暴露且确认受影响应立即收紧访客权限或接入 WAF/VPN 隔离；\n3. 入侵日志与 IOC 排查：仅针对命中版本且可达的实例，检索近期页面历史修订中包含 Button 宏及异常 color 参数脚本载荷的记录，并排查 Java/Tomcat 容器异常子进程与外连活动。",
+      "summary": "XWiki Pro Macros 扩展的 Button 宏未对 color 参数进行转义处理，包括访客在内的任意用户均可借此在服务端执行任意代码，标准账号用户还可注入针对浏览用户的跨站脚本（GHSA-7cx2-h582-jmh3）。",
+      "remediation": "通过 XWiki Extension Manager 将 XWiki Pro Macros 扩展升级至 1.31.3 或更高安全版本。",
+      "mitigation": "暂无法升级时：\n1. 若业务未使用该扩展，建议直接卸载或禁用 XWiki Pro Macros；\n2. 关闭访客编辑与未授权页面创建权限，并收紧能够使用或编辑 Button 宏的用户权限范围。",
+      "official_url": "https://github.com/xwiki-contrib/macro-pro/security/advisories/GHSA-7cx2-h582-jmh3",
+      "references": [
+        "https://github.com/xwiki-contrib/macro-pro/security/advisories/GHSA-7cx2-h582-jmh3",
+        "https://www.cve.org/CVERecord?id=CVE-2026-151668"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "PATCH_RELEASED",
+          "title": "XWiki 发布安全通告 GHSA-7cx2-h582-jmh3 与修复版 1.31.3",
+          "detail": "修复 Button 宏 color 参数未转义导致的服务端远程代码执行漏洞（CVSS 9.3）。",
+          "source_url": "https://github.com/xwiki-contrib/macro-pro/security/advisories/GHSA-7cx2-h582-jmh3"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-135702",
+      "title": "ueberauth_apple 未签名回调参数致身份伪造漏洞",
+      "vendor": "ueberauth",
+      "product": "ueberauth_apple",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "ueberauth_apple >= 0.4.0, < 0.6.0；ueberauth_apple >= 0.6.1, < 0.8.0（修复于 0.6.0 / 0.8.0）",
+      "exploit_conditions": "1. Elixir 应用使用受影响版本 ueberauth_apple 处理 Sign in with Apple 登录；\n2. 业务系统依据 auth.info.email 而非唯一 auth.uid 查找或关联用户账号，且攻击者登录时未请求或剥离 email scope。",
+      "detection_and_hunting": "1. 受影响资产排查：检查全部 Elixir/Phoenix 项目 mix.exs 与 mix.lock，确认是否依赖受影响区间（0.4.0–0.5.x 或 0.6.1–0.7.x）的 ueberauth_apple；\n2. 互联网暴露面核查：确认存在公网 Sign in with Apple 登录入口的服务是否按 auth.info.email 自动绑定或免密登录存量账号；\n3. 入侵日志与 IOC 排查：审计近期使用 Apple 登录的回调日志与新绑定记录，排查同一 uid 关联多个历史受害者邮箱或 user 回调参数被篡改的异常会话。",
+      "summary": "ueberauth_apple 在 lib/ueberauth/strategy/apple.ex 的 handle_callback!/1 中会将浏览器未签名的 user JSON 参数与已校验 id_token 声明合并。攻击者剥离 email scope 后可伪造任意受害者邮箱地址，接管依赖邮箱匹配账号的业务会话。",
+      "remediation": "在 mix.exs 中将 ueberauth_apple 升级至 0.6.0（针对 0.4.0–0.5.x 分支）或 0.8.0 及以上安全版本。",
+      "mitigation": "暂无法升级依赖包时：\n1. 修改业务认证逻辑，强制仅依据 Apple 签发且已验签的 auth.uid 绑定与查找用户账号，禁止基于 auth.info.email 自动登录或关联账号；\n2. 在回调阶段校验 id_token 是否包含且验证了 email 声明，拒绝采信未验签前端附带字段。",
+      "official_url": "https://cna.erlef.org/cves/CVE-2026-135702.html",
+      "references": [
+        "https://cna.erlef.org/cves/CVE-2026-135702.html",
+        "https://osv.dev/vulnerability/EEF-CVE-2026-135702",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-135702"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "PATCH_RELEASED",
+          "title": "EEF CNA 公开披露 CVE-2026-135702 与修复版本 0.6.0 / 0.8.0",
+          "detail": "修复 ueberauth_apple 信任未签名 user 参数导致 Apple 登录邮箱身份伪造漏洞（CVSS 9.1）。",
+          "source_url": "https://cna.erlef.org/cves/CVE-2026-135702.html"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-126124",
+      "title": "Ivanti Neurons for ITSM 不安全反序列化致未认证远程代码执行漏洞",
+      "vendor": "Ivanti",
+      "product": "IT Service Management",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "poc_available": true,
+      "force_include": true,
+      "affected_versions": "Ivanti IT Service Management On-Premises 2025.3–2026.2（未安装 2026 年 11 月安全补丁）；Ivanti ITSM Cloud < 2026.3.1.3（云端已自动修复）",
+      "exploit_conditions": "1. 部署本地版 Ivanti IT Service Management（ITSM / Neurons for ITSM）2025.3–2026.2 且尚未安装 2026 年 11 月安全补丁；\n2. 服务接口对攻击者网络可达（无需认证及用户交互即可触发）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网本地部署的 Ivanti ITSM / Neurons for ITSM 实例版本，核查是否属于 2025.3、2025.4、2026.1 或 2026.2 且尚未打上 2026 年 11 月安全补丁（Cloud 实例已由官方升级至 2026.3.1.3+）；\n2. 互联网暴露面核查：核查 ITSM 服务端口（80/443 等）及 /HEAT、ServiceDesk 接口是否直接暴露于互联网或非信任网段，命中暴露时优先收敛访问白名单；\n3. 入侵日志与 IOC 排查：仅针对命中且可达的实例，检索 IIS/W3C 访问日志中针对 ITSM 接口的异常 HTTP POST 请求（携带 .NET JSON 反序列化类型标识如 ObjectStateFormatter / System.Configuration.Install），并在 EDR 中排查 w3wp.exe 拉起 powershell、cmd.exe、whoami、certutil 等异常子进程及非预期外连。",
+      "summary": "Ivanti IT Service Management（ITSM）存在不安全反序列化漏洞（CWE-502，CVSS 10.0），远程未认证攻击者可通过特制 HTTP POST JSON .NET 反序列化载荷直接实现远程代码执行。安全补丁发布次日起，蜜罐与威胁遥测已捕获到借助 PowerShell 验证 RCE 的自动化在野探测与利用尝试。",
+      "remediation": "立即通过 Ivanti 下载门户（ILS）为本地部署的 ITSM 2025.3、2025.4、2026.1 及 2026.2 分支安装 2026 年 11 月安全补丁；Cloud 版本需确认已更新至 2026.3.1.3 或更高版本。",
+      "mitigation": "暂无法升级补丁时：\n1. 通过防火墙/WAF/VPN 严格限制 Ivanti ITSM 访问来源，仅允许受信任企业内网或管理员 IP 访问，严禁直接暴露公网；\n2. 在 WAF 层对 ITSM HTTP POST 请求体中常见的 .NET 反序列化恶意类型关键字启用拦截并加强对 w3wp.exe 异常子进程的 EDR 实时阻断。",
+      "official_url": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs?language=en_US",
+      "references": [
+        "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs?language=en_US",
+        "https://www.cve.org/CVERecord?id=CVE-2026-126124"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-08",
+          "event_type": "PUBLISHED",
+          "title": "Ivanti 发布 ITSM 安全通告并修复高危反序列化漏洞（CVSS 10.0）",
+          "detail": "披露本地版 2025.3–2026.2 未认证 RCE 漏洞及 Cloud 2026.3.1.3 修复状态。",
+          "source_url": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs?language=en_US"
+        },
+        {
+          "event_date": "2026-12-14",
+          "event_type": "EXPLOITED",
+          "title": "威胁遥测确认在野自动化扫描与利用尝试",
+          "detail": "蜜罐与威胁情报网络捕获到攻击者通过 HTTP POST 发送 JSON .NET 反序列化载荷执行 PowerShell 验证 RCE 的自动化攻击活动。",
+          "source_url": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-ITSM-Multiple-CVEs?language=en_US"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-141275",
+      "title": "Ivanti Virtual Traffic Manager (vTM) 关键功能认证缺失漏洞",
+      "vendor": "Ivanti",
+      "product": "Virtual Traffic Manager",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "force_include": true,
+      "affected_versions": "Ivanti Virtual Traffic Manager <= 22.9R6（修复于 22.9R7）",
+      "exploit_conditions": "1. 部署 Ivanti Virtual Traffic Manager（vTM）22.9R6 及更早版本；\n2. vTM 管理界面对攻击者网络可达（无需任何认证或用户交互即可绕过管理员登录）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Ivanti Virtual Traffic Manager（vTM）节点与集群版本，核查是否运行在 22.9R6 及以下受影响版本；\n2. 互联网暴露面核查：核查 vTM 管理接口（默认端口 9090 等）是否直接暴露于公网或非专用管理网段，命中暴露面立即通过防火墙/ACL 仅放行运维跳板机 IP；\n3. 入侵日志与 IOC 排查：针对命中且管理面曾暴露的实例，审计 vTM 管理员登录与配置变更日志、虚拟服务器/流量规则篡改记录，以及同一通告提及的命令注入相关异常管理员操作与持久化账户。",
+      "summary": "Ivanti Virtual Traffic Manager（vTM）22.9R6 及以下版本存在关键功能认证缺失漏洞（CWE-306，CVSS 9.8），未认证远程攻击者可绕过管理员认证并获取设备完整管理控制权限，12 月中旬已有公开 PoC 与检测讨论流出。",
+      "remediation": "立即通过 Ivanti Download Portal / ILS 将 Ivanti Virtual Traffic Manager 升级至 22.9R7 或更高安全版本。",
+      "mitigation": "暂无法升级时：\n1. 将 vTM 管理界面严格隔离至独立内部管理网段，仅允许受信任管理员源 IP 访问；\n2. 严禁将 vTM 管理端口暴露至互联网或不可信业务网段。",
+      "official_url": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Virtual-Traffic-Manager-CVE-2026-141275-CVE-2026-142393",
+      "references": [
+        "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Virtual-Traffic-Manager-CVE-2026-141275-CVE-2026-142393",
+        "https://www.cve.org/CVERecord?id=CVE-2026-141275"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-08",
+          "event_type": "PATCH_RELEASED",
+          "title": "Ivanti 发布 Virtual Traffic Manager 安全通告与 22.9R7 修复版",
+          "detail": "披露 vTM <= 22.9R6 存在管理员认证绕过漏洞（CVSS 9.8），建议升级至 22.9R7 并收敛管理端口。",
+          "source_url": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Virtual-Traffic-Manager-CVE-2026-141275-CVE-2026-142393"
+        },
+        {
+          "event_date": "2026-12-14",
+          "event_type": "POC_PUBLIC",
+          "title": "公开 PoC 与漏洞利用验证代码流出",
+          "detail": "安全追踪情报显示针对 CVE-2026-141275 的公开 PoC 利用代码与端点校验方法开始传播，未隔离管理面节点风险显著升级。",
+          "source_url": "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Virtual-Traffic-Manager-CVE-2026-141275-CVE-2026-142393"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-142383",
+      "title": "Fortinet FortiWeb 路径遍历致未认证管理员认证绕过漏洞",
+      "vendor": "Fortinet",
+      "product": "FortiWeb",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": false,
+      "affected_versions": "FortiWeb >= 8.0.2, <= 8.0.5；FortiWeb >= 7.6.5, <= 7.6.9；FortiWeb >= 7.4.10, <= 7.4.13；FortiWeb 7.2.12（分别修复于 8.0.6 / 7.6.10 / 7.4.14 / 7.2.13）",
+      "exploit_conditions": "1. FortiWeb 运行在 8.0.2–8.0.5、7.6.5–7.6.9、7.4.10–7.4.13 或 7.2.12 受影响版本；\n2. FortiWeb GUI Web 管理界面对攻击者网络可达（无需认证即可绕过校验）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 FortiWeb WAF 设备版本，确认是否命中 8.0.2–8.0.5、7.6.5–7.6.9、7.4.10–7.4.13 或 7.2.12；\n2. 互联网暴露面核查：核查 FortiWeb GUI 管理接口（HTTP/HTTPS）是否暴露于公网或业务侧非可信网段，命中暴露面立即通过 local-in 策略与专用管理口封堵外部访问；\n3. 入侵日志与 IOC 排查：针对命中且管理面曾暴露的设备，审计 GUI 访问日志中的路径遍历/混淆请求模式，并核查近期异常管理员账号创建、安全策略绕过变更或 SSH 密钥追加。",
+      "summary": "Fortinet FortiWeb GUI 存在路径遍历/路径混淆漏洞（CWE-22，FG-IR-26-280），未认证远程攻击者可绕过认证机制并以管理员权限执行任意管理请求。",
+      "remediation": "按当前版本分支升级至官方修复版：FortiWeb 8.0 升级至 8.0.6+；7.6 升级至 7.6.10+；7.4 升级至 7.4.14+；7.2 升级至 7.2.13+。",
+      "mitigation": "官方通告 FG-IR-26-280 明确无配置级虚拟补丁 Workaround。暂无法升级时：\n1. 立即禁止 FortiWeb 管理 GUI 直接暴露于公网；\n2. 通过防火墙或 local-in 策略将管理界面访问来源严格限制为专用管理网段及运维跳板机 IP。",
+      "official_url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-280",
+      "references": [
+        "https://fortiguard.fortinet.com/psirt/FG-IR-26-280",
+        "https://www.cve.org/CVERecord?id=CVE-2026-142383"
+      ],
+      "published_date": "2026-12-09",
+      "timeline": [
+        {
+          "event_date": "2026-12-09",
+          "event_type": "PATCH_RELEASED",
+          "title": "Fortinet 发布 FG-IR-26-280 通告并补齐全分支修复版本",
+          "detail": "确认 8.0.6+ / 7.6.10+ / 7.4.14+ / 7.2.13+ 为修复版本，无独立配置型临时方案，需严格收敛管理口网络暴露面。",
+          "source_url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-280"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-142748",
+      "title": "Microsoft .NET Framework / ASP.NET 动态编译代码注入漏洞（NemesIIS）",
+      "vendor": "Microsoft",
+      "product": ".NET Framework / IIS",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": true,
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-15",
+          "event_type": "UPDATE",
+          "title": "威胁态势追踪：攻击者结合 ARTEX 自动化 AI 渗透框架批量利用 NemesIIS",
+          "detail": "12 月中旬安全监测报告指出，攻击者在针对 IIS/Exchange 服务器大规模利用 CVE-2026-142748（及 CVE-2026-105519）投放 Sorry 勒索软件与 WebShell 过程中，已普遍结合开源后被武器化的 LLM 自主渗透框架 ARTEX 在数分钟内完成扫描、暴力破解与多阶段横向利用，修复后务必全面轮换 ASP.NET machineKey 并审计残留后门。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-142748"
+        }
+      ]
+    }
+  ]
+}
