@@ -203,13 +203,22 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
     if not cve_id:
         return "skipped", []
 
+    ts = now_iso()
+    today = ts[:10]
+    cur = conn.execute("SELECT * FROM vulnerabilities WHERE cve_id = ?", (cve_id,))
+    existing = cur.fetchone()
+
     matched = item.get("matched_subs") or match_subscriptions(item, watchlist)
     settings = watchlist.get("settings", {})
     always_kev = settings.get("always_include_kev", True)
     always_itw = settings.get("always_include_itw", True)
     crit_floor = settings.get("always_include_critical_cvss", 9.0)
+    epss_floor = float(settings.get("epss_alert_threshold", 0.5))
     is_itw = bool(item.get("is_kev") or item.get("is_in_the_wild") or item.get("status") == "EXPLOITED")
     cvss_val = item.get("cvss")
+    epss_val = item.get("epss")
+    is_high_epss = bool(epss_val is not None and float(epss_val) >= epss_floor)
+    is_poc_high = bool(item.get("poc_available") and cvss_val is not None and float(cvss_val) >= 8.5)
     is_global_critical = bool(
         crit_floor is not None
         and (
@@ -218,13 +227,17 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
         )
     )
 
-    if not matched and not (always_kev and item.get("is_kev")) and not (always_itw and is_itw) and not is_global_critical and not item.get("force_include"):
+    if (
+        existing is None
+        and not matched
+        and not (always_kev and item.get("is_kev"))
+        and not (always_itw and is_itw)
+        and not is_global_critical
+        and not is_high_epss
+        and not is_poc_high
+        and not item.get("force_include")
+    ):
         return "skipped", []
-
-    ts = now_iso()
-    today = ts[:10]
-    cur = conn.execute("SELECT * FROM vulnerabilities WHERE cve_id = ?", (cve_id,))
-    existing = cur.fetchone()
 
     cvss = item.get("cvss")
     epss = item.get("epss")
@@ -345,6 +358,14 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
             (cve_id, today, "POC_PUBLIC", "公开 PoC / 利用代码曝光", "检测到公开可用的 PoC 或漏洞利用细节。", refs[0] if refs else "", ts),
         )
 
+    # Never downgrade curated/progressed status back to NEW or overwrite IGNORED/EXPLOITED from automated feeds
+    if existing["status"] == "IGNORED":
+        status = "IGNORED"
+    elif (existing["status"] == "EXPLOITED" or existing["is_kev"]) and not item.get("force_status"):
+        status = "EXPLOITED"
+    elif status == "NEW" and existing["status"] in ("PATCHED", "POC_PUBLIC", "EXPLOITED", "IGNORED"):
+        status = existing["status"]
+
     if status != existing["status"] and existing["status"] not in ("IGNORED",):
         changes.append(f"状态变更: {existing['status']} → {status}")
         conn.execute(
@@ -393,12 +414,26 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
                 return old_s
             return new_s
 
+        def _keep_curated_meta(new_val, old_val):
+            new_s = (new_val or "").strip()
+            old_s = (old_val or "").strip()
+            generic_vals = ("n/a", "unknown", "unspecified", "none", "microsoft products", "fortinet products", "cisco products")
+            if old_s and old_s.lower() not in generic_vals:
+                if new_s.lower() in generic_vals:
+                    return old_s
+                # Keep existing curated metadata when incoming update is un-translated automated feed
+                old_summary = (existing["summary"] or "").strip()
+                new_summary = (item.get("summary") or "").strip()
+                if any("\u4e00" <= ch <= "\u9fff" for ch in old_summary) and not any("\u4e00" <= ch <= "\u9fff" for ch in new_summary):
+                    return old_s
+            return new_s or old_s
+
         conn.execute(
             """
             UPDATE vulnerabilities SET
                 title = ?,
-                vendor = COALESCE(NULLIF(?, ''), vendor),
-                product = COALESCE(NULLIF(?, ''), product),
+                vendor = ?,
+                product = ?,
                 matched_subs = ?,
                 severity = ?,
                 cvss = COALESCE(?, cvss),
@@ -425,8 +460,8 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
             """,
             (
                 _keep_zh_or_new(item.get("title", ""), existing["title"]),
-                item.get("vendor", ""),
-                item.get("product", ""),
+                _keep_curated_meta(item.get("vendor", ""), existing["vendor"]),
+                _keep_curated_meta(item.get("product", ""), existing["product"]),
                 json.dumps(merged_subs, ensure_ascii=False),
                 severity,
                 cvss,

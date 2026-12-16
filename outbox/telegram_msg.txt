@@ -1,20 +1,63 @@
 🛡️ *漏洞情报日报 (2026-12-16)*
-新增: 1 | 进展更新: 13
-
-*🆕 新增收录*
-• `CVE-2026-133354` (CVSS 9.9) Red Hat OpenShift OLMv0 RBAC 角色聚合跨命名空间集群提权汇总漏洞（RHSB-2026-022）
+新增: 0 | 进展更新: 59
 
 *🔄 已有漏洞新进展*
-• `CVE-2026-123903`: Broadcom 发布 VMSA-2026-0011 安全通告（CVSS 9.8）；列入 CISA KEV 在野利用目录（3天限期与取证要求）；AI 巡检补盲：完成 VMSA-2026-0011 影响矩阵与 vmdir 狩猎路径核验
-• `CVE-2026-142119`: AI 巡检补盲：确认修复版本 12.9.0 并补全 ViewState 狩猎指引
-• `CVE-2026-141110`: 出现公开 PoC / Exploit；状态变更: NEW → EXPLOITED；威胁情报确认存在在野自动化利用活动（CTX697390）
-• `CVE-2026-125690`: 状态变更: NEW → PATCHED；AI 巡检补全：TeamViewer 全平台修复版 15.84.7 与客户端狩猎清单
-• `CVE-2026-152979`: 状态变更: NEW → PATCHED；AI 巡检补全：mcp-atlassian SSE 鉴权绕过机制与缓解方案
-• `CVE-2026-149353`: 状态变更: NEW → PATCHED；AI 巡检补全：secunet konnektor PTV6 修复版 6.1.4 与狩猎基线
-• `CVE-2026-96785`: 状态变更: NEW → PATCHED；AI 巡检补全：MaxKey 修复版 4.2.0 与临时止血配置
-• `CVE-2026-151937`: 状态变更: NEW → PATCHED；AI 巡检补全：DrayTek Vigor 4.4.6.4 修复版本与网络层防护
-• `CVE-2026-132874`: 状态变更: NEW → PATCHED；AI 巡检补全：规范版本格式并补充 APSB26-106 缓解指引
-• `CVE-2026-118158`: 状态变更: NEW → PATCHED；AI 巡检补全：Exchange SE SU13 修复构建号与狩猎指南
-• `CVE-2026-132575`: 状态变更: NEW → PATCHED；AI 巡检补全：Exchange SE SU13 修复信息与排查要点
-• `CVE-2026-150454`: 出现公开 PoC / Exploit；状态变更: NEW → POC_PUBLIC；AI 巡检补盲：标记公开 PoC 并补充 to_lab 模块隔离缓解方案
-• `CVE-2026-142748`: 在野勒索态势更新：Sorry / Weaxor 勒索软件投放与 machineKey 内存窃取持久化
+• `CVE-2026-150320`: 状态变更: NEW → PATCHED；Incus 发布 7.7.0 修复文件传输宿主机设备接管漏洞（CVSS 9.9）
+• `CVE-2026-150336`: 状态变更: NEW → PATCHED；Incus 发布 7.7.0 修复 File API 容器逃逸漏洞（CVSS 9.9）
+• `CVE-2026-150340`: 状态变更: NEW → PATCHED；Incus 发布 7.7.0 修复存储卷路径遍历宿主机接管漏洞（CVSS 9.9）
+• `CVE-2026-84981`: HestiaCP 1.9.5 修复并披露 Root RCE 漏洞与利用细节（CVSS 9.9）
+• `CVE-2026-109618`: GitHub 公开 PHP2Shell PoC 仓库持续活跃（EPSS 99.999%）
+• `CVE-2026-109619`: GitHub 公开 PHP2Shell 利用代码与加固脚本活跃（EPSS 99.999%）
+• `CVE-2026-111497`: GitHub 新增多个 Node2Shell / Brotli 公开 PoC 仓库（EPSS 99.998%）
+• `CVE-2026-114938`: GitHub 收录 Java4Shell 公开 PoC 仓库（EPSS 72.5%）
+• `CVE-2026-125615`: Nuclei Templates 新增 Movable Type RCE 检测模板（CVSS 9.8）
+• `CVE-2026-147791`: Nuclei Templates 收录 OpenL Studio 未认证 RCE 检测模板（CVSS 9.8）
+• `CVE-2026-93680`: Nuclei Templates 新增 Langflow OSS 认证绕过检测模板（CVSS 9.8）
+• `CVE-2025-67494`: Nuclei Templates 新增 ZITADEL SSRF 检测模板（CVSS 9.3）
+• `CVE-2026-123158`: GitHub 出现 SSHole 相关公开分析与验证代码（EPSS 89.6%）
+• `CVE-2026-123007`: 状态变更: POC_PUBLIC → PATCHED；Cisco PSIRT 更新 NGINX 严重漏洞通告（CVSS 9.2）
+• `CVE-2026-86037`: Receipt Wrangler 7.1.0 修复并发文披露邮件附件 RCE 利用细节（CVSS 9.8）
+• `CVE-2026-120506`: 披露 orjson compact 序列化器堆越界写漏洞（CVSS 9.8）
+• `CVE-2026-111182`: 披露 orjson 键哈希碰撞授权绕过漏洞与 GitHub 验证项目
+• `CVE-2026-136270`: glibc OUTPUT_CHARSET 本地提权漏洞披露并出现公开 PoC
+• `CVE-2026-129515`: Unbound 1.26.3 修复并出现公开崩溃触发 PoC
+• `CVE-2026-41089`: 状态变更: NEW → PATCHED；MSRC 更新通告与高 EPSS 预警（EPSS 78.6%）
+• `CVE-2026-50522`: 状态变更: NEW → PATCHED；MSRC 更新 SharePoint 高危反序列化通告（EPSS 99.16%）
+• `CVE-2026-55040`: MSRC 修订通告并关联公开利用链（EPSS 69.5%）
+• `CVE-2026-58644`: 状态变更: NEW → PATCHED；MSRC 更新通告修订（EPSS 60.9%）
+• `CVE-2026-45659`: 状态变更: NEW → PATCHED；MSRC 更新通告修订（EPSS 78.6%）
+• `CVE-2026-42897`: 状态变更: NEW → PATCHED；MSRC 更新 Exchange 欺骗通告（EPSS 71.7%）
+• `CVE-2026-118148`: 状态变更: POC_PUBLIC → PATCHED；GitHub 出现 AD DS 提权漏洞公开 PoC（CVSS 8.8）
+• `CVE-2026-121840`: Red Hat 披露 Quarkus HTTP 权限策略合并绕过漏洞（CVSS 9.1）
+• `CVE-2026-152981`: NVD 公开披露 libEtPan OpenSSL 证书校验缺失漏洞（CVSS 9.1）
+• `CVE-2026-152982`: NVD 公开披露 libEtPan GnuTLS 证书绕过漏洞（CVSS 9.1）
+• `CVE-2026-25887`: Nuclei Templates 新增 Chartbrew RCE 检测模板（CVSS 7.2）
+• `CVE-2026-3872`: Nuclei Templates 新增 Keycloak 开放重定向检测模板（CVSS 7.3）
+• `CVE-2026-132191`: CVE.org 披露 ADTRAN SmartOS 弱密钥与单轮 MD5 派生漏洞（CVSS 9.8）
+• `CVE-2026-150504`: 状态变更: NEW → PATCHED；Wizarr 2026.12.0 修复 2FA 绕过漏洞（CVSS 9.2）
+• `CVE-2026-97386`: 状态变更: NEW → PATCHED；发布 0.8.2 修复 P2P 层反序列化 RCE 漏洞（CVSS 9.2）
+• `CVE-2026-102348`: 状态变更: NEW → PATCHED；nextcrm-app 0.18.0 修复 Rossum SSRF 凭据泄露漏洞（CVSS 9.1）
+• `CVE-2026-5945`: Arm 发布 C1-Pro / Neoverse N4 高特权数据推理安全通告（CVSS 9.8）
+• `CVE-2026-12069`: Arm 披露 Neoverse V3 / V3AE RME 内存重分配漏洞（CVSS 9.1）
+• `CVE-2026-112445`: 状态变更: POC_PUBLIC → PATCHED；GitHub 出现 macOS Root 提权公开 PoC
+• `CVE-2026-132412`: 状态变更: POC_PUBLIC → PATCHED；GitHub 出现 Apple 内核内存泄露公开 PoC
+• `CVE-2026-147058`: 状态变更: NEW → PATCHED；Mozilla 发布 Firefox 162 安全更新（CVSS 9.3）
+• `CVE-2026-147105`: 状态变更: NEW → PATCHED；Mozilla 发布 Firefox 162 修复 Android SOP 绕过漏洞（CVSS 9.1）
+• `CVE-2026-147121`: 状态变更: NEW → PATCHED；Mozilla 发布 Firefox / Thunderbird 162 修复漏洞（CVSS 9.8）
+• `CVE-2026-147123`: 状态变更: NEW → PATCHED；Mozilla 发布 Firefox / Thunderbird 162 修复漏洞（CVSS 9.8）
+• `CVE-2026-147124`: 状态变更: NEW → PATCHED；Mozilla 发布 Firefox / Thunderbird 162 修复漏洞（CVSS 9.8）
+• `CVE-2026-147130`: 状态变更: NEW → PATCHED；Mozilla 发布 Firefox / Thunderbird 162 修复漏洞（CVSS 9.8）
+• `CVE-2026-147131`: 状态变更: NEW → PATCHED；Mozilla 发布 Firefox / Thunderbird 162 修复漏洞（CVSS 9.8）
+• `CVE-2026-141685`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) 安全更新通告（CVSS 9.6）
+• `CVE-2026-141830`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) 安全更新通告（CVSS 9.6）
+• `CVE-2026-147890`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) 安全更新通告（CVSS 9.6）
+• `CVE-2026-148058`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) Network 漏洞通告（CVSS 9.0）
+• `CVE-2026-148077`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) ANGLE 漏洞通告（CVSS 9.6）
+• `CVE-2026-148079`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) Notifications 漏洞通告（CVSS 9.6）
+• `CVE-2026-148083`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) Core 漏洞通告（CVSS 9.6）
+• `CVE-2026-148093`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) ANGLE 漏洞通告（CVSS 9.6）
+• `CVE-2026-148106`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) ANGLE 缓冲区溢出通告（CVSS 9.6）
+• `CVE-2026-148114`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) 漏洞通告（CVSS 9.6）
+• `CVE-2026-148121`: 状态变更: NEW → PATCHED；Microsoft MSRC 发布 Edge (Chromium) Permissions 漏洞通告（CVSS 9.6）
+• `CVE-2026-143532`: GitHub 收录 Linux Kernel 本地提权公开 PoC
+• `CVE-2026-137827`: GitHub 与 NVD 关联 Apache mod_http2 公开 PoC 进展

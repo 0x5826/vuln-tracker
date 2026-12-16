@@ -7,7 +7,7 @@
 - `config/watchlist.json`：自定义软件订阅清单与全局收录阈值（`always_include_kev`、`always_include_itw`、`always_include_critical_cvss`）。
 - `data/vulns.db`：SQLite 主库，包含 `vulnerabilities`、`timeline`、`daily_runs` 三张表。
 - `data/raw/feeds_YYYY-MM-DD.json`：多源采集脚本输出的原始合并数据。
-- `scripts/fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVE.org CVEListV5 滚动 24–48h 增量 + NVD API v2.0 全量分页 + GHSA + FIRST EPSS），仅依赖 Python 3.9+ 标准库。
+- `scripts/fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVE.org CVEListV5 滚动 24–48h 增量 + NVD API v2.0 公开与修订增量 + GHSA + Nuclei Templates / PoC-in-GitHub / Exploit-DB + Microsoft MSRC / Palo Alto / Fortinet / Cisco PSIRT + FIRST EPSS 阈值晋升），仅依赖 Python 3.9+ 标准库。
 - `scripts/db.py`：数据库 Schema、状态/评分 Diff 引擎及中文防覆盖逻辑（`_keep_zh_or_new`：自动英文源更新不会覆盖已有中文文本，但新的中文内容会覆盖旧中文）。
 - `scripts/ingest_intel.py`：将结构化 JSON 写入 `data/vulns.db`、生成 `reports/YYYY-MM-DD.md` 与 `outbox/telegram_msg.txt`，并自动触发看板重建。
 - `scripts/build_dashboard.py`：从 `data/vulns.db` 导出近 30 天披露/更新及未修复 KEV 活跃数据至 `dashboard/data.js`、`dashboard/vulns.json` 与 `dashboard/index_standalone.html`，并将 30 天前无近期进展的历史记录按月（`YYYY-MM`）拆分输出到 `dashboard/archive/`（支持 `--publish` 参数自动发布）。
@@ -27,7 +27,7 @@
 ```bash
 python3 scripts/fetch_feeds.py
 ```
-脚本会自动拉取过去 24–48 小时的 CISA KEV、CVEListV5 增量、NVD、GHSA 及 EPSS，并写入 `data/vulns.db` 与 `data/raw/feeds_YYYY-MM-DD.json`。
+脚本会自动拉取 CISA KEV、CVEListV5 增量、NVD 新增与修订增量（含 `Exploit` 标签识别）、GHSA、Nuclei Templates / PoC-in-GitHub / Exploit-DB、MSRC / Palo Alto / Fortinet / Cisco 厂商 PSIRT 及 FIRST EPSS 阈值晋升，并写入 `data/vulns.db` 与 `data/raw/feeds_YYYY-MM-DD.json`。
 
 ### Step 3：AI 联网补盲与存量进展核验
 使用搜索引擎补充脚本可能滞后或遗漏的情报（过去 24–48 小时）：
