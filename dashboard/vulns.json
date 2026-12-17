@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T09:10:02+08:00",
-  "count": 511,
+  "generated_at": "2026-12-17T12:17:31+08:00",
+  "count": 513,
   "timeline_window_days": 7,
   "timeline_cutoff_date": "2026-12-10",
   "watchlist": {
@@ -3960,6 +3960,100 @@
       ]
     },
     {
+      "cve_id": "CVE-2026-141110",
+      "title": "Citrix NetScaler SVM 管理接口未认证访问绕过漏洞（确认在野自动化利用）",
+      "vendor": "Citrix",
+      "product": "NetScaler SVM",
+      "severity": "CRITICAL",
+      "cvss": 9.4,
+      "epss": 0.00781,
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "Citrix NetScaler ADC / Gateway / SVM >= 14.1, < 14.1-73.64\nCitrix NetScaler >= 13.1, < 13.1-64.43（修复于 CTX697390）",
+      "summary": "Citrix NetScaler SVM 14.1-73.64 之前版本及 13.1-64.43 之前版本存在认证不当漏洞（CTX697390）。未认证攻击者可绕过认证控制直接访问受限管理资源。最新威胁情报监测到已有针对该漏洞的自动化及 AI 驱动在野利用活动，用于窃取设备配置并建立持久化控制。",
+      "remediation": "立即按照 Citrix 安全公告 CTX697390 将 NetScaler 升级至 14.1-73.64、13.1-64.43 或更高修复版本。",
+      "published_date": "2026-12-10",
+      "first_seen_at": "2026-12-15T10:50:12+08:00",
+      "last_updated_at": "2026-12-17T12:17:31+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标部署受影响版本 NetScaler SVM（Service VM）或管理平面；\n2. 管理接口在网络层可达，攻击者无需凭证即可绕过认证控制访问受限管理资源。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全部 NetScaler SDX/SVM、ADC 与 Gateway 设备版本，核查是否低于 14.1-73.64 或 13.1-64.43；\n2. 互联网暴露面核查：严格核查 NetScaler SVM 管理口（NSIP/SVM IP）是否暴露于公网或跨部门非隔离网段；\n3. 入侵日志与 IOC 排查：审计 SVM 管理口 Web 访问日志及 `/var/log/` 认证与配置审计记录，排查未认证会话访问管理 API、配置导出窃取及异常持久化账户/密钥新增痕迹。",
+      "cpe_purl": "cpe:2.3:a:citrix:netscaler_svm:*:*:*:*:*:*:*:*",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 立即切断管理接口的公网暴露，通过带外管理网与 ACL 仅允许受信任运维堡垒机访问 NetScaler SVM 管理面；\n2. 排查并轮换设备中可能已遭访问的管理凭据与证书。",
+      "attack_vector": "ADJACENT",
+      "matched_subs": [],
+      "references": [
+        "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390",
+        "https://www.cve.org/CVERecord?id=CVE-2026-141110",
+        "https://github.com/dinosn/CVE-2026-141110",
+        "https://github.com/foxcornlab/netscaler-scanner",
+        "https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html"
+      ],
+      "poc_urls": [
+        "https://github.com/dinosn/CVE-2026-141110",
+        "https://github.com/foxcornlab/netscaler-scanner"
+      ],
+      "asset_key": "citrix--netscaler-svm",
+      "asset_vendor": "Citrix",
+      "asset_product": "NetScaler SVM",
+      "asset_label": "Citrix · NetScaler SVM",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "THN 线索复核：修正状态为 EXPLOITED 并补充自动化渗透利用细节",
+          "detail": "Defused Cyber 披露攻击者借助自动化/AI 代理工具在 6 小时内利用公开 PoC 窃取暴露 NetScaler SVM 配置并植入绑定 Shell，修正因自动源覆盖回退的 NEW 状态。",
+          "source_url": "https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html"
+        },
+        {
+          "event_date": "2026-12-17",
+          "event_type": "STATUS_CHANGE",
+          "title": "状态更新为 EXPLOITED",
+          "detail": "由 NEW 变更为 EXPLOITED",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
+        },
+        {
+          "event_date": "2026-12-16",
+          "event_type": "STATUS_CHANGE",
+          "title": "状态更新为 NEW",
+          "detail": "由 EXPLOITED 变更为 NEW",
+          "source_url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390"
+        },
+        {
+          "event_date": "2026-12-16",
+          "event_type": "UPDATE",
+          "title": "威胁情报确认存在在野自动化利用活动（CTX697390）",
+          "detail": "监测到攻击者利用自动化工具探测并利用未修补 NetScaler SVM 管理口窃取配置与植入持久化后门，状态更新为 EXPLOITED。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
+        },
+        {
+          "event_date": "2026-12-16",
+          "event_type": "STATUS_CHANGE",
+          "title": "状态更新为 EXPLOITED",
+          "detail": "由 NEW 变更为 EXPLOITED",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
+        },
+        {
+          "event_date": "2026-12-16",
+          "event_type": "POC_PUBLIC",
+          "title": "公开 PoC / 利用代码曝光",
+          "detail": "检测到公开可用的 PoC 或漏洞利用细节。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
+        },
+        {
+          "event_date": "2026-12-10",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.4）",
+          "detail": "Citrix NetScaler SVM 14.1-73.64 之前版本及 13.1-64.43 之前版本存在认证绕过漏洞，未认证攻击者可绕过认证控制访问设备受限资源。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
+        }
+      ]
+    },
+    {
       "cve_id": "CVE-2026-122002",
       "title": "Kong Mesh 全局控制平面 KDS 连接越权签发管理员 Token 漏洞",
       "vendor": "Kong Inc.",
@@ -5869,6 +5963,106 @@
           "title": "GitHub 出现公开 PoC 利用代码",
           "detail": "PoC-in-GitHub 收录相关仓库：https://github.com/sickwell/CVE-2026-101892",
           "source_url": "https://github.com/sickwell/CVE-2026-101892"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145930",
+      "title": "Linux Kernel kTLS 游标越界覆写本地提权与容器逃逸漏洞（Dirty Wrap / 公开 PoC）",
+      "vendor": "Linux",
+      "product": "Linux Kernel kTLS",
+      "severity": "HIGH",
+      "cvss": null,
+      "epss": null,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "Linux Kernel >= 4.20, < 6.1.195（6.1 分支修复于 6.1.195）\nLinux Kernel < 6.6.165（6.6 分支修复于 6.6.165）\nLinux Kernel < 6.12.122（6.12 分支修复于 6.12.122）\nLinux Kernel < 6.18.68（6.18 分支修复于 6.18.68）\nLinux Kernel < 7.3.9（7.3 分支修复于 7.3.9）\nLinux Kernel < 7.4-rc6（上游修复提交 80a141905909ae1f46938180e7fb8c7291363c9a）",
+      "summary": "Linux 内核 kTLS 子系统（net/tls/tls_sw.c）存在被称为 Dirty Wrap 的复制游标状态处理缺陷。非特权本地用户可借此绕过只读映射限制覆写系统关键二进制文件页缓存并提权至 root；当宿主机加载 tls 模块时，非特权 Docker 容器亦可借此实现容器逃逸。目前公开利用代码已披露。",
+      "remediation": "1. 立即通过对应 Linux 发行版安全更新通道升级至已合入修复的稳定内核版本（上游对应 6.1.195 / 6.6.165 / 6.12.122 / 6.18.68 / 7.3.9 及主线 7.4-rc6，提交 80a141905909ae1f46938180e7fb8c7291363c9a），升级后重启节点生效。",
+      "published_date": "2026-12-16",
+      "first_seen_at": "2026-12-17T12:17:31+08:00",
+      "last_updated_at": "2026-12-17T12:17:31+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 宿主机运行受影响版本 Linux 内核（4.20 至 7.4-rc6 之前，含部分 RHEL 反向移植版本）；\n2. 攻击者具备本地非特权用户或非特权容器代码执行权限；\n3. 内核 tls 模块已加载或可在宿主机自动加载，攻击者利用 splice/sendpage 与 tls_sw_sendmsg_locked() 游标状态缺陷覆写只读文件页缓存（如 /bin/su）。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-145930",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 Linux 服务器与容器宿主机内核版本（uname -r）及发行版补丁基线，执行 lsmod | grep -w tls 检查是否启用 kTLS 模块；\n2. 互联网暴露面核查：重点盘点对外提供多租户容器运行、CI/CD 构建沙箱、托管主机或 SSH 登录服务的边界节点；\n3. 入侵日志与 IOC 排查：审计 /var/log/audit/audit.log、dmesg 及异常 modprobe tls 加载事件，排查 /bin/su 等 SUID 特权工具异常执行与容器逃逸痕迹。",
+      "cpe_purl": "cpe:2.3:o:linux:linux_kernel:*:*:*:*:*:*:*:*",
+      "agent_prompt": "",
+      "mitigation": "暂无法重启升级内核时：\n1. 执行 echo \"install tls /bin/false\" | sudo tee /etc/modprobe.d/dirtywrap.conf 并运行 sudo modprobe -r bonding tls 阻止内核加载 tls 模块；\n2. 执行 lsmod | grep -w tls 确认 tls 模块未处于加载状态（实施前需确认业务不依赖内核态 kTLS 卸载）。",
+      "attack_vector": "LOCAL",
+      "matched_subs": [],
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-145930",
+        "https://git.kernel.org/stable/c/80a141905909ae1f46938180e7fb8c7291363c9a",
+        "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html"
+      ],
+      "poc_urls": [],
+      "asset_key": "linux--linux-kernel",
+      "asset_vendor": "Linux",
+      "asset_product": "Linux Kernel",
+      "asset_label": "Linux · Linux Kernel",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "POC_PUBLIC",
+          "title": "The Hacker News 披露 Dirty Wrap 公开利用代码及容器逃逸风险",
+          "detail": "AI 线索研判合入：公开利用工具可令非特权本地用户或容器内用户提权至宿主机 root，上游已提供 6.1.195 等稳定分支修复与 modprobe tls 临时阻断方案。",
+          "source_url": "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html"
+        },
+        {
+          "event_date": "2026-12-16",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org 公开披露 Linux Kernel kTLS 游标缺陷",
+          "detail": "明确受影响路径 net/tls/tls_sw.c 与各稳定内核分支修复提交。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-145930"
+        }
+      ]
+    },
+    {
+      "cve_id": "MISA-2026-0015",
+      "title": "Mitel MiCollab / MiVB SVI 严重漏洞在野利用预警（暂无永久补丁 / 需执行硬化脚本）",
+      "vendor": "Mitel",
+      "product": "MiCollab / MiVB SVI",
+      "severity": "CRITICAL",
+      "cvss": null,
+      "epss": null,
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": false,
+      "affected_versions": "Mitel MiCollab <= 10.3.0.18（含 10.2 SP1 FP2、9.8 SP3 FP2 等受支持分支，永久补丁开发中）\nMitel MiVoice Business Solution Virtual Instance (MiVB SVI) <= R2.1.0.9-2",
+      "summary": "Mitel 发布严重安全通告 MISA-2026-0015，确认针对 Mitel MiCollab 与 MiVB SVI 的安全漏洞正在互联网暴露环境中遭到积极利用。厂商尚未公布独立 CVE 编号且永久软件补丁仍在开发中，已发布 KB000129466 修订版硬化脚本用于紧急阻断攻击面。",
+      "remediation": "1. 厂商官方永久补丁尚在开发中，请持续跟踪 Mitel 官方安全通告 MISA-2026-0015，补丁发布后第一时间完成升级。",
+      "published_date": "2026-12-14",
+      "first_seen_at": "2026-12-17T12:17:31+08:00",
+      "last_updated_at": "2026-12-17T12:17:31+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 部署受影响版本的 Mitel MiCollab（<= 10.3.0.18）或 MiVB SVI（<= R2.1.0.9-2）；\n2. 业务或 AWV 会议组件、管理端口暴露于互联网或非受信网络，且尚未实施 KB000129466 硬化脚本。",
+      "official_url": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+      "detection_and_hunting": "1. 受影响资产排查：盘点企业内部署的 Mitel MiCollab 与 MiVB SVI 实例版本及 KB000129466（2026-12-10 修订版）硬化脚本执行情况；\n2. 互联网暴露面核查：核查直接暴露于公网的 MiCollab / AWV 会议门户及 Border Gateway 代理暴露端口；\n3. 入侵日志与 IOC 排查：审计反向代理、边界网关及服务器 Web 日志，排查 /pictures/ 与 /awcuser/cgi-bin/ 等敏感路径异常访问、未授权文件落地与横向移动迹象。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "1. 立即依据 Mitel 知识库 KB000129466（2026-12-10 修订版）执行官方硬化脚本并落实配置加固（部分操作可能影响正常业务功能，需评估窗口后执行）；\n2. 立即收回直接暴露至公网的 MiCollab 管理接口、AWV 组件及 MiVB SVI 端口，仅允许经受信任 VPN 访问。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html"
+      ],
+      "poc_urls": [],
+      "asset_key": "mitel--micollab-mivb-svi",
+      "asset_vendor": "Mitel",
+      "asset_product": "MiCollab / MiVB SVI",
+      "asset_label": "Mitel · MiCollab / MiVB SVI",
+      "timeline": [
+        {
+          "event_date": "2026-12-14",
+          "event_type": "UPDATE",
+          "title": "Mitel 发布修订版 MiCollab / MiVB SVI 硬化脚本应对在野利用",
+          "detail": "AI 线索研判合入：MISA-2026-0015 确认存在面向互联网暴露资产的积极利用，永久补丁推出前需紧急执行 KB000129466 加固脚本。",
+          "source_url": "https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html"
         }
       ]
     },
@@ -19915,85 +20109,6 @@
       ]
     },
     {
-      "cve_id": "CVE-2026-141110",
-      "title": "Citrix NetScaler SVM 管理接口未认证访问绕过漏洞（确认在野自动化利用）",
-      "vendor": "Citrix",
-      "product": "NetScaler SVM",
-      "severity": "CRITICAL",
-      "cvss": 9.4,
-      "epss": 0.00781,
-      "status": "NEW",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "Citrix NetScaler ADC / Gateway / SVM >= 14.1, < 14.1-73.64\nCitrix NetScaler >= 13.1, < 13.1-64.43（修复于 CTX697390）",
-      "summary": "Citrix NetScaler SVM 14.1-73.64 之前版本及 13.1-64.43 之前版本存在认证不当漏洞（CTX697390）。未认证攻击者可绕过认证控制直接访问受限管理资源。最新威胁情报监测到已有针对该漏洞的自动化及 AI 驱动在野利用活动，用于窃取设备配置并建立持久化控制。",
-      "remediation": "立即按照 Citrix 安全公告 CTX697390 将 NetScaler 升级至 14.1-73.64、13.1-64.43 或更高修复版本。",
-      "published_date": "2026-12-10",
-      "first_seen_at": "2026-12-15T10:50:12+08:00",
-      "last_updated_at": "2026-12-16T15:36:00+08:00",
-      "has_recent_update": false,
-      "exploit_conditions": "1. 目标部署受影响版本 NetScaler SVM（Service VM）或管理平面；\n2. 管理接口在网络层可达，攻击者无需凭证即可绕过认证控制访问受限管理资源。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110",
-      "detection_and_hunting": "1. 受影响资产排查：盘点全部 NetScaler SDX/SVM、ADC 与 Gateway 设备版本，核查是否低于 14.1-73.64 或 13.1-64.43；\n2. 互联网暴露面核查：严格核查 NetScaler SVM 管理口（NSIP/SVM IP）是否暴露于公网或跨部门非隔离网段；\n3. 入侵日志与 IOC 排查：审计 SVM 管理口 Web 访问日志及 `/var/log/` 认证与配置审计记录，排查未认证会话访问管理 API、配置导出窃取及异常持久化账户/密钥新增痕迹。",
-      "cpe_purl": "cpe:2.3:a:citrix:netscaler_svm:*:*:*:*:*:*:*:*",
-      "agent_prompt": "",
-      "mitigation": "暂无法升级时：\n1. 立即切断管理接口的公网暴露，通过带外管理网与 ACL 仅允许受信任运维堡垒机访问 NetScaler SVM 管理面；\n2. 排查并轮换设备中可能已遭访问的管理凭据与证书。",
-      "attack_vector": "ADJACENT",
-      "matched_subs": [],
-      "references": [
-        "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390",
-        "https://www.cve.org/CVERecord?id=CVE-2026-141110",
-        "https://github.com/dinosn/CVE-2026-141110",
-        "https://github.com/foxcornlab/netscaler-scanner"
-      ],
-      "poc_urls": [
-        "https://github.com/dinosn/CVE-2026-141110",
-        "https://github.com/foxcornlab/netscaler-scanner"
-      ],
-      "asset_key": "citrix--netscaler-svm",
-      "asset_vendor": "Citrix",
-      "asset_product": "NetScaler SVM",
-      "asset_label": "Citrix · NetScaler SVM",
-      "timeline": [
-        {
-          "event_date": "2026-12-16",
-          "event_type": "STATUS_CHANGE",
-          "title": "状态更新为 NEW",
-          "detail": "由 EXPLOITED 变更为 NEW",
-          "source_url": "https://support.citrix.com/support-home/kbsearch/article?articleNumber=CTX697390"
-        },
-        {
-          "event_date": "2026-12-16",
-          "event_type": "UPDATE",
-          "title": "威胁情报确认存在在野自动化利用活动（CTX697390）",
-          "detail": "监测到攻击者利用自动化工具探测并利用未修补 NetScaler SVM 管理口窃取配置与植入持久化后门，状态更新为 EXPLOITED。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
-        },
-        {
-          "event_date": "2026-12-16",
-          "event_type": "STATUS_CHANGE",
-          "title": "状态更新为 EXPLOITED",
-          "detail": "由 NEW 变更为 EXPLOITED",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
-        },
-        {
-          "event_date": "2026-12-16",
-          "event_type": "POC_PUBLIC",
-          "title": "公开 PoC / 利用代码曝光",
-          "detail": "检测到公开可用的 PoC 或漏洞利用细节。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
-        },
-        {
-          "event_date": "2026-12-10",
-          "event_type": "PUBLISHED",
-          "title": "CVE.org (CNA) 公开披露（CVSS 9.4）",
-          "detail": "Citrix NetScaler SVM 14.1-73.64 之前版本及 13.1-64.43 之前版本存在认证绕过漏洞，未认证攻击者可绕过认证控制访问设备受限资源。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110"
-        }
-      ]
-    },
-    {
       "cve_id": "CVE-2026-123004",
       "title": "CyberPower PowerPanel Business Edition 配置导入路径遍历致代码执行漏洞",
       "vendor": "CyberPower Systems",
@@ -28116,7 +28231,7 @@
     }
   ],
   "archive_meta": {
-    "generated_at": "2026-12-17T09:10:02+08:00",
+    "generated_at": "2026-12-17T12:17:31+08:00",
     "cutoff_date": "2026-11-17",
     "window_days": 30,
     "total_archived": 7,
@@ -28164,6 +28279,39 @@
     ]
   },
   "recent_events": [
+    {
+      "cve_id": "CVE-2026-141110",
+      "event_date": "2026-12-17",
+      "event_type": "UPDATE",
+      "title": "THN 线索复核：修正状态为 EXPLOITED 并补充自动化渗透利用细节",
+      "detail": "Defused Cyber 披露攻击者借助自动化/AI 代理工具在 6 小时内利用公开 PoC 窃取暴露 NetScaler SVM 配置并植入绑定 Shell，修正因自动源覆盖回退的 NEW 状态。",
+      "source_url": "https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html",
+      "product": "NetScaler SVM",
+      "severity": "CRITICAL",
+      "is_kev": 0
+    },
+    {
+      "cve_id": "CVE-2026-141110",
+      "event_date": "2026-12-17",
+      "event_type": "STATUS_CHANGE",
+      "title": "状态更新为 EXPLOITED",
+      "detail": "由 NEW 变更为 EXPLOITED",
+      "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-141110",
+      "product": "NetScaler SVM",
+      "severity": "CRITICAL",
+      "is_kev": 0
+    },
+    {
+      "cve_id": "CVE-2026-145930",
+      "event_date": "2026-12-17",
+      "event_type": "POC_PUBLIC",
+      "title": "The Hacker News 披露 Dirty Wrap 公开利用代码及容器逃逸风险",
+      "detail": "AI 线索研判合入：公开利用工具可令非特权本地用户或容器内用户提权至宿主机 root，上游已提供 6.1.195 等稳定分支修复与 modprobe tls 临时阻断方案。",
+      "source_url": "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
+      "product": "Linux Kernel kTLS",
+      "severity": "HIGH",
+      "is_kev": 0
+    },
     {
       "cve_id": "CVE-2026-151061",
       "event_date": "2026-12-17",
@@ -29923,6 +30071,17 @@
       "product": "FortiWeb",
       "severity": "CRITICAL",
       "is_kev": 1
+    },
+    {
+      "cve_id": "CVE-2026-145930",
+      "event_date": "2026-12-16",
+      "event_type": "PUBLISHED",
+      "title": "CVE.org 公开披露 Linux Kernel kTLS 游标缺陷",
+      "detail": "明确受影响路径 net/tls/tls_sw.c 与各稳定内核分支修复提交。",
+      "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-145930",
+      "product": "Linux Kernel kTLS",
+      "severity": "HIGH",
+      "is_kev": 0
     },
     {
       "cve_id": "CVE-2025-0838",
@@ -35447,6 +35606,17 @@
       "is_kev": 1
     },
     {
+      "cve_id": "MISA-2026-0015",
+      "event_date": "2026-12-14",
+      "event_type": "UPDATE",
+      "title": "Mitel 发布修订版 MiCollab / MiVB SVI 硬化脚本应对在野利用",
+      "detail": "AI 线索研判合入：MISA-2026-0015 确认存在面向互联网暴露资产的积极利用，永久补丁推出前需紧急执行 KB000129466 加固脚本。",
+      "source_url": "https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html",
+      "product": "MiCollab / MiVB SVI",
+      "severity": "CRITICAL",
+      "is_kev": 0
+    },
+    {
       "cve_id": "CVE-2026-123007",
       "event_date": "2026-12-14",
       "event_type": "PUBLISHED",
@@ -38353,6 +38523,13 @@
   ],
   "runs": [
     {
+      "run_at": "2026-12-17T12:17:31+08:00",
+      "source": "ai-thn-triage",
+      "total_processed": 3,
+      "new_count": 2,
+      "updated_count": 1
+    },
+    {
       "run_at": "2026-12-17T07:12:38+08:00",
       "source": "ai-daily-intel",
       "total_processed": 78,
@@ -38414,13 +38591,6 @@
       "total_processed": 129,
       "new_count": 8,
       "updated_count": 3
-    },
-    {
-      "run_at": "2026-12-15T15:50:15+08:00",
-      "source": "ai-kev-enrichment",
-      "total_processed": 4,
-      "new_count": 0,
-      "updated_count": 4
     }
   ]
 }

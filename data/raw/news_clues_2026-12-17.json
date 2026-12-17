@@ -1,0 +1,475 @@
+{
+  "generated_at": "2026-12-17T12:14:22+08:00",
+  "window_days": 3,
+  "sources": [
+    "The Hacker News"
+  ],
+  "count": 31,
+  "items": [
+    {
+      "source": "The Hacker News",
+      "title": "New Linux 'Dirty Wrap' Exploit Lets Unprivileged Users Gain Root Across Major Distributions",
+      "url": "https://thehackernews.com/2026/12/new-linux-dirty-wrap-exploit-lets.html",
+      "published_date": "2026-12-17",
+      "published_at": "Thu, 17 Dec 2026 00:56:51 +0530",
+      "cve_ids": [
+        "CVE-2026-145930"
+      ],
+      "already_tracked_cves": [],
+      "untracked_cves": [
+        "CVE-2026-145930"
+      ],
+      "signal_keywords": [
+        "exploit",
+        "flaw"
+      ],
+      "summary_excerpt": "A newly disclosed flaw in the Linux kernel, called Dirty Wrap, lets an unprivileged local user gain root on affected systems. A security researcher also reported using it to escape from Docker containers to the host under certain conditions.\nThe flaw is tracked as CVE-2026-145930 and sits in kTLS, the part of the kernel that handles TLS encryption for programs. Its vulnerable code dates back to"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Cisco Discloses Actively Exploited CVSS 10.0 VPN RCE Flaw in ASA and FTD Firewalls",
+      "url": "https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html",
+      "published_date": "2026-12-17",
+      "published_at": "Thu, 17 Dec 2026 00:19:03 +0530",
+      "cve_ids": [
+        "CVE-2026-131524"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-131524"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "actively exploited",
+        "in the wild",
+        "exploited",
+        "rce",
+        "cvss",
+        "flaw"
+      ],
+      "summary_excerpt": "A critical flaw in Cisco Secure Firewall ASA and FTD software has been exploited in the wild, Cisco warned yesterday.\nTracked as CVE-2026-131524 (CVSS score: 10.0), the bug could allow a remote attacker with no login access to run code as root or crash the device. It sits in the VPN web server, which runs when remote-access VPN is turned on.\nThe company said it learned of the attacks in"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Germany Sends Security Alerts to Keenadu-Infected Android Devices Using the Backdoor Itself",
+      "url": "https://thehackernews.com/2026/12/germany-sends-security-alerts-to.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 22:30:55 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Germany's Federal Office for Information Security (BSI) has begun displaying a warning on the screens of Android devices infected with Keenadu, a backdoor that ships from the factory in the firmware and preinstalled apps of low-cost tablets.\nThe agency said it sends commands to the malware itself, over connections it has rerouted to its own servers, and the malware draws the warning on the"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Breach Julia Programming Language CI Systems, Steal AWS Keys and PyPI Tokens",
+      "url": "https://thehackernews.com/2026/12/hackers-breach-julia-programming.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 22:26:17 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Attackers stole live secrets from the continuous integration (CI) systems that build and ship the Julia programming language, including 4 AWS access keys and 2 PyPI publishing tokens, the project's maintainers disclosed this week.\nThe access issue has been mitigated, and the maintainers do not believe users need to take any action.\nThe project's own checks have turned up no tampered artifacts"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "New Pendlock Rust Backdoor Runs Only on Attacker-Approved Computers to Evade Detection",
+      "url": "https://thehackernews.com/2026/12/new-pendlock-rust-backdoor-runs-only-on.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 20:46:11 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a new Rust backdoor called Pendlock that executes only on machines the operator has approved.\nThe backdoor, according to Bitdefender, has been detected in two intrusions at a U.K. and an Italian organization. The malware was first detected in October 2026.\n\"The stager fingerprints the host and waits as the server holds it in 'pending,' and"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Two Redis Engineers' GitHub Accounts Hijacked in Attack Targeting Linux Package-Signing Key",
+      "url": "https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 18:24:08 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "An attacker used two Redis engineers' GitHub accounts on Monday to push secret-dumping workflows to nine of Redis's code repositories, according to two security firms. Redis confirmed the attack on December 16.\nTwo of those workflows reached for the part of Redis's build system that holds the key used to sign its Linux software packages.\nThe attacker did obtain secrets. In a statement"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Rebuild the planet",
+      "url": "https://thehackernews.com/2026/12/rebuild-planet.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 17:16:04 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "For the last twelve months, I’ve worried that I was overestimating how fast this would change. Every time I looked back, I’d underestimated it.\nI hope I’m not making that mistake again right now.\nEvery single person and company I’ve talked to with frontier access is staring at a wall. We are too. We’re finding more terrible vulnerabilities than we know how to upstream, and they’re coming in"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "GitLab Patches Critical ExifTool Flaw That Could Enable Code Execution via Crafted Images",
+      "url": "https://thehackernews.com/2026/12/gitlab-patches-critical-exiftool-flaw.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 16:54:34 +0530",
+      "cve_ids": [
+        "CVE-2026-151084"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-151084"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploited",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "GitLab has released security updates for Community Edition (CE) and Enterprise Edition (EE) to address a critical flaw in the Image::ExifTool library that could be exploited to execute arbitrary Perl code.\nThe vulnerability, tracked as CVE-2026-151084, affects Image::ExifTool versions from 13.20 before 13.68 for Perl.\n\"This release addresses the security issue CVE-2026-151084, a vulnerability"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Exploit CVSS 10.0 SAP NetWeaver Flaw to Target Privileged Accounts",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-sap-netweaver.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 15:54:02 +0530",
+      "cve_ids": [
+        "CVE-2026-120017"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-120017"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit",
+        "cvss",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "Threat actors are actively exploiting a now-patched, maximum-severity security flaw impacting the SAP NetWeaver AS ABAP and ABAP Platform, according to Onapsis.\nThe vulnerability in question is CVE-2026-120017 (CVSS score: 10.0), which relates to a case of missing authentication in SAP NetWeaver AS ABAP and ABAP Platform. It was patched by SAP last month.\n\"SAP NetWeaver AS ABAP and ABAP"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "New RandReaper UEFI Wiper Targets Israeli Defense-Linked Firm to Destroy Disk Data",
+      "url": "https://thehackernews.com/2026/12/new-randreaper-uefi-wiper-targets.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 12:44:09 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "A newly identified Iran-aligned threat group has been observed targeting an Israeli company with military ties using a Rust-based Unified Extensible Firmware Interface (UEFI) wiper called RandReaper with an aim to render systems inoperable.\nAccording to ESET, the target of the attack was an Israeli construction and device manufacturing company with connections to the defense industry. The"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "24-Year-Old Oracle24Shell Database Flaw Lets Attackers Run Server Commands Without a Login",
+      "url": "https://thehackernews.com/2026/12/24-year-old-oracle24shell-database-flaw.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 11:56:32 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "A flaw in Oracle Database allows an attacker to run operating-system commands on the server that hosts it, with network access to the database but no account on the database.\nOracle fixed the flaw yesterday in its monthly security update, and Xint, the security firm that discovered it, calls it \"Oracle24Shell\".\nIt lives in XML DB, a built-in part of the database that handles web requests and"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "CISA Flags Critical VMware vCenter and ONLYOFFICE Flaws Exploited in Real-World Attacks",
+      "url": "https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html",
+      "published_date": "2026-12-16",
+      "published_at": "Wed, 16 Dec 2026 11:16:48 +0530",
+      "cve_ids": [
+        "CVE-2026-123903"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-123903"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploited",
+        "cvss",
+        "cisa",
+        "kev",
+        "vulnerability"
+      ],
+      "summary_excerpt": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Tuesday added two critical security flaws impacting VMware vCenter and ONLYOFFICE Workspace to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation.\nThe vulnerabilities are listed below -\n CVE-2026-123903 (CVSS score: 9.8) - An improper authentication vulnerability in vCenter Server's"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Bex Supply Chain Attack Dumps Production Secrets Into Public GitHub Actions Logs",
+      "url": "https://thehackernews.com/2026/12/bex-supply-chain-attack-dumps.html",
+      "published_date": "2026-12-15",
+      "published_at": "Tue, 15 Dec 2026 21:52:43 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "supply chain"
+      ],
+      "summary_excerpt": "Cybersecurity researchers have identified a software supply chain attack targeting the \"bex-co/bex\" repository to exfiltrate secrets through GitHub Actions build logs.\nThe malicious commits made to the repository \"plant credential-harvesting hooks in four continuous integration (CI) scripts and patch the repository's own log redactor to let the stolen data through — converting its public GitHub"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Flawed Signatures Let Researchers Recover 678 Bitcoin Taproot Private Keys That Held 103 BTC",
+      "url": "https://thehackernews.com/2026/12/flawed-signatures-let-researchers.html",
+      "published_date": "2026-12-15",
+      "published_at": "Tue, 15 Dec 2026 21:40:25 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Signatures generated by unidentified signing software carried a hidden pattern that allowed researchers to work out 678 Bitcoin Taproot private keys, according to a study dated late last week.\nThose keys held about 102.83 BTC in August, and each key alone is sufficient to move any Bitcoin it holds. The researchers never used the keys, and they are not publishing them or the addresses they"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Apple iOS 27.3 Brings Back iCloud Private Relay Bug Exposing Real IP Addresses",
+      "url": "https://thehackernews.com/2026/12/apple-ios-273-brings-back-icloud.html",
+      "published_date": "2026-12-15",
+      "published_at": "Tue, 15 Dec 2026 19:57:17 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Apple has reintroduced the iCloud Private Relay IP address leak bug with the latest release of iOS.\nThe iPhone maker, on Monday, shipped iOS 27.3 with numerous security fixes, along with an improved Siri AI, a revamped Health app, and new features to Safari, including an Adaptive Dark Mode and a new Global Privacy Control option that allows the browser to ask websites users visit not to sell or"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "2026 Cyber Threat Trends No SOC Can Afford to Ignore in 2027",
+      "url": "https://thehackernews.com/2026/12/2026-cyber-threat-trends-no-soc-can.html",
+      "published_date": "2026-12-15",
+      "published_at": "Tue, 15 Dec 2026 18:10:00 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "By Q4 2026, EvilTokens and Forg365 accounted for 38.8% of tracked phishing detections in ANY.RUN’s data. Loaders also overtook infostealers in the broader 2026 rankings. For SOC teams, both shifts make it more important to establish what happened after the first alert. Did someone grant an attacker access to a corporate account? Did the loader launch another payload?\nANY.RUN’s 2026 Threat"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack",
+      "url": "https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html",
+      "published_date": "2026-12-15",
+      "published_at": "Tue, 15 Dec 2026 18:05:00 +0530",
+      "cve_ids": [
+        "CVE-2026-141110"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-141110"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "cvss",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "An agentic threat actor is exploiting a newly patched critical security flaw impacting Citrix NetScaler Service Virtual Machine (SVM), according to Defused Cyber.\nThe vulnerability in question is CVE-2026-141110 (CVSS score: 9.4), which allows an unauthenticated attacker to bypass authentication controls and access restricted resources on the appliance.\nSuccessful exploitation of the flaw"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Citizen Developer Security: Why Every Developer Needs Guardrails as the Credential Layer Expands",
+      "url": "https://thehackernews.com/2026/12/citizen-developer-security-why-every.html",
+      "published_date": "2026-12-15",
+      "published_at": "Tue, 15 Dec 2026 16:30:00 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "TL;DR:\n The cheapest credential incident never happens: Rotation is slow and risky because nobody is sure what breaks. Catching a credential as it is typed or pasted takes seconds and spares everyone the cleanup.\n Your riskiest new developers sit in finance and marketing: AI assistants let anyone build an app in minutes, and agents copy-paste keys into code, logs, and transcripts, far from"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Self-Spreading Worm Exploits Critical ASP.NET RCE Flaw to Infect Microsoft IIS Servers",
+      "url": "https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html",
+      "published_date": "2026-12-15",
+      "published_at": "Tue, 15 Dec 2026 14:57:30 +0530",
+      "cve_ids": [
+        "CVE-2026-142748"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-142748"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "rce",
+        "remote code execution",
+        "cvss",
+        "flaw"
+      ],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a self-spreading worm that exploits the newly patched critical Microsoft ASP.NET flaw to breach vulnerable servers.\nThe worm, according to ESET, exploits CVE-2026-142748 (CVSS score: 9.8), also known as NemesIIS, which allows unauthenticated remote code execution.\n\"Named NemesIIS Autohunt by its authors, the worm is designed to discover,"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "19 Malicious Firefox Extensions Target Corporate Banking Passwords, Cookies, and One-Time Codes",
+      "url": "https://thehackernews.com/2026/12/19-malicious-firefox-extensions-target.html",
+      "published_date": "2026-12-15",
+      "published_at": "Tue, 15 Dec 2026 14:16:42 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have discovered a set of 19 malicious add-ons for Mozilla Firefox that's designed to steal banking credentials from Banco do Brasil corporate customers.\nThe add-ons, available on the official add-ons site, pose as diagnostic tools to trick users into installing them, according to Socket. Once installed, the extensions are capable of harvesting internet banking"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication",
+      "url": "https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 22:31:55 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "Attackers impersonated over 100 trusted brands, including GitHub, Cisco, Accenture, Hilton, American Airlines, and UBS, in a months-long malicious campaign that abused Microsoft 365 to bypass email authentication checks and land on users' inboxes.\nThe campaign, which started in October 2026, has been codenamed SoftSeal by Guardio. The activity is estimated to have sent tens of millions of"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Police Seize Over 300 Servers and Domains, €3 Million in Akira Ransomware Takedown",
+      "url": "https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 22:22:05 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "An international law enforcement operation dubbed Dystopia has announced the takedown of infrastructure operated by Akira, a notorious ransomware group responsible for hundreds of victims globally and hundreds of millions of dollars in extorted funds.\nThe effort, carried out on December 9, 2026, also led to the arrest of a 25-year-old Ukrainian citizen in Romania in connection with operating a"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "⚡ Recap: Microsoft IIS 0-Day, iPhone Spyware, Crypto Wallet Implants, Fake AI Tools and More",
+      "url": "https://thehackernews.com/2026/12/recap-microsoft-iis-0-day-iphone.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 21:07:39 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "0-day"
+      ],
+      "summary_excerpt": "A lot of security advice boils down to checking who sent you something. This week, that wouldn't have helped much.\nAttackers used a plugin’s own notice board to spread malicious code. A cloud service asked an AI assistant to send over private data from a user’s computer. Some hardware wallets had been tampered with before buyers even opened the box. And attackers used a company’s own bots to"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Researchers Identify Kryptos Logic as Supplier of Zero-Days Used in Predator Spyware Attacks",
+      "url": "https://thehackernews.com/2026/12/researchers-identify-kryptos-logic-as.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 18:46:33 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "zero-day"
+      ],
+      "summary_excerpt": "Kryptos Logic, a U.S. security company, supplied the zero-day exploits that Intellexa's Predator spyware used to break into phones from at least 2021 to 2024, Amnesty International's Security Lab and the investigative newsroom Lighthouse Reports reported today.\nThe company confirms it worked with Intellexa and says it stopped after learning of U.S. Treasury sanctions on Intellexa, the first of"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS",
+      "url": "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 18:46:08 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Threat actors compromised \"zotero-mcp-server,\" a Python package used for connecting artificial intelligence (AI) assistants to Zotero, to deliver a malware loader targeting Windows and macOS systems.\n\"Zotero-mcp-server\" is a Python package that allows AI assistants to directly interact with Zotero, a reference management application designed for collecting, organizing, and citing research"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Your CI/CD Pipeline Has Production Access. Who Controls It?",
+      "url": "https://thehackernews.com/2026/12/your-cicd-pipeline-has-production.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 17:10:03 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "CI/CD pipeline security requires controlling who can modify workflows, which production systems jobs can access and how deployment credentials are used. CI/CD workflows with production access should be governed like any other privileged identity.\nA typical deployment job might retrieve a cloud credential, publish a container image and update a production service. If a third-party component"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Malware Found in Official Mailbird Email Client Installers and In-App Updates for Windows",
+      "url": "https://thehackernews.com/2026/12/malware-found-in-official-mailbird.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 16:29:08 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Some official Windows installers and in-app updates for Mailbird Next, the rebuilt version of the Mailbird email client, were modified to include malware, the company said over the weekend.\nThe malware gave a potential attacker a way into an affected computer, and the company cannot confirm whether anyone used it. Genuine and tampered packages carried the same version number, 4.38.2, so"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Etherscan Says Attackers Exploited ASP.NET and IIS Flaws to Breach Some Servers",
+      "url": "https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 15:33:00 +0530",
+      "cve_ids": [
+        "CVE-2026-142748",
+        "CVE-2026-145705"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-142748",
+        "CVE-2026-145705"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploited",
+        "vulnerability"
+      ],
+      "summary_excerpt": "Ethereum blockchain explorer and search engine Etherscan disclosed on Monday that some of its servers were compromised by exploiting two recently disclosed security flaws in Microsoft ASP.NET and Internet Information Services (IIS), known as NemesIIS and IIS2Bleed, respectively.\n\"In light of the recently disclosed NemesIIS vulnerability (CVE-2026-142748) and IIS2Bleed (CVE-2026-145705)"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "India Orders WhatsApp, Telegram, and Signal to Bind Accounts to SIMs From January 2027",
+      "url": "https://thehackernews.com/2026/12/india-orders-whatsapp-telegram-and.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 14:58:23 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "The Indian government has ordered major instant messaging apps like WhatsApp, Telegram, and Signal to allow new accounts to be created only with SIM binding starting January 1, 2027.\n\"Effective 1 January 2027, the app providers are required to create new user accounts only with SIM binding and to carry out SIM binding for user accounts already existing on 31 December 2026 in an automated manner"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Attackers Exploit Critical Vite Bug to Plant Backdoor Targeting Claude Code and Codex",
+      "url": "https://thehackernews.com/2026/12/attackers-exploit-critical-vite-bug-to.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 13:27:25 +0530",
+      "cve_ids": [
+        "CVE-2026-140097"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-140097"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit",
+        "cvss",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "Threat actors are exploiting a recently patched security flaw impacting Vite to deliver a new implant designed to steal credentials and tokens associated with artificial intelligence (AI) coding tools like Anthropic Claude Code, OpenAI Codex, Google Antigravity, and Gemini CLI.\nThe activity has been found to weaponize CVE-2026-140097 (CVSS score: 9.1), a critical improper escaping vulnerability"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Mitel Issues Revised MiCollab Hardening Script for Actively Exploited Flaws Ahead of Patches",
+      "url": "https://thehackernews.com/2026/12/mitel-issues-revised-micollab-hardening.html",
+      "published_date": "2026-12-14",
+      "published_at": "Mon, 14 Dec 2026 13:18:35 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "actively exploited",
+        "exploited"
+      ],
+      "summary_excerpt": "Mitel has released an updated version of a hardening script to assist customers with reducing their exposure following the disclosure of security flaws in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) that it said are being actively exploited.\n\"Partners and customers with MiCollab and MiVB SVI systems, particularly for systems accessible from untrusted networks, should"
+    }
+  ]
+}

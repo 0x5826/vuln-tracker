@@ -80,3 +80,8 @@
 • `CVE-2026-154158`: DirectAdmin 发布 1.715 修复 TLS System 命令注入漏洞
 • `CVE-2026-142108`: 状态变更: NEW → PATCHED；M-Files Server 发布多分支 SR 安全更新修复 LDAP 证书校验缺陷
 • `CVE-2026-133968`: MONAILabel 发布 0.8.6 修复 datastore 上传路径遍历漏洞
+
+*📰 THN 线索研判增补*
+• `CVE-2026-145930` (公开PoC/提权与逃逸) Linux Kernel kTLS Dirty Wrap 漏洞
+• `MISA-2026-0015` (在野利用/无永久补丁) Mitel MiCollab / MiVB SVI 紧急硬化预警
+• `CVE-2026-141110`: 状态修正: NEW → EXPLOITED；确认自动化在野利用
