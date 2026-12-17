@@ -9,6 +9,7 @@ Pulls:
   5. Public PoC / Template monitors (ProjectDiscovery nuclei-templates, nomi-sec PoC-in-GitHub, Exploit-DB RSS)
   6. Vendor PSIRT direct feeds (Microsoft MSRC SUG v2.0, Palo Alto JSON, Fortinet CSAF RSS, Cisco PSIRT RSS)
   7. FIRST EPSS API (pre-filter promotion via epss_alert_threshold + score enrichment)
+  8. Security news RSS clues (The Hacker News -> data/raw/news_clues_YYYY-MM-DD.json for AI triage only; not auto-ingested)
 
 Filters by config/watchlist.json:
   - Always includes KEV and vendor-confirmed in-the-wild (ITW) entries
@@ -56,6 +57,30 @@ MSRC_SUG_URL = "https://api.msrc.microsoft.com/sug/v2.0/en-US/vulnerability"
 PALOALTO_JSON_URL = "https://security.paloaltonetworks.com/json"
 FORTINET_RSS_URL = "https://www.fortiguard.com/rss/ir.xml"
 CISCO_RSS_URL = "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"
+THEHACKERNEWS_RSS_URL = "https://feeds.feedburner.com/TheHackersNews"
+
+NEWS_CLUE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
+    (kw, re.compile(rf"\b{re.escape(kw)}\b", re.I))
+    for kw in (
+        "zero-day",
+        "0-day",
+        "actively exploited",
+        "in the wild",
+        "exploit",
+        "exploited",
+        "poc",
+        "rce",
+        "remote code execution",
+        "cvss",
+        "cisa",
+        "kev",
+        "vulnerability",
+        "flaw",
+        "authentication bypass",
+        "privilege escalation",
+        "supply chain",
+    )
+)
 
 RAW_DIR = BASE_DIR / "data" / "raw"
 
@@ -1282,6 +1307,56 @@ def fetch_cisco_recent(days_back: int = 7) -> list[dict]:
     return items
 
 
+def fetch_thehackernews_clues(days_back: int = 3, known_cves: set[str] | None = None) -> list[dict]:
+    """Fetch recent The Hacker News RSS articles as AI triage clues (never auto-ingested)."""
+    clues: list[dict] = []
+    cutoff_dt = datetime.now(timezone.utc) - timedelta(days=days_back)
+    known = known_cves or set()
+    try:
+        xml_text = fetch_text(THEHACKERNEWS_RSS_URL, timeout=25)
+        root = ET.fromstring(xml_text)
+    except Exception as exc:
+        print(f"[WARN] The Hacker News RSS fetch failed: {exc}")
+        return clues
+
+    for el in root.findall("./channel/item")[:40]:
+        pub_raw = (el.findtext("pubDate") or "").strip()
+        pub_dt, pub_date = _parse_rss_date(pub_raw)
+        if pub_dt is not None and pub_dt < cutoff_dt:
+            continue
+        title = (el.findtext("title") or "").strip()
+        link = ((el.findtext("link") or "").split("?")[0]).strip()
+        desc = _strip_html(el.findtext("description") or "")
+        blob = f"{title} {desc}".lower()
+
+        cve_ids: list[str] = []
+        seen_cve: set[str] = set()
+        for m in CVE_RE.finditer(f"{title} {desc}"):
+            cid = f"CVE-{m.group(1)}-{m.group(2)}".upper()
+            if cid not in seen_cve:
+                seen_cve.add(cid)
+                cve_ids.append(cid)
+
+        signals = [kw for kw, pat in NEWS_CLUE_PATTERNS if pat.search(blob)]
+        tracked = [c for c in cve_ids if c in known]
+        untracked = [c for c in cve_ids if c not in known]
+
+        clues.append({
+            "source": "The Hacker News",
+            "title": title,
+            "url": link,
+            "published_date": pub_date or datetime.now().strftime("%Y-%m-%d"),
+            "published_at": pub_raw,
+            "cve_ids": cve_ids,
+            "already_tracked_cves": tracked,
+            "untracked_cves": untracked,
+            "signal_keywords": signals,
+            "summary_excerpt": desc[:600],
+        })
+    print(f"[INFO] The Hacker News RSS fetched {len(clues)} AI triage clues (last {days_back}d)")
+    return clues
+
+
 def enrich_unscored_from_nvd(records: list[dict], max_lookups: int = 20) -> None:
     """For PoC/PSIRT CVEs missing CVSS after cross-source merge, fetch NVD metadata so thresholding is accurate."""
     need = [
@@ -1409,6 +1484,19 @@ def main(kev_days: int = 14, nvd_hours: int = 48, ghsa_days: int = 3) -> None:
     out_path = RAW_DIR / f"feeds_{datetime.now().strftime('%Y-%m-%d')}.json"
     out_path.write_text(json.dumps({"vulnerabilities": final_records}, ensure_ascii=False, indent=2), encoding="utf-8")
     ingest_file(out_path, source_label="kev-cvelistv5-nvd-ghsa-poc-psirt")
+
+    known_cves = set(existing_cves) | {str(r.get("cve_id", "")).upper() for r in final_records if r.get("cve_id")}
+    news_clues = fetch_thehackernews_clues(days_back=3, known_cves=known_cves)
+    clues_path = RAW_DIR / f"news_clues_{datetime.now().strftime('%Y-%m-%d')}.json"
+    clues_payload = {
+        "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "window_days": 3,
+        "sources": ["The Hacker News"],
+        "count": len(news_clues),
+        "items": news_clues,
+    }
+    clues_path.write_text(json.dumps(clues_payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"[INFO] Saved {len(news_clues)} AI triage news clues to {clues_path}")
 
 
 if __name__ == "__main__":

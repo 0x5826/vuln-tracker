@@ -7,7 +7,8 @@
 - `config/watchlist.json`：自定义软件订阅清单与全局收录阈值（`always_include_kev`、`always_include_itw`、`always_include_critical_cvss`）。
 - `data/vulns.db`：SQLite 主库，包含 `vulnerabilities`、`timeline`、`daily_runs` 三张表。
 - `data/raw/feeds_YYYY-MM-DD.json`：多源采集脚本输出的原始合并数据。
-- `scripts/fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVE.org CVEListV5 滚动 24–48h 增量 + NVD API v2.0 公开与修订增量 + GHSA + Nuclei Templates / PoC-in-GitHub / Exploit-DB + Microsoft MSRC / Palo Alto / Fortinet / Cisco PSIRT + FIRST EPSS 阈值晋升），仅依赖 Python 3.9+ 标准库。
+- `data/raw/news_clues_YYYY-MM-DD.json`：安全媒体 RSS（如 The Hacker News）近 72 小时情报线索，仅作 Step 3 AI 研判输入，不直接自动入库。
+- `scripts/fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVE.org CVEListV5 滚动 24–48h 增量 + NVD API v2.0 公开与修订增量 + GHSA + Nuclei Templates / PoC-in-GitHub / Exploit-DB + Microsoft MSRC / Palo Alto / Fortinet / Cisco PSIRT + FIRST EPSS 阈值晋升 + The Hacker News RSS 线索抽取），仅依赖 Python 3.9+ 标准库。
 - `scripts/db.py`：数据库 Schema、状态/评分 Diff 引擎及中文防覆盖逻辑（`_keep_zh_or_new`：自动英文源更新不会覆盖已有中文文本，但新的中文内容会覆盖旧中文）。
 - `scripts/ingest_intel.py`：将结构化 JSON 写入 `data/vulns.db`、生成 `reports/YYYY-MM-DD.md` 与 `outbox/telegram_msg.txt`，并自动触发看板重建。
 - `scripts/build_dashboard.py`：从 `data/vulns.db` 导出近 30 天披露/更新及未修复 KEV 活跃数据至 `dashboard/data.js`、`dashboard/vulns.json` 与 `dashboard/index_standalone.html`，并将 30 天前无近期进展的历史记录按月（`YYYY-MM`）拆分输出到 `dashboard/archive/`（支持 `--publish` 参数自动发布）。
@@ -27,15 +28,18 @@
 ```bash
 python3 scripts/fetch_feeds.py
 ```
-脚本会自动拉取 CISA KEV、CVEListV5 增量、NVD 新增与修订增量（含 `Exploit` 标签识别）、GHSA、Nuclei Templates / PoC-in-GitHub / Exploit-DB、MSRC / Palo Alto / Fortinet / Cisco 厂商 PSIRT 及 FIRST EPSS 阈值晋升，并写入 `data/vulns.db` 与 `data/raw/feeds_YYYY-MM-DD.json`。
+脚本会自动拉取 CISA KEV、CVEListV5 增量、NVD 新增与修订增量（含 `Exploit` 标签识别）、GHSA、Nuclei Templates / PoC-in-GitHub / Exploit-DB、MSRC / Palo Alto / Fortinet / Cisco 厂商 PSIRT 及 FIRST EPSS 阈值晋升，并写入 `data/vulns.db` 与 `data/raw/feeds_YYYY-MM-DD.json`；同时会抓取 The Hacker News 近 72 小时 RSS 文章摘要至 `data/raw/news_clues_YYYY-MM-DD.json`（仅作线索暂存，由 Step 3 AI 自主裁决是否合入，不自动入库）。
 
-### Step 3：AI 联网补盲与存量进展核验
-使用搜索引擎补充脚本可能滞后或遗漏的情报（过去 24–48 小时）：
-1. **0-day / 刚披露严重漏洞**：尚未进入 NVD/GHSA 富化的最新 0-day、CNA 刚签发的严重漏洞（CVSS ≥ 9.0）、新增在野利用/CISA KEV、公开 PoC；
-2. **高影响在野利用链**：CVSS 虽低于 9.0，但具备公开利用链或重大企业影响的高危漏洞（入库 JSON 中必须设置 `"force_include": true`）；
-3. **存量漏洞进展追踪**：核查 `data/vulns.db` 中已有高危/在野漏洞的新进展（新增勒索/在野利用态势、PoC 公开、厂商发布补丁或新的临时缓解方案）；
-4. **在野 / 高危缺项强制联网补盲**：凡 `is_kev = true`、公开 PoC 或 `CVSS ≥ 9.0` 但仍缺少 `affected_versions`、`exploit_conditions`、`detection_and_hunting` 或 `mitigation` 的记录，**必须**联网检索厂商官方安全通告、NVD、CISA 警报及权威分析报告补齐；若官方确未公开精确版本或 IOC，须留空或标注待厂商披露，严禁编造；
-5. **自定义订阅组件**：若 `config/watchlist.json` 中配置了企业软件清单，同步检索对应厂商安全通告。
+### Step 3：AI 线索研判、联网补盲与存量进展核验
+审阅脚本线索并结合搜索引擎补充滞后或遗漏的情报（过去 24–48 小时）：
+1. **安全媒体线索人工/AI 甄别（The Hacker News 等）**：读取 `data/raw/news_clues_YYYY-MM-DD.json`，逐条研判是否涉及值得追踪的企业级 0-day、重大在野利用（即使未列 CVE 编号或 CVSS < 9.0）、重要供应链/RCE 漏洞或已有漏洞的新增利用态势；
+   - 由 AI 决定是否合入 `data/daily_YYYY-MM-DD.json`（纯恶意软件投毒事件、普通数据泄露或消费级无关新闻直接忽略）；
+   - 决定合入的条目**必须**进一步联网追溯厂商官方通告、NVD 或 CVE.org 核实精确版本号与修复方案，不得仅凭媒体摘要编造字段；
+2. **0-day / 刚披露严重漏洞**：尚未进入 NVD/GHSA 富化的最新 0-day、CNA 刚签发的严重漏洞（CVSS ≥ 9.0）、新增在野利用/CISA KEV、公开 PoC；
+3. **高影响在野利用链**：CVSS 虽低于 9.0，但具备公开利用链或重大企业影响的高危漏洞（入库 JSON 中必须设置 `"force_include": true`）；
+4. **存量漏洞进展追踪**：核查 `data/vulns.db` 中已有高危/在野漏洞的新进展（新增勒索/在野利用态势、PoC 公开、厂商发布补丁或新的临时缓解方案）；
+5. **在野 / 高危缺项强制联网补盲**：凡 `is_kev = true`、公开 PoC 或 `CVSS ≥ 9.0` 但仍缺少 `affected_versions`、`exploit_conditions`、`detection_and_hunting` 或 `mitigation` 的记录，**必须**联网检索厂商官方安全通告、NVD、CISA 警报及权威分析报告补齐；若官方确未公开精确版本或 IOC，须留空或标注待厂商披露，严禁编造；
+6. **自定义订阅组件**：若 `config/watchlist.json` 中配置了企业软件清单，同步检索对应厂商安全通告。
 
 ### Step 4：全量数据 AI 校对与分层中文化（必做）
 **不得跳过校对直接交付脚本原始输出。** 对本次所有新增及更新的记录逐条执行：
