@@ -1,0 +1,2546 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-131524",
+      "title": "Cisco Secure Firewall ASA / FTD VPN Web Server 堆溢出远程代码执行漏洞（CISA KEV / 在野利用）",
+      "vendor": "Cisco",
+      "product": "Secure Firewall ASA / FTD",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Cisco Secure Firewall ASA 9.16.x 等受影响版本；Cisco Secure Firewall FTD 7.0.x 等受影响版本（具体修复构建见 Cisco 官方安全通告与 Software Checker）",
+      "exploit_conditions": "1. 设备运行受影响的 Cisco Secure Firewall ASA 或 FTD 软件并启用 VPN Web Server（WebVPN / AnyConnect / SSL VPN）功能；\n2. 攻击者无需身份认证即可向暴露的 HTTPS VPN 接口发送特制 HTTP 请求触发堆缓冲区溢出。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Cisco ASA 与 FTD 防火墙固件版本号，使用 Cisco Software Checker 核对是否命中受影响分支；\n2. 互联网暴露面核查：检查所有对外暴露 SSL VPN / WebVPN（TCP 443）的边界防火墙设备及接口列表；\n3. 入侵日志与 IOC 排查：审计防火墙崩溃转储（crashinfo）、异常重启记录、WebVPN 畸形 HTTP 请求日志及设备内异常用户账号、ROMMON/固件完整性篡改迹象。",
+      "summary": "Cisco Secure Firewall ASA 与 FTD 软件的 VPN Web Server 组件存在堆缓冲区溢出漏洞（CWE-122，CVSS 10.0）。未认证远程攻击者可发送特制 HTTP 请求触发拒绝服务或以 root 权限执行任意代码。Cisco PSIRT 与 CISA 已确认存在在野利用活动，CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即参照 Cisco 官方安全通告与 Cisco Software Checker 升级至对应修复维护版本。",
+      "mitigation": "暂无法立即升级时：\n1. 若业务允许，临时关闭非必要的 WebVPN / SSL VPN Web 服务端口暴露或切换为 IKEv2 VPN；\n2. 在前端接入侧限制仅允许受信任源 IP 段访问 VPN Web 接口，并立即开展设备持久化后门排查。",
+      "official_url": "https://sec.cloudapps.cisco.com/security/center/publicationListing.x",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-131524",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Cisco ASA/FTD 在野 RCE 影响梳理与取证基线核验",
+          "detail": "确认 CVSS 10.0、已列入 CISA KEV（2026-12-16），并补全三段式排查要点与临时缓解方案。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-120017",
+      "title": "SAP NetWeaver AS ABAP SAML 2.0 签名校验绕过身份冒用漏洞（CISA KEV）",
+      "vendor": "SAP",
+      "product": "NetWeaver AS ABAP / ABAP Platform",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "SAP_BASIS 702 / 731 / 740 / 750 / 751 / 752 / 753 / 754 / 755 / 756 / 757 / 758 / 816 / 920 / 921 / 922（修复于 SAP Security Note #3849308）",
+      "exploit_conditions": "1. SAP NetWeaver AS ABAP 或 ABAP Platform 运行受影响 SAP_BASIS 版本且启用了 SAML 2.0 Service Provider 认证；\n2. 攻击者通过网络向 SAML2 端点提交特制断言数据绕过密码学签名校验。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全部 SAP NetWeaver AS ABAP 与 ABAP Platform 系统的 SAP_BASIS 版本及 SAP Security Note #3849308 应用状态；\n2. 互联网暴露面核查：核查 SAP SAML2 服务端点（如 /sap/saml2/sp/acs）及 ICM/Web Dispatcher 是否暴露于公网或非受信网段；\n3. 入侵日志与 IOC 排查：审计 SAP Security Audit Log（SM20/RSAU_READ_LOG）与 SAML2 跟踪日志中异常管理员会话登录、未知特权用户激活及 RFC 跨系统异常调用。",
+      "summary": "SAP NetWeaver AS ABAP 与 ABAP Platform 的 SAML 2.0 Service Provider 组件存在密码学签名校验不当漏洞（CVSS 10.0）。未认证远程攻击者在特定配置下可伪造数据绕过认证并冒用高权限账号，导致系统完全沦陷。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即按照 SAP Security Note #3849308（2026 年 11 月安全补丁日发布）应用对应 SAP_BASIS 支持包或安全补丁。",
+      "mitigation": "暂无法打补丁时：\n1. 若业务允许，临时停用受影响系统上的 SAML 2.0 Service Provider 登录通道；\n2. 通过 SAP Web Dispatcher 或边界防火墙限制 SAML2 接口仅对受信任 IdP 与内网管理网段可达。",
+      "official_url": "https://me.sap.com/notes/3849308",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-120017",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-11-10",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 SAP Note #3849308 影响矩阵与 CVSS 10.0 评级",
+          "detail": "确认 SAP_BASIS 受影响版本区间、CISA KEV（2026-12-16）入库状态及 SAML2 审计排查路径。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-142383",
+      "title": "Fortinet FortiWeb GUI 路径遍历与未认证管理接管漏洞（CISA KEV / 在野利用）",
+      "vendor": "Fortinet",
+      "product": "FortiWeb",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "FortiWeb >= 8.0.2, <= 8.0.5；FortiWeb >= 7.6.5, <= 7.6.9；FortiWeb >= 7.4.10, <= 7.4.13；FortiWeb 7.2.12（分别修复于 8.0.6 / 7.6.10 / 7.4.14 / 7.2.13）",
+      "exploit_conditions": "1. FortiWeb 设备运行受影响固件版本（8.0.2–8.0.5、7.6.5–7.6.9、7.4.10–7.4.13 或 7.2.12）；\n2. 设备 GUI 管理接口（HTTP/HTTPS）对攻击者网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 FortiWeb WAF 设备版本，确认是否命中 8.0.2–8.0.5、7.6.5–7.6.9、7.4.10–7.4.13 或 7.2.12；\n2. 互联网暴露面核查：核查 FortiWeb GUI 管理接口（HTTP/HTTPS）是否暴露于公网或业务侧非可信网段，命中暴露面立即通过 local-in 策略与专用管理口封堵外部访问；\n3. 入侵日志与 IOC 排查：审计 GUI 访问日志中的路径遍历/混淆请求模式，并核查近期异常管理员账号创建、TLS 私钥/配置导出、安全策略变更或 SSH 密钥追加。",
+      "summary": "Fortinet FortiWeb GUI 组件存在路径遍历漏洞（CWE-22，CVSS 9.8），未认证远程攻击者可发送特制 HTTP 请求绕过认证并执行任意管理员操作。在野攻击已观测到创建后门管理员账号、窃取 TLS 密钥与配置等活动，CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级至官方安全版本：FortiWeb 8.0.6+、7.6.10+、7.4.14+ 或 7.2.13+，升级后务必轮换管理员密码与导出过的 TLS 密钥。",
+      "mitigation": "官方通告 FG-IR-26-280 明确无配置级虚拟补丁 Workaround。暂无法升级时：\n1. 立即禁止 FortiWeb 管理 GUI 直接暴露于公网；\n2. 通过防火墙或 local-in 策略将管理界面访问来源严格限制为专用管理网段及运维跳板机 IP。",
+      "official_url": "https://fortiguard.fortinet.com/psirt/FG-IR-26-280",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-142383",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：确认列入 CISA KEV（2026-12-16）与在野后门/密钥窃取态势",
+          "detail": "同步更新 2026-12-16 CISA KEV 收录状态及管理员账号与 TLS 私钥轮换取证建议。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-58072",
+      "title": "Veeam Service Provider Console 路径遍历任意文件写入与 RCE 漏洞（CISA KEV）",
+      "vendor": "Veeam",
+      "product": "Service Provider Console",
+      "severity": "CRITICAL",
+      "cvss": 9.0,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Veeam Service Provider Console <= 9.2（含 9.2.1.33875 及更早版本，修复于 9.3.0.35057）",
+      "exploit_conditions": "1. 部署受影响版本的 Veeam Service Provider Console（<= 9.2）；\n2. 攻击者具备低权限凭据或与 CVE-2026-58073 串联伪造代理身份后，向管理服务端提交路径遍历文件写入请求。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Veeam Service Provider Console（VSPC）服务器构建版本是否低于 9.3.0.35057；\n2. 互联网暴露面核查：核查 VSPC 管理控制台与代理通信端口是否暴露至公网或不可信租户网段；\n3. 入侵日志与 IOC 排查：审计 VSPC 管理服务器文件系统异常落地可执行文件/脚本、服务进程异常子进程及勒索软件早期横向移动迹象。",
+      "summary": "Veeam Service Provider Console 9.2 及更早版本存在路径遍历任意文件写入漏洞，可被利用在管理服务器上写入任意文件并实现远程代码执行。该漏洞常与 CVE-2026-58073 组合形成未认证 RCE 攻击链并在勒索攻击中被利用，CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级至 Veeam Service Provider Console 9.3（Build 9.3.0.35057）或更高版本（9.2.x 无单独热修复补丁）。",
+      "mitigation": "暂无法升级时：\n1. 通过边界防火墙严格隔离 VSPC 管理服务器与代理接入端口，禁止对公网开放，仅放行已知托管租户网关 IP；\n2. 强化管理服务器终端 EDR 防护并监控异常文件写入行为。",
+      "official_url": "https://www.veeam.com/kb4893",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-58072",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-08-19",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Veeam VSPC <= 9.2 受影响版本与 9.3.0.35057 修复基线",
+          "detail": "确认 CISA KEV（2026-12-16）入库及与 CVE-2026-58073 联合利用链防御建议。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-58073",
+      "title": "Veeam Service Provider Console 代理身份伪造认证绕过漏洞（CISA KEV）",
+      "vendor": "Veeam",
+      "product": "Service Provider Console",
+      "severity": "CRITICAL",
+      "cvss": 9.5,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Veeam Service Provider Console <= 9.2（含 9.2.1.33875 及更早版本，修复于 9.3.0.35057）",
+      "exploit_conditions": "1. 部署受影响版本的 Veeam Service Provider Console（<= 9.2）；\n2. 未认证攻击者可连接 VSPC 代理通信端口，并在握手阶段伪造证书中的 GUID 冒充受管代理。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Veeam Service Provider Console 服务器构建版本是否低于 9.3.0.35057；\n2. 互联网暴露面核查：核查 VSPC 代理通信与管理端口是否暴露于公网或非受信网络；\n3. 入侵日志与 IOC 排查：审计 VSPC 代理注册与认证日志中异常 GUID 冒充握手记录、未知源 IP 接入及与 CVE-2026-58072 联动的异常文件写入事件。",
+      "summary": "Veeam Service Provider Console 9.2 及更早版本在代理握手阶段轻信客户端证书中声明的 GUID，未认证攻击者可借此冒充受管代理并窃取代理凭据/证书，进而与 CVE-2026-58072 串联实现未认证 RCE。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级至 Veeam Service Provider Console 9.3（Build 9.3.0.35057）或更高版本，并在升级后轮换受管代理凭据与证书。",
+      "mitigation": "暂无法升级时，通过防火墙/ACL 严格限制 VSPC 代理通信端口仅接收已知受控客户端 IP 访问，禁止公网直接暴露。",
+      "official_url": "https://www.veeam.com/kb4893",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-58073",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-08-19",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Veeam VSPC 代理冒充链条与凭据轮换基线",
+          "detail": "确认 CISA KEV（2026-12-16）入库及与 CVE-2026-58072 联合攻击链处置要点。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-41225",
+      "title": "F5 BIG-IP iControl REST 特权 API 命令执行漏洞（CISA KEV）",
+      "vendor": "F5",
+      "product": "BIG-IP",
+      "severity": "HIGH",
+      "cvss": 7.2,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "BIG-IP 21.0.0（修复于 21.0.0.2）；BIG-IP >= 17.5.0, < 17.5.1.6；BIG-IP >= 17.1.0, < 17.1.3.2；BIG-IP >= 16.1.0（请升级至受支持修复分支）",
+      "exploit_conditions": "1. F5 BIG-IP 运行受影响版本且开启 iControl REST 管理接口；\n2. 攻击者已获取 Manager 及以上高权限认证凭据。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 F5 BIG-IP 设备版本是否低于 21.0.0.2、17.5.1.6 或 17.1.3.2；\n2. 互联网暴露面核查：核查 BIG-IP 管理端口与 Self-IP 上的 iControl REST 接口是否暴露于公网或非管理网段；\n3. 入侵日志与 IOC 排查：审计 `/var/log/restjavad*.log` 与 `/var/log/audit` 中异常配置对象创建、Appliance 模式越权命令执行记录及异常 Manager 账号活动。",
+      "summary": "F5 BIG-IP 的 iControl REST 接口存在特权 API 滥用缺陷（CWE-648），已认证的高权限攻击者（至少具备 Manager 角色）可创建特制配置对象执行任意命令，在 Appliance 模式下可突破安全边界。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "按所属分支升级至 F5 BIG-IP 21.0.0.2、17.5.1.6 或 17.1.3.2 及以上修复版本。",
+      "mitigation": "暂无法升级时：\n1. 严格限制管理口与 Self-IP 的 iControl REST 访问来源 IP（仅限专用运维管理网段）；\n2. 审查并收敛 BIG-IP 中 Manager 及以上高权限账户授权范围。",
+      "official_url": "https://my.f5.com/manage/s/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-41225",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-08-12",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 F5 BIG-IP 修复版本与 iControl REST 加固要点",
+          "detail": "确认修复版本（21.0.0.2 / 17.5.1.6 / 17.1.3.2）及 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-86934",
+      "title": "Claris FileMaker Server XML Web Publishing 扩展权限头授权绕过漏洞（CISA KEV）",
+      "vendor": "Claris",
+      "product": "FileMaker Server",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Claris FileMaker Server < 26.0.3（修复于 26.0.3）",
+      "exploit_conditions": "1. 服务器部署 Claris FileMaker Server < 26.0.3；\n2. 攻击者可向 Web Publishing Engine（/fmi/xml）发送伪造 X-FMI-PE-ExtendedPrivilege 请求头。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Claris FileMaker Server 部署版本是否低于 26.0.3；\n2. 互联网暴露面核查：核查 FileMaker Server 管理端与 /fmi/xml Web 发布接口是否暴露于公网；\n3. 入侵日志与 IOC 排查：检索 Web 服务器与反代访问日志中携带 X-FMI-PE-ExtendedPrivilege 请求头或访问 /fmi/xml 的异常记录。",
+      "summary": "Claris FileMaker Server 26.0.3 之前版本的 XML Web Publishing Engine 未校验客户端提交的 HTTP 请求头 X-FMI-PE-ExtendedPrivilege，远程攻击者可伪造该请求头绕过禁用策略并越权访问 XML 发布接口。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即将 Claris FileMaker Server 升级至 26.0.3 或更高安全版本。",
+      "mitigation": "暂无法升级时：\n1. 在 WAF 或反向代理剥离/阻断外部请求中携带的 X-FMI-PE-ExtendedPrivilege 请求头；\n2. 限制 /fmi/xml 及管理端口仅允许受信任内网或 VPN 访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-86934",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-86934",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-10-06",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 FileMaker Server < 26.0.3 与请求头过滤缓解策略",
+          "detail": "确认受影响版本 < 26.0.3、绕过请求头 X-FMI-PE-ExtendedPrivilege 与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145705",
+      "title": "Microsoft Windows HTTP.sys 越界读取信息泄露漏洞（IIS2Bleed / CISA KEV）",
+      "vendor": "Microsoft",
+      "product": "Windows HTTP.sys (IIS / ASP.NET)",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Windows 10（1809、21H2、22H2）、Windows 11（24H2、25H2、26H1、26H2）、Windows Server（2019、2022、2025）< 2026-12-08 安全更新",
+      "exploit_conditions": "1. IIS/Windows 服务器未安装 2026-12-08 安全更新且启用 HTTP/2 或 HTTP/3；\n2. 未认证攻击者发送畸形 multipart byte-range 请求触发内核态越界读取内存泄露。",
+      "detection_and_hunting": "1. 受影响资产排查：排查所有公网及内网 IIS/Exchange/SharePoint 服务器是否已安装 2026-12-08 微软安全更新并完成重启；\n2. 互联网暴露面核查：核查对外开放 HTTP/2 与 HTTP/3 的 IIS 服务暴露面；\n3. 入侵日志与 IOC 排查：关注 Windows 服务器异常 BugCheck 0x3B 蓝屏及 http.sys 错误日志，同时筛查针对 ASP.NET web.config / machineKey 泄露及 ViewState RCE（CVE-2026-142748）的伴随探测。",
+      "summary": "Windows 内核驱动 http.sys 在 HTTP/2 与 HTTP/3 多段字节范围请求处理中存在越界读取漏洞（IIS2Bleed），可泄露包含 web.config 凭据与 ASP.NET machineKey 在内的内核/服务端内存，进而被串联伪造 ViewState 执行 RCE。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即安装 Microsoft 2026 年 12 月安全更新并重启主机，补丁后务必轮换受影响 ASP.NET 应用的 machineKey 与数据库连接凭据。",
+      "mitigation": "无法立即打补丁重启时，可在受影响 IIS 服务器注册表临时禁用 HTTP/2 与 HTTP/3（保留 HTTP/1.1），并在边缘 WAF 层限制畸形 HTTP/2 范围请求帧。",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-145705",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：确认列入 CISA KEV（2026-12-16）并强化 IIS2Bleed 凭据轮换基线",
+          "detail": "同步更新 CISA KEV 入库进展，强调补丁后轮换 ASP.NET machineKey 与 web.config 凭据。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-29927",
+      "title": "Vercel Next.js x-middleware-subrequest 中间件授权绕过漏洞（CISA KEV）",
+      "vendor": "Vercel",
+      "product": "Next.js",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Next.js >= 11.1.4, < 12.3.5；Next.js >= 13.0.0, < 13.5.9；Next.js >= 14.0.0, < 14.2.25；Next.js >= 15.0.0, < 15.2.3",
+      "exploit_conditions": "1. 自托管或反向代理部署受影响版本 Next.js 且在 middleware.ts 中执行认证或访问控制校验；\n2. 外部请求可直接携带 x-middleware-subrequest 头到达 Next.js 服务。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描所有前端/全栈代码库 package.json 与容器镜像中 next 版本是否低于 12.3.5 / 13.5.9 / 14.2.25 / 15.2.3；\n2. 互联网暴露面核查：核查对外网关/WAF 是否已剥离外部传入的 x-middleware-subrequest 请求头；\n3. 入侵日志与 IOC 排查：检索 Nginx/WAF/应用日志中携带 x-middleware-subrequest 请求头且返回 200 OK 访问受保护路由的异常记录。",
+      "summary": "Vercel Next.js 在处理内部子请求标记头 x-middleware-subrequest 时存在授权校验绕过漏洞（CVSS 9.1）。攻击者伪造该请求头即可跳过 Next.js 中间件安全检查直接访问受保护页面与接口。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即将 Next.js 升级至 12.3.5、13.5.9、14.2.25、15.2.3 或更高安全版本。",
+      "mitigation": "暂无法升级时，在 Nginx、Cloudflare 或 AWS WAF 等所有外部入口层强制剥离或直接拦截包含 x-middleware-subrequest 请求头的外部 HTTP 请求。",
+      "official_url": "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-29927",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2025-03-21",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：确认 Next.js 中间件绕过列入 CISA KEV（2026-12-16）",
+          "detail": "补齐三段式排查要点与入口剥离 x-middleware-subrequest 请求头缓解措施。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-4123",
+      "title": "Grafana 路径遍历与开放重定向跨站脚本及 SSRF 漏洞（CISA KEV）",
+      "vendor": "Grafana",
+      "product": "Grafana",
+      "severity": "HIGH",
+      "cvss": 7.6,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Grafana >= 10.4.18+security-01, < 10.4.19；Grafana >= 11.2.9+security-01, < 11.2.10；Grafana >= 11.3.6+security-01, < 11.3.7；Grafana >= 11.4.4+security-01, < 11.4.5",
+      "exploit_conditions": "1. 部署受影响版本的 Grafana OSS 或 Enterprise（若开启匿名访问或安装 Image Renderer 插件风险进一步放大）；\n2. 攻击者诱导用户访问构造的路径遍历+重定向链接加载外部恶意前端插件。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Grafana 实例版本号及是否安装了 Grafana Image Renderer 插件；\n2. 互联网暴露面核查：核查 Grafana 监控看板是否暴露至公网以及是否开启 anonymous access；\n3. 入侵日志与 IOC 排查：检索 Grafana 访问日志中包含异常路径遍历序列与外部域名跳转参数的请求，以及 Image Renderer 发起的异常内网/元数据外联。",
+      "summary": "Grafana 存在客户端路径遍历与开放重定向组合漏洞，未认证攻击者可诱导用户加载外部托管恶意插件执行任意 JavaScript（XSS），在安装 Grafana Image Renderer 插件时可进一步触发全读取 SSRF。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即将 Grafana 升级至对应分支最新安全修复版本（10.4.19 / 11.2.10 / 11.3.7 / 11.4.5 / 12.x 及以上）。",
+      "mitigation": "暂无法升级时：\n1. 关闭 Grafana 匿名访问并将监控面板隔离至内网 VPN 后方；\n2. 如非必要，临时禁用 Grafana Image Renderer 插件并通过 CSP/WAF 阻断带跨站跳转特征的请求。",
+      "official_url": "https://grafana.com/security/security-advisories/cve-2025-4123/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-4123",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2025-05-22",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：确认 Grafana XSS/SSRF 漏洞列入 CISA KEV（2026-12-16）",
+          "detail": "补齐受影响分支修复版本及 Image Renderer SSRF 排查建议。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-54249",
+      "title": "Adobe Experience Manager 服务端请求伪造（SSRF）漏洞（CISA KEV）",
+      "vendor": "Adobe",
+      "product": "Experience Manager",
+      "severity": "MEDIUM",
+      "cvss": 6.5,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Adobe Experience Manager <= 6.5.23.0（修复于 APSB25-90）",
+      "exploit_conditions": "1. 部署受影响版本的 Adobe Experience Manager（6.5.23.0 及更早版本）；\n2. 攻击者通过网络提交恶意服务端请求参数绕过安全过滤访问内网或云元数据服务。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 Adobe Experience Manager（AEM）实例是否低于 APSB25-90 修复版本；\n2. 互联网暴露面核查：核查 AEM Author 与 Publish 实例暴露面及 Dispatcher 路由规则；\n3. 入侵日志与 IOC 排查：审计 AEM 访问日志及出向网络流量中探测 169.254.169.254 或内网敏感端口的 SSRF 痕迹。",
+      "summary": "Adobe Experience Manager 6.5.23.0 及更早版本存在服务端请求伪造（SSRF）与安全特性绕过漏洞，低权限或未认证攻击者可操纵服务端请求读取内部服务敏感信息。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即按照 Adobe 安全通告 APSB25-90 升级至 6.5.23.0 之后的安全修复版本。",
+      "mitigation": "暂无法升级时，强化 AEM Dispatcher 白名单过滤策略并封禁应用服务器对云元数据地址与内网管理端口的出向访问。",
+      "official_url": "https://helpx.adobe.com/security/products/experience-manager/apsb25-90.html",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-54249",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2025-09-09",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 AEM APSB25-90 影响版本与 SSRF 出向隔离基线",
+          "detail": "确认受影响版本 <= 6.5.23.0、CVSS 6.5 与 CISA KEV（2026-12-16）收录状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2024-38474",
+      "title": "Apache HTTP Server mod_rewrite 替换编码绕过致代码执行漏洞（CISA KEV）",
+      "vendor": "Apache",
+      "product": "HTTP Server",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Apache HTTP Server >= 2.4.0, <= 2.4.59（修复于 2.4.60）",
+      "exploit_conditions": "1. 运行 Apache HTTP Server 2.4.0 至 2.4.59；\n2. 站点启用了捕获查询字符串并执行路径映射的易受攻击 RewriteRule 重写规则。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Apache HTTP Server 版本是否低于 2.4.60，并审计所有 VirtualHost/.htaccess 中的 RewriteRule；\n2. 互联网暴露面核查：核查对外暴露的 Apache Web 与反向代理节点；\n3. 入侵日志与 IOC 排查：检索访问日志中含编码 `?`（%3f）的畸形 URL 重写路径及异常 CGI/PHP 源码泄露或脚本执行记录。",
+      "summary": "Apache HTTP Server 2.4.0 至 2.4.59 的 mod_rewrite 模块存在输出编码/转义不当漏洞（CVSS 9.8），可被利用绕过 URL 映射限制执行非预期脚本或泄露 CGI 源码。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级至 Apache HTTP Server 2.4.60 或更高安全版本（注意检查依赖不安全重写规则的站点需评估 UnsafeAllow3F 兼容性）。",
+      "mitigation": "暂无法升级时，立即审查并收紧 RewriteRule 正则匹配边界，拒绝包含异常 %3f 编码的查询重写路径，并在 WAF 拦截相关特征。",
+      "official_url": "https://httpd.apache.org/security/vulnerabilities_24.html",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2024-38474",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2024-07-01",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Apache HTTP Server < 2.4.60 影响版本与 CISA KEV 核验",
+          "detail": "确认受影响版本 2.4.0–2.4.59（修复于 2.4.60）及 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2024-37152",
+      "title": "Argo CD /api/v1/settings 未认证敏感配置信息泄露漏洞（CISA KEV）",
+      "vendor": "Argo Project",
+      "product": "Argo CD",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Argo CD >= 2.9.3, < 2.9.17；Argo CD >= 2.10.0, < 2.10.12；Argo CD >= 2.11.0, < 2.11.3",
+      "exploit_conditions": "1. 部署受影响版本的 Argo CD；\n2. /api/v1/settings 接口对未认证网络请求可达。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全部 Kubernetes 集群部署的 Argo CD 版本是否低于 2.9.17 / 2.10.12 / 2.11.3；\n2. 互联网暴露面核查：核查 Argo CD Web UI 与 API Ingress 是否暴露于公网或非受信网段；\n3. 入侵日志与 IOC 排查：检索网关与 Argo CD API Server 访问日志中来自未认证源 IP 对 /api/v1/settings 的批量扫描或读取请求。",
+      "summary": "Argo CD 的 /api/v1/settings 端点在未认证情况下可能泄露 passwordPattern 等敏感系统配置。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级 Argo CD 至 2.9.17、2.10.12、2.11.3 或更高安全版本。",
+      "mitigation": "暂无法升级时，将 Argo CD Ingress 收敛至内网/VPN 白名单访问，或在网关层对未登录状态拦截 /api/v1/settings 访问。",
+      "official_url": "https://github.com/argoproj/argo-cd/security/advisories",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2024-37152",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2024-06-12",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Argo CD 修复版本矩阵与 CISA KEV 核验",
+          "detail": "确认受影响区间、CVSS 7.5 与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2023-45648",
+      "title": "Apache Tomcat HTTP Trailer 头部解析不当致请求走私漏洞（CISA KEV）",
+      "vendor": "Apache",
+      "product": "Tomcat",
+      "severity": "MEDIUM",
+      "cvss": 5.3,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Apache Tomcat >= 11.0.0-M1, <= 11.0.0-M11；Apache Tomcat >= 10.1.0-M1, <= 10.1.13；Apache Tomcat >= 9.0.0-M1, <= 9.0.80；Apache Tomcat >= 8.5.0, <= 8.5.93",
+      "exploit_conditions": "1. 受影响版本 Tomcat 部署在反向代理后端；\n2. 攻击者发送包含畸形 HTTP Trailer 头部的分块请求引发前后端解析差异。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Tomcat 版本是否低于 11.0.0-M12 / 10.1.14 / 9.0.81 / 8.5.94；\n2. 互联网暴露面核查：核查部署于反代后端且暴露于公网业务的 Tomcat 集群；\n3. 入侵日志与 IOC 排查：审计反向代理与 Tomcat 日志中异常分块传输及畸形 Trailer 头部引发的请求走私迹象。",
+      "summary": "Apache Tomcat 在解析 HTTP Trailer 头部时存在输入校验缺陷，当部署在反向代理之后时可被利用将单个请求拆分为多个请求，实施 HTTP 请求走私攻击。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级至 Apache Tomcat 11.0.0-M12+、10.1.14+、9.0.81+（8.5.x 已 EOL，建议迁移至受支持分支）。",
+      "mitigation": "暂无法升级时，在前端反向代理/WAF 严格校验并剥离非标准 HTTP Trailer 头部字段。",
+      "official_url": "https://tomcat.apache.org/security-10.html",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2023-45648",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2023-10-10",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Apache Tomcat 修复版本与 CISA KEV 核验",
+          "detail": "确认受影响区间、CVSS 5.3 与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-46337",
+      "title": "ADOdb PostgreSQL pg_insert_id() SQL 注入漏洞（CISA KEV）",
+      "vendor": "ADOdb",
+      "product": "ADOdb",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "ADOdb < 5.22.9（修复于 5.22.9）",
+      "exploit_conditions": "1. PHP 应用使用 ADOdb < 5.22.9 连接 PostgreSQL 数据库；\n2. 业务代码将用户可控输入传入 pg_insert_id() 方法。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描所有 PHP 项目 composer.json / vendor/adodb 版本是否低于 5.22.9 且后端采用 PostgreSQL；\n2. 互联网暴露面核查：排查对外暴露且调用 pg_insert_id() 的 PHP 业务站点；\n3. 入侵日志与 IOC 排查：审计 PostgreSQL 查询日志中异常 SQL 语法错误、堆叠查询及数据库越权导出记录。",
+      "summary": "ADOdb 5.22.9 之前版本在连接 PostgreSQL 数据库并调用 pg_insert_id() 时未正确转义参数，攻击者可通过用户可控输入执行任意 SQL 语句。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即将 ADOdb 升级至 5.22.9 或更高安全版本。",
+      "mitigation": "暂无法升级时，在调用 pg_insert_id() 前对表名与序列名参数实施严格白名单校验，并启用 WAF SQL 注入防护规则。",
+      "official_url": "https://github.com/ADOdb/ADOdb/security/advisories",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-46337",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2025-05-05",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 ADOdb < 5.22.9 修复版本与 CISA KEV 核验",
+          "detail": "确认受影响版本 < 5.22.9 与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2024-25608",
+      "title": "Liferay Portal / DXP Unicode 替换字符开放重定向漏洞（CISA KEV）",
+      "vendor": "Liferay",
+      "product": "Portal and DXP",
+      "severity": "MEDIUM",
+      "cvss": 6.1,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Liferay Portal >= 7.2.0, <= 7.4.3.18；Liferay DXP >= 7.4.0, < 7.4 Update 19；Liferay DXP >= 7.3.0, < 7.3 Update 4；Liferay DXP >= 7.2.0, < 7.2 Fix Pack 19",
+      "exploit_conditions": "1. 部署受影响版本的 Liferay Portal 或 DXP；\n2. 攻击者通过 redirect / FORWARD_URL 等参数传入含 Unicode 替换字符（U+FFFD）的 URL 绕过校验。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Liferay Portal / DXP 补丁级别是否低于 7.4 U19 / 7.3 U4 / 7.2 FP19；\n2. 互联网暴露面核查：核查对外门户登录与跳转参数暴露面；\n3. 入侵日志与 IOC 排查：审计访问日志中包含外部跳转域名及 U+FFFD 编码的 redirect / FORWARD_URL 异常请求。",
+      "summary": "Liferay Portal 与 DXP 的 HtmlUtil.escapeRedirect 可被 Unicode 替换字符（U+FFFD）绕过，远程攻击者可借此将用户重定向至恶意外部站点。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级至 Liferay DXP 7.4 Update 19+、7.3 Update 4+、7.2 Fix Pack 19+ 或对应新版季度发行版。",
+      "mitigation": "暂无法升级时，在边界 WAF 配置对 redirect / FORWARD_URL 参数的同源域名白名单强制校验。",
+      "official_url": "https://liferay.dev/portal/security/known-vulnerabilities",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2024-25608",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2024-02-12",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Liferay 开放重定向修复矩阵与 CISA KEV 核验",
+          "detail": "确认受影响区间、CVSS 6.1 与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-4388",
+      "title": "Liferay Portal / DXP Marketplace App Manager 反射型 XSS 漏洞（CISA KEV）",
+      "vendor": "Liferay",
+      "product": "Portal and DXP",
+      "severity": "MEDIUM",
+      "cvss": 6.9,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Liferay Portal >= 7.4.0, <= 7.4.3.131；Liferay DXP 2024.Q1–Q4 及 7.4 GA–Update 92 受影响构建",
+      "exploit_conditions": "1. 部署受影响版本 Liferay Portal / DXP；\n2. 攻击者通过 /o/marketplace-app-manager-web/icon.jsp 的 iconURL 参数注入恶意脚本。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Liferay Portal / DXP 季度版本或 Update 级别；\n2. 互联网暴露面核查：核查对外暴露的 /o/marketplace-app-manager-web/ 路径可达性；\n3. 入侵日志与 IOC 排查：审计 WAF 与 Web 日志中针对 /o/marketplace-app-manager-web/icon.jsp 的异常 iconURL 脚本载荷请求。",
+      "summary": "Liferay Portal 与 DXP 的 Marketplace App Manager 组件（/o/marketplace-app-manager-web/icon.jsp）存在反射型 XSS 漏洞（CVSS 4.0: 6.9），未认证远程攻击者可通过 iconURL 参数在受害者浏览器执行任意脚本。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级至 Liferay 官方最新安全季度发行版或应用对应热修复补丁。",
+      "mitigation": "暂无法升级时，通过 WAF/反向代理拦截外部未授权访问 /o/marketplace-app-manager-web/icon.jsp 并启用 XSS 过滤规则。",
+      "official_url": "https://liferay.dev/portal/security/known-vulnerabilities",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-4388",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2025-05-07",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Liferay Marketplace XSS 路径与 CISA KEV 核验",
+          "detail": "确认受影响路径 icon.jsp、CVSS 6.9 与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-4576",
+      "title": "Liferay Portal / DXP Blogs Web 封面说明反射型 XSS 漏洞（CISA KEV）",
+      "vendor": "Liferay",
+      "product": "Portal and DXP",
+      "severity": "MEDIUM",
+      "cvss": 6.9,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Liferay Portal >= 7.4.0, <= 7.4.3.132；Liferay DXP < 2025.Q2.0（修复于 2025.Q2.0 / 2025.Q1.5 / 2024.Q1.16）",
+      "exploit_conditions": "1. 部署受影响版本的 Liferay Portal / DXP；\n2. 攻击者向 Blogs Web 的 entry_cover_image_caption.jsp 提交未转义脚本载荷。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Liferay 版本是否低于 2025.Q2.0 / 2025.Q1.5 / 2024.Q1.16；\n2. 互联网暴露面核查：核查对外开放的 Liferay Blogs 模块路径；\n3. 入侵日志与 IOC 排查：检索访问日志与 WAF 告警中针对 entry_cover_image_caption.jsp 的异常 XSS 脚本请求。",
+      "summary": "Liferay Portal 与 DXP 的 Blogs 组件（entry_cover_image_caption.jsp）存在反射型 XSS 漏洞（CVSS 4.0: 6.9），未认证远程攻击者可注入恶意 JavaScript 在用户浏览器中执行。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级至 Liferay DXP 2025.Q2.0、2025.Q1.5、2024.Q1.16 或对应安全补丁版本。",
+      "mitigation": "暂无法升级时，在 WAF 层开启对 Blogs 封面图说明参数的 HTML/JavaScript 标签过滤与阻断。",
+      "official_url": "https://liferay.dev/portal/security/known-vulnerabilities",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-4576",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2025-05-12",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Liferay Blogs XSS 修复版本矩阵与 CISA KEV 核验",
+          "detail": "确认修复版本 2025.Q2.0 / 2025.Q1.5 / 2024.Q1.16 与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2022-0342",
+      "title": "Zyxel 多系列防火墙 CGI 认证绕过管理接管漏洞（CISA KEV）",
+      "vendor": "Zyxel",
+      "product": "USG / ZyWALL / USG FLEX / ATP / VPN / NSG 防火墙",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "USG/ZyWALL ZLD V4.20–V4.70；USG FLEX ZLD V4.50–V5.20；ATP ZLD V4.32–V5.20；VPN ZLD V4.30–V5.20；NSG V1.20–V1.33 Patch 4",
+      "exploit_conditions": "1. Zyxel 防火墙运行受影响 ZLD/NSG 固件；\n2. 设备 Web 管理界面（HTTP/HTTPS）暴露于公网或攻击者可达网段。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Zyxel 防火墙型号与固件版本是否低于 ZLD V5.21 Patch 1 / V4.71 / NSG V1.33 Patch 5；\n2. 互联网暴露面核查：检查防火墙 WAN 口是否开启 Web 管理端口对外访问，发现暴露立即封禁；\n3. 入侵日志与 IOC 排查：审计设备 CGI 访问日志、异常管理员登录、陌生 VPN/管理员账号与未授权策略规则变更。",
+      "summary": "Zyxel USG/ZyWALL、USG FLEX、ATP、VPN 与 NSG 系列防火墙的 CGI 程序缺乏访问控制机制（CVSS 9.8），未认证远程攻击者可绕过 Web 认证直接获取设备管理员控制权。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即升级固件至 ZLD V5.21 Patch 1（USG/ZyWALL 为 V4.71）或 NSG V1.33 Patch 5 及以上安全版本。",
+      "mitigation": "暂无法升级时，立即禁用 WAN 侧 Web 管理界面访问，仅允许通过专用内网管理口或 IPsec VPN 接入管理。",
+      "official_url": "https://www.zyxel.com/global/en/support/security-advisories",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2022-0342",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2022-05-03",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Zyxel 防火墙受影响型号矩阵与 CISA KEV 核验",
+          "detail": "确认受影响型号与修复版本（ZLD V5.21P1 / V4.71 / NSG V1.33P5）及 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2024-3157",
+      "title": "Google Chromium Compositing 越界写入沙箱逃逸漏洞（CISA KEV）",
+      "vendor": "Google",
+      "product": "Chromium",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "Google Chrome / Chromium < 123.0.6312.122（含对应内核 Edge/Opera 等衍生浏览器）",
+      "exploit_conditions": "1. 终端使用受影响旧版本 Chromium 内核浏览器；\n2. 攻击者已先攻破 GPU 进程并诱导特定 UI 交互以完成沙箱逃逸。",
+      "detection_and_hunting": "1. 受影响资产排查：通过终端管理工具盘点办公网 Chrome/Edge 等 Chromium 内核浏览器版本是否低于 123.0.6312.122；\n2. 互联网暴露面核查：核查企业浏览器自动更新通道与高危站点访问隔离策略；\n3. 入侵日志与 IOC 排查：排查终端 EDR 中浏览器 GPU 进程异常崩坏或拉起非预期系统子进程记录。",
+      "summary": "Google Chromium Compositing 组件存在内存越界写入漏洞，已攻破 GPU 进程的远程攻击者可配合特定 UI 交互突破浏览器沙箱限制。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "立即将 Chrome、Edge 及所有 Chromium 衍生浏览器更新至 123.0.6312.122 及以上（推荐升级至最新稳定版）。",
+      "mitigation": "暂无法升级时，启用企业浏览器强制更新策略与高风险网页隔离访问。",
+      "official_url": "https://chromereleases.googleblog.com/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2024-3157",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2024-04-02",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Chromium < 123.0.6312.122 影响版本与 CISA KEV 核验",
+          "detail": "确认受影响版本 < 123.0.6312.122 与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2022-26771",
+      "title": "Apple IOSurfaceAccelerator 内存损坏内核代码执行漏洞（CISA KEV）",
+      "vendor": "Apple",
+      "product": "iOS / iPadOS / tvOS / watchOS",
+      "severity": "HIGH",
+      "cvss": 7.8,
+      "attack_vector": "LOCAL",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "iOS / iPadOS < 15.5；tvOS < 15.5；watchOS < 8.6",
+      "exploit_conditions": "1. Apple 移动设备运行未修复的旧版系统；\n2. 攻击者通过恶意应用触发 IOSurfaceAccelerator 状态管理内存损坏获取内核权限。",
+      "detection_and_hunting": "1. 受影响资产排查：通过 MDM 盘点企业受管 iOS/iPadOS 设备是否存在低于 15.5 的遗留资产；\n2. 互联网暴露面核查：核查企业移动设备合规基线与非 App Store 应用安装管控策略；\n3. 入侵日志与 IOC 排查：审计遗留设备异常内核崩溃日志及未授权描述文件/恶意应用残留。",
+      "summary": "Apple iOS、iPadOS、tvOS 与 watchOS 的 IOSurfaceAccelerator 组件存在内存损坏漏洞（CVSS 7.8），恶意应用可借此以内核权限执行任意代码。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "将所有受影响 Apple 设备升级至 iOS/iPadOS 15.5、tvOS 15.5、watchOS 8.6 或最新受支持系统版本。",
+      "mitigation": "针对无法升级的老旧硬件，通过 MDM 强制禁止非受信任企业签名应用并限制接入企业内网资源。",
+      "official_url": "https://support.apple.com/en-us/HT213258",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2022-26771",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2022-05-26",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Apple IOSurfaceAccelerator 影响版本与 CISA KEV 核验",
+          "detail": "确认受影响版本与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2022-32793",
+      "title": "Apple GPU Drivers 越界写入内核内存泄露漏洞（CISA KEV）",
+      "vendor": "Apple",
+      "product": "iOS / iPadOS / macOS / tvOS / watchOS",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-16",
+      "poc_available": true,
+      "affected_versions": "macOS Monterey < 12.5；iOS / iPadOS < 15.6；tvOS < 15.6；watchOS < 8.7",
+      "exploit_conditions": "1. Apple 设备运行受影响旧版系统；\n2. 攻击者利用 GPU Drivers 越界写入触发内核内存地址或敏感数据泄露（常用于零日攻击链配合）。",
+      "detection_and_hunting": "1. 受影响资产排查：通过 MDM 盘点企业 macOS/iOS/iPadOS 终端版本是否低于 12.5 / 15.6；\n2. 互联网暴露面核查：检查受管终端安全合规准入规则；\n3. 入侵日志与 IOC 排查：审计老旧版本设备异常崩溃记录及未知进程活动。",
+      "summary": "Apple iOS、iPadOS、macOS、tvOS 与 watchOS 的 GPU Drivers 组件存在越界写入漏洞（CVSS 7.5），可导致内核内存信息泄露，曾在野外与其它漏洞串联使用。CISA 于 2026-12-16 将其列入 KEV 目录。",
+      "remediation": "升级至 macOS Monterey 12.5、iOS/iPadOS 15.6、tvOS 15.6、watchOS 8.7 或最新受支持安全版本。",
+      "mitigation": "对无法升级的遗留系统限制接入核心内网与办公邮箱，并通过 MDM 锁定应用白名单。",
+      "official_url": "https://support.apple.com/en-us/HT213345",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2022-32793",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2022-09-20",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Apple GPU Drivers 影响版本与 CISA KEV 核验",
+          "detail": "确认受影响版本与 CISA KEV（2026-12-16）入库状态。",
+          "source_url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-127507",
+      "title": "Oracle Database Server XDB 预认证远程代码执行漏洞（Oracle24Shell / 公开技术验证）",
+      "vendor": "Oracle",
+      "product": "Oracle Database Server",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "force_status": true,
+      "poc_available": true,
+      "affected_versions": "Oracle Database Server 19c (19.3–19.32)；21c (21.3–21.24)；23c / 23ai (23.4.0–23.26.3)（修复于 Oracle 2026 年 12 月 CSPU）",
+      "exploit_conditions": "1. 数据库启用 Oracle XML Database（XDB）HTTP/HTTPS 监听服务；\n2. 未认证攻击者可向监听端口发送包含超长/畸形 Authorization 头的请求触发 `qmhParseAuth` 整数下溢与越界写。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Oracle Database（19c/21c/23c/23ai）版本与 XDB HTTP/HTTPS 服务启用状态，核查是否已应用 2026 年 12 月 CSPU；\n2. 互联网暴露面核查：核查 Oracle 监听端口及 XDB HTTP/WebDAV 端口（如 8080/8443）是否暴露于公网或非业务网段；\n3. 入侵日志与 IOC 排查：审计 XDB HTTP/HTTPS 访问日志中畸形 Authorization 头部请求，排查数据库宿主机 `oracle` 系统用户异常子进程与反弹连接。",
+      "summary": "Oracle Database Server XML Database（XDB）组件的 HTTP 认证头解析函数 `qmhParseAuth` 存在潜伏约 24 年的整数下溢与越界写入漏洞（Oracle24Shell，CVSS 9.8）。未认证远程攻击者可在登录前以 `oracle` 系统用户权限执行任意 OS 命令。2026-12-15/16 安全研究人员公开了详细技术分析与利用演示，Oracle 已发布 2026 年 12 月 CSPU 紧急修复。",
+      "remediation": "立即通过 My Oracle Support 下载并应用 Oracle 2026 年 12 月 Critical Security Patch Update（CSPU）。",
+      "mitigation": "暂无法打补丁时：\n1. 若业务无需 XDB HTTP/WebDAV 服务，立即关闭数据库内嵌 XDB HTTP/HTTPS/FTP 监听端口；\n2. 通过网络防火墙严格限制数据库与 XDB 端口仅对受信任应用与管理跳板机开放，并在前置反向代理拦截超长/畸形 Authorization 请求头。",
+      "official_url": "https://www.oracle.com/security-alerts/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-127507",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-127507"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "POC_PUBLIC",
+          "title": "Oracle24Shell（CVE-2026-127507）技术原理与利用演示公开",
+          "detail": "安全研究披露 qmhParseAuth 整数下溢越界写细节与预认证 OS 命令执行演示，状态晋升为 POC_PUBLIC，需优先落实 12 月 CSPU 与 XDB 端口收敛。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-127507"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-142748",
+      "title": "Microsoft .NET Framework / IIS 运行时编译绕过未认证 RCE 漏洞（NemesIIS / 蠕虫化在野利用）",
+      "vendor": "Microsoft",
+      "product": ".NET Framework / IIS",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-09",
+      "poc_available": true,
+      "affected_versions": "Microsoft .NET Framework 3.5、4.6.2–4.7.2、4.8、4.8.1（全受支持 Windows 客户端与 Server 版本，修复于 2026-12-08 安全更新）",
+      "exploit_conditions": "1. 公网或内网 IIS 服务器运行未安装 2026-12-08 安全更新的 .NET Framework ASP.NET 运行时；\n2. 攻击者向站点发送包含特制编码引号/Unicode 标点的 HTTP 请求突破编译器指令执行任意代码。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有 IIS 与 ASP.NET 应用节点是否已安装 2026-12-08 安全更新并完成重启；\n2. 互联网暴露面核查：核查对外暴露的 IIS 站点及是否部署了 Azure/边界 WAF 缓解规则；\n3. 入侵日志与 IOC 排查：检索 IIS/HTTPERR/WAF 日志中含编码引号与异常行分隔符的请求，排查 w3wp.exe 拉起 PowerShell/cmd、WebShell 落地、ASP.NET machineKey 窃取及自传播蠕虫投放“Sorry”勒索软件的痕迹。",
+      "summary": "Microsoft .NET Framework ASP.NET 运行时编译管线存在代码注入漏洞（NemesIIS，CVSS 9.8）。12 月中旬最新威胁情报监测到攻击者已部署具备自传播能力的自动化蠕虫利用该漏洞（常配合 CVE-2026-105519）投放 WebShell、挖矿木马与“Sorry”勒索软件并窃取 machineKey。",
+      "remediation": "立即安装 Microsoft 2026 年 12 月 .NET Framework 安全更新并重启服务器，随后轮换所有 ASP.NET machineKey。",
+      "mitigation": "暂无法停机打补丁时，在入口 WAF 阻断 URL 路径中含编码引号、异常 Unicode 标点变体及行分隔符的请求，并收紧非必要公网 IIS 站点暴露。",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-142748",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-08",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "威胁态势升级：监测到 NemesIIS 自传播蠕虫投放“Sorry”勒索软件",
+          "detail": "12 月中旬在野攻击升级为自动化自传播蠕虫，集中收割 ASP.NET machineKey 并投放 WebShell 与勒索载荷。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-142748"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-105519",
+      "title": "Microsoft IIS 路径等价访问限制绕过零日漏洞（CISA KEV / 配合勒索蠕虫利用）",
+      "vendor": "Microsoft",
+      "product": "Windows IIS",
+      "severity": "HIGH",
+      "cvss": 8.1,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2026-12-10",
+      "poc_available": true,
+      "affected_versions": "Windows Server / Windows 10 / Windows 11 IIS（修复于 2026-12-10 带外 OOB 安全更新）",
+      "exploit_conditions": "1. IIS 服务器未安装 2026-12-10 带外安全更新；\n2. 攻击者通过特制路径等价序列绕过 IIS 访问控制限制。",
+      "detection_and_hunting": "1. 受影响资产排查：核对全网 IIS 主机是否已安装 2026-12-10 带外安全更新；\n2. 互联网暴露面核查：核查对外暴露的 IIS 服务访问控制规则与边界 WAF URL 规范化配置；\n3. 入侵日志与 IOC 排查：检索 IIS/HTTPERR 日志中畸形路径等价绕过请求，以及与 CVE-2026-142748 关联的“Sorry”勒索载荷与 WebShell 迹象。",
+      "summary": "Microsoft IIS 存在带外（OOB）路径等价访问控制绕过零日漏洞（CVSS 8.1）。12 月中旬威胁情报显示攻击者已将其与 NemesIIS（CVE-2026-142748）串联用于自动化蠕虫传播并投放“Sorry”勒索软件与 WebShell。",
+      "remediation": "立即安装 Microsoft 2026-12-10 带外（OOB）IIS 安全更新。",
+      "mitigation": "暂无法打补丁时，在边界 WAF 与反向代理启用严格 URL 路径规范化与异常路径等价序列拦截规则。",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-105519",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+      ],
+      "published_date": "2026-12-10",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "威胁态势升级：与 NemesIIS 组合用于自动化蠕虫与勒索投递",
+          "detail": "多份威胁情报披露攻击者将 CVE-2026-105519 与 CVE-2026-142748 组合用于绕过限制及投放勒索载荷。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-105519"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-58115",
+      "title": "Siemens SIMATIC IoT2050 Node-RED 管理接口未认证 RCE 漏洞（Nuclei 公开模板）",
+      "vendor": "Siemens",
+      "product": "SIMATIC IoT2050",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "SIMATIC IoT2050 Industrial OS / Example Image < V4.3.4-1（含 Node-RED）",
+      "exploit_conditions": "1. SIMATIC IoT2050 工业网关运行 V4.3.4-1 之前固件且开启 Node-RED；\n2. Node-RED HTTP Admin API（GET/POST /flows）未启用强制认证且网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点工控与边缘网段内所有 SIMATIC IoT2050 设备固件版本及 Node-RED 启用情况；\n2. 互联网暴露面核查：严查工控边缘设备 Node-RED 管理端口（默认 1880）是否暴露于办公网或公网；\n3. 入侵日志与 IOC 排查：审计 Node-RED 访问日志中未经授权的 GET/POST /flows 请求及异常 exec 节点命令执行痕迹。",
+      "summary": "Siemens SIMATIC IoT2050 工业网关在 V4.3.4-1 之前版本中内置的 Node-RED HTTP 管理接口默认缺少认证（CVSS 10.0），未认证远程攻击者可通过 GET/POST /flows 读取并部署恶意流程从而以最高权限执行任意系统命令，Nuclei Templates 已收录检测模板。",
+      "remediation": "立即升级 SIMATIC IoT2050 固件至 V4.3.4-1 或更高安全版本，并强制配置 Node-RED adminAuth 认证。",
+      "mitigation": "暂无法升级时，若业务无需 Node-RED 立即停用该服务，或通过工业防火墙将 1880 管理端口严格隔离在专用工控运维子网。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-58115",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-58115",
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-58115.yaml"
+      ],
+      "published_date": "2026-12-15",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 SIMATIC IoT2050 厂商/产品与工控隔离措施",
+          "detail": "确认 CVSS 10.0、修复版本 V4.3.4-1 与 Nuclei 公开检测模板情况。",
+          "source_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-58115.yaml"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151754",
+      "title": "Barracuda Email Security Gateway (ESG) 邮件日志解析未认证命令执行漏洞",
+      "vendor": "Barracuda Networks",
+      "product": "Email Security Gateway (ESG)",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "is_kev": false,
+      "poc_available": false,
+      "affected_versions": "Barracuda Email Security Gateway (ESG) < 9.4.0.033（修复于 9.4.0.033）",
+      "exploit_conditions": "1. 部署受影响固件版本的 Barracuda Email Security Gateway（< 9.4.0.033）；\n2. 攻击者通过投递携带特制恶意元数据的邮件使其进入被 Web 日志接口处理的邮件日志中。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 Barracuda Email Security Gateway 固件版本是否低于 9.4.0.033；\n2. 互联网暴露面核查：核查 ESG 管理 Web 接口是否暴露于公网及入站邮件过滤策略；\n3. 入侵日志与 IOC 排查：审计 ESG 日志 Web 接口异常访问记录、包含 shell 元字符的异常发件人/邮件头日志，以及网关主机异常 Web 服务子进程和出向连接。",
+      "summary": "Barracuda Email Security Gateway（ESG）9.4.0.033 之前版本的邮件日志相关 Web 端点存在操作系统命令注入漏洞（CVSS 9.2）。未认证远程攻击者可构造恶意邮件元数据写入日志并在解析时以 Web 服务权限执行任意 OS 命令。",
+      "remediation": "立即将 Barracuda Email Security Gateway 升级至 9.4.0.033 或更高安全版本。",
+      "mitigation": "暂无法升级时，严格限制 ESG Web 管理控制台仅允许受信任内网管理员 IP 访问，严禁对公网开放。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151754",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151754"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Barracuda ESG 未认证 RCE 排查与隔离基线梳理",
+          "detail": "确认受影响版本 < 9.4.0.033（修复于 9.4.0.033）及管理口隔离建议。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151754"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145683",
+      "title": "PgBouncer 事务/语句池化中途释放连接致跨用户任意 SQL 执行漏洞",
+      "vendor": "PgBouncer",
+      "product": "PgBouncer",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "PgBouncer < 1.26.2（修复于 1.26.2）",
+      "exploit_conditions": "1. PgBouncer 运行在 1.26.2 之前版本并启用 transaction 或 statement 池化模式；\n2. 已认证低权限客户端在报文转发中途触发服务端连接提前归还连接池。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 PostgreSQL 连接池中 PgBouncer 版本是否低于 1.26.2，以及 pool_mode 是否为 transaction/statement；\n2. 互联网暴露面核查：核查多租户或公网应用共享同一 PgBouncer 后端连接池的架构边界；\n3. 入侵日志与 IOC 排查：审计 PgBouncer 与 PostgreSQL 日志中异常协议错位报错、跨角色越权 SQL 执行及未授权数据查询。",
+      "summary": "PgBouncer 1.26.2 之前版本在 transaction 和 statement 池化模式下可能在客户端尚未转发完数据包时将服务端连接释放回连接池，导致后续复用同一槽位的其他用户/数据库池接收残留报文，已认证攻击者可借此以其他高权限用户身份执行任意 SQL（CVSS 9.9）。",
+      "remediation": "立即将 PgBouncer 升级至 1.26.2 或更高安全版本（2026-12-16 发布）。",
+      "mitigation": "暂无法升级时，避免不同安全信任级别的用户或租户共用同一 PgBouncer 实例，或在评估性能后临时切换为 session 池化模式。",
+      "official_url": "https://www.pgbouncer.org/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-145683",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-145683"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "PgBouncer 发布 1.26.2 修复高危连接串号与认证绕过漏洞群",
+          "detail": "12 月 16 日披露 CVE-2026-145683（CVSS 9.9）并同步发布 PgBouncer 1.26.2 补丁。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-145683"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145679",
+      "title": "PgBouncer 复制连接误匹配 LDAP HBA 规则认证绕过漏洞",
+      "vendor": "PgBouncer",
+      "product": "PgBouncer",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "PgBouncer >= 1.25.0, < 1.26.2（修复于 1.26.2）",
+      "exploit_conditions": "1. 部署 PgBouncer 1.25.0 至 1.26.1 且配置 auth_type = hba；\n2. HBA 文件包含针对非复制连接的 ldap 认证规则，而目标用户不在 auth_file 中。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 PgBouncer 版本是否处于 1.25.0–1.26.1 且启用了 auth_type = hba 与 LDAP 规则；\n2. 互联网暴露面核查：核查 PgBouncer 监听端口（6432）对非信任网络的暴露情况；\n3. 入侵日志与 IOC 排查：审计 PgBouncer 日志中未知源 IP 发起的异常复制连接（replication）及未见于 auth_file 用户的登录记录。",
+      "summary": "PgBouncer 1.25.0 至 1.26.1 在配置 auth_type = hba 且 HBA 文件含非复制连接 LDAP 规则时，针对复制连接会匹配错误 HBA 规则，未认证远程攻击者可借此以任意未写入 auth_file 的用户身份直接登录（CVSS 9.8）。",
+      "remediation": "立即将 PgBouncer 升级至 1.26.2 或更高安全版本。",
+      "mitigation": "暂无法升级时，在 HBA 配置文件顶部显式添加严格限制或拒绝复制（replication）连接的规则，并通过防火墙限制 PgBouncer 仅接收业务应用白名单 IP 连接。",
+      "official_url": "https://www.pgbouncer.org/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-145679",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-145679"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "PgBouncer 1.26.2 修复复制连接 LDAP HBA 认证绕过漏洞",
+          "detail": "修复 1.25.0–1.26.1 复制连接匹配错误 HBA 规则问题。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-145679"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145680",
+      "title": "PgBouncer SCRAM 认证接受空密码绕过登录漏洞",
+      "vendor": "PgBouncer",
+      "product": "PgBouncer",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "PgBouncer < 1.26.2（修复于 1.26.2）",
+      "exploit_conditions": "1. 部署 PgBouncer < 1.26.2 并使用 SCRAM 认证；\n2. auth_file 存在无密码条目（或重载删除后残留）、或设置 auth_user 后 auth_query 对内置 pgbouncer 等账号返回空行。",
+      "detection_and_hunting": "1. 受影响资产排查：检查 PgBouncer 版本是否低于 1.26.2，以及 auth_file 与 auth_query 返回结果是否存在无密码用户；\n2. 互联网暴露面核查：核查 PgBouncer 端口访问来源隔离策略；\n3. 入侵日志与 IOC 排查：审计 PgBouncer 管理控制台与业务库登录日志中针对 pgbouncer 等管理账号的异常 SCRAM 登录记录。",
+      "summary": "PgBouncer 1.26.2 之前版本针对存储密码为空的用户（包括 auth_file 中无密码条目或 auth_query 未返回行）错误允许攻击者使用空密码通过 SCRAM 认证登录（CVSS 9.8）。",
+      "remediation": "立即将 PgBouncer 升级至 1.26.2 或更高安全版本。",
+      "mitigation": "暂无法升级时，清理 auth_file 中的无密码用户条目，确保 admin_users 与内置 pgbouncer 账号配置显式强密码。",
+      "official_url": "https://www.pgbouncer.org/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-145680",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-145680"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "PgBouncer 1.26.2 修复 SCRAM 空密码认证绕过漏洞",
+          "detail": "修复 SCRAM 认证接受空密码登录问题。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-145680"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145678",
+      "title": "PgBouncer auth_query 返回 NULL 密码时接受 \"md5\" 字符串登录漏洞",
+      "vendor": "PgBouncer",
+      "product": "PgBouncer",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "PgBouncer >= 1.6.0, < 1.26.2（修复于 1.26.2）",
+      "exploit_conditions": "1. PgBouncer 1.6.0 至 1.26.1 启用了 auth_query；\n2. 数据库中存在密码已过期或无密码的角色导致 auth_query 返回 NULL 密码。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 PgBouncer 版本及是否配置 auth_query，同时排查 PostgreSQL 中是否存在密码过期或空密码角色；\n2. 互联网暴露面核查：核查 PgBouncer 端口网络白名单策略；\n3. 入侵日志与 IOC 排查：审计已过期或无密码 PostgreSQL 角色的异常认证成功记录。",
+      "summary": "PgBouncer 1.6.0 至 1.26.1 在 auth_query 返回 NULL 密码时会将字符串 \"md5\" 作为该用户的有效密码保存并放行，已知角色名的未认证远程攻击者可凭此直接登录（CVSS 9.1）。",
+      "remediation": "立即将 PgBouncer 升级至 1.26.2 或更高安全版本。",
+      "mitigation": "暂无法升级时，修改 auth_query SQL 过滤掉 `rolpassword IS NULL` 与密码已过期的账号。",
+      "official_url": "https://www.pgbouncer.org/",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-145678"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "PgBouncer 1.26.2 修复 auth_query NULL 密码绕过漏洞",
+          "detail": "修复 auth_query 返回 NULL 密码被误置为 \"md5\" 有效凭据的问题。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-145678"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-154632",
+      "title": "Red Hat 3scale Operator 租户资源引用跨命名空间凭据泄露漏洞",
+      "vendor": "Red Hat",
+      "product": "3scale Operator",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "poc_available": false,
+      "affected_versions": "Red Hat 3scale Operator 受影响版本（待厂商确认具体修复构建）",
+      "exploit_conditions": "1. 多租户 OpenShift/Kubernetes 集群部署受影响 3scale Operator；\n2. 租户具备创建/修改 Tenant 或恢复相关 CRD 资源引用权限，可跨命名空间读取 Secret 并外发。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点集群内 Red Hat 3scale Operator 版本及多租户 CRD 授权策略；\n2. 互联网暴露面核查：核查 3scale Tenant CRD 创建权限及 Operator ServiceAccount RBAC 范围；\n3. 入侵日志与 IOC 排查：审计 Kubernetes 审计日志中跨命名空间 Secret 读取、异常 Tenant master 凭据引用及 Pod-exec 恢复操作记录。",
+      "summary": "代码审计发现 Red Hat 3scale Operator 存在高危跨命名空间凭据泄露风险（CVSS 9.9）。租户可控的资源引用配置可诱导 Operator 读取其他命名空间 Secret 并外传至租户指定端点，同时涉及高权限恢复 ServiceAccount 的 Pod-exec 与 Secret 访问路径。",
+      "remediation": "密切关注 Red Hat 产品安全通告，及时将 3scale Operator 升级至官方修复版本。",
+      "mitigation": "暂无法升级时，严格收紧非管理员租户对 Tenant 等敏感 CRD 的编辑权限，并通过 RBAC 限制 Operator 与恢复 ServiceAccount 的跨命名空间 Secret 权限。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154632",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-154632"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Red Hat 3scale Operator 跨命名空间风险研判",
+          "detail": "补全厂商/产品元数据、三段式排查路径及多租户 CRD 权限收敛方案。",
+          "source_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-154632"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-55182",
+      "title": "React Server Components 服务端函数载荷不安全反序列化预认证 RCE 漏洞（公开 PoC）",
+      "vendor": "Meta",
+      "product": "React Server Components",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "React Server Components 19.0.0、19.1.0、19.1.1、19.2.0（含 react-server-dom-parcel / turbopack / webpack）",
+      "exploit_conditions": "1. Node.js/全栈应用使用受影响版本的 React 19 Server Components 服务端函数；\n2. 未认证攻击者可向 Server Function HTTP 端点发送恶意序列化载荷。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描前端/全栈工程 lockfile 中 react、react-server-dom-webpack/turbopack/parcel 版本是否命中 19.0.0–19.2.0；\n2. 互联网暴露面核查：核查对外暴露 React Server Functions 的服务端渲染应用与边缘路由；\n3. 入侵日志与 IOC 排查：审计 Server Function POST 请求中的异常反序列化载荷及 Node.js 进程异常子进程拉起记录。",
+      "summary": "React Server Components（19.0.0 至 19.2.0）对发往 Server Function HTTP 端点的请求载荷执行了不安全的反序列化处理，未认证远程攻击者可实现远程代码执行（CVSS 10.0），GitHub 已出现公开 PoC。",
+      "remediation": "立即升级 React 及 react-server-dom-* 相关包至官方安全修复版本。",
+      "mitigation": "暂无法升级时，在边界 WAF 对 Server Function 端点实施严格请求体格式校验与高危关键字拦截，并限制非必要暴露。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2025-55182",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-55182"
+      ],
+      "published_date": "2025-12-03",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 React Server Components 预认证 RCE 梳理",
+          "detail": "确认受影响版本 19.0.0–19.2.0、CVSS 10.0 及 GitHub 公开 PoC 风险。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2025-55182"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-57819",
+      "title": "Sangoma FreePBX Endpoint 未认证数据库篡改与 RCE 漏洞（公开 PoC）",
+      "vendor": "Sangoma",
+      "product": "FreePBX",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "FreePBX endpoint < 15.0.66；FreePBX endpoint >= 16.0, < 16.0.89；FreePBX endpoint >= 17.0, < 17.0.3",
+      "exploit_conditions": "1. FreePBX 15/16/17 运行未打补丁的 endpoint 模块；\n2. FreePBX Web 管理端对网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 FreePBX 语音系统的 endpoint 模块版本是否低于 15.0.66 / 16.0.89 / 17.0.3；\n2. 互联网暴露面核查：严查 FreePBX Web 管理端口（80/443）是否暴露于公网；\n3. 入侵日志与 IOC 排查：审计 Apache/PHP 访问日志中未认证访问 Administrator 端点的异常请求及数据库未知管理员/分机配置篡改。",
+      "summary": "Sangoma FreePBX 15/16/17 的 endpoint 模块未充分校验用户输入，未认证攻击者可借此访问 FreePBX Administrator 并实施任意数据库篡改与远程代码执行（CVSS 10.0），GitHub 已出现公开 PoC。",
+      "remediation": "立即升级 FreePBX endpoint 模块至 15.0.66、16.0.89 或 17.0.3 及以上安全版本。",
+      "mitigation": "暂无法升级时，立即通过防火墙将 FreePBX Web 管理端隔离至内网运维网段，严禁对公网开放。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2025-57819",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-57819"
+      ],
+      "published_date": "2025-08-28",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 FreePBX CVSS 10.0 公开 PoC 风险梳理",
+          "detail": "确认修复版本 15.0.66 / 16.0.89 / 17.0.3 及管理面严格隔离措施。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2025-57819"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-154143",
+      "title": "HestiaCP Web Domain Proxy is_format_valid() 操作系统命令注入漏洞（公开 PoC）",
+      "vendor": "HestiaCP",
+      "product": "Hestia Control Panel",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Hestia Control Panel <= 1.10.5（修复于 1.10.6）",
+      "exploit_conditions": "1. 服务器部署 HestiaCP <= 1.10.5；\n2. 攻击者通过 Web Domain Proxy 提交恶意构造的 v_proxy_ext 参数。",
+      "detection_and_hunting": "1. 受影响资产排查：检查主机安装 HestiaCP 版本是否 <= 1.10.5；\n2. 互联网暴露面核查：核查 HestiaCP 8083 管理界面是否暴露于公网；\n3. 入侵日志与 IOC 排查：审计 Hestia 操作日志与 Nginx 日志中含异常 shell 元字符的 v_proxy_ext 参数提交记录及 root 异常计划任务。",
+      "summary": "HestiaCP 1.10.5 及之前版本的 Web Domain Proxy 组件（func/main.sh 中 is_format_valid）在处理 v_proxy_ext 参数时存在操作系统命令注入漏洞（CVSS 9.9），已披露公开利用细节。",
+      "remediation": "立即将 HestiaCP 升级至 1.10.6 或更高安全版本。",
+      "mitigation": "暂无法升级时，通过防火墙限制 8083 管理端口仅允许受信任管理员 IP 访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-154143",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-154143"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：修正 HestiaCP 受影响版本上限至 1.10.5（修复于 1.10.6）",
+          "detail": "修正受影响版本区间、补全厂商字段及三段式排查要点。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-154143"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-154146",
+      "title": "HestiaCP add_web_config() v-custom-doc-folder 命令注入漏洞（公开 PoC）",
+      "vendor": "HestiaCP",
+      "product": "Hestia Control Panel",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Hestia Control Panel <= 1.10.5（修复于 1.10.6）",
+      "exploit_conditions": "1. 服务器部署 HestiaCP <= 1.10.5；\n2. 攻击者向 func/domain.sh 的 add_web_config 传入恶意 v-custom-doc-folder 参数。",
+      "detection_and_hunting": "1. 受影响资产排查：核查主机 HestiaCP 版本是否 <= 1.10.5；\n2. 互联网暴露面核查：检查 8083 管理界面公网暴露情况；\n3. 入侵日志与 IOC 排查：审计 Hestia CLI/Web 操作日志中 v-custom-doc-folder 参数异常字符及异常后台进程。",
+      "summary": "HestiaCP 1.10.5 及之前版本的 func/domain.sh（add_web_config）在处理 v-custom-doc-folder 参数时存在操作系统命令注入漏洞（CVSS 9.9），已披露公开利用细节。",
+      "remediation": "立即将 HestiaCP 升级至 1.10.6 或更高安全版本。",
+      "mitigation": "暂无法升级时，严格限制 8083 管理端口仅允许专用管理 IP 访问并停用低权限用户自定义文档目录功能。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-154146",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-154146"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：修正 HestiaCP 受影响版本上限至 1.10.5（修复于 1.10.6）",
+          "detail": "修正受影响版本区间、补全厂商字段及三段式排查要点。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-154146"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-150649",
+      "title": "Letta compose.yaml 默认 PostgreSQL 超级用户凭据暴露与 RCE 漏洞（公开 PoC）",
+      "vendor": "Letta",
+      "product": "Letta",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Letta <= 0.16.8",
+      "exploit_conditions": "1. 使用 Letta <= 0.16.8 默认 compose.yaml 部署；\n2. PostgreSQL 5432 端口对外部可达且保留默认超级用户凭据 letta/letta。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有 Letta AI Agent 平台容器部署版本与 compose.yaml 数据库密码配置；\n2. 互联网暴露面核查：核查宿主机 5432 PostgreSQL 端口是否直接监听 0.0.0.0 对外暴露；\n3. 入侵日志与 IOC 排查：审计 PostgreSQL 日志中来自外部 IP 使用 letta 账号登录及执行 COPY FROM PROGRAM 的高危命令记录。",
+      "summary": "Letta 0.16.8 及之前版本的默认 compose.yaml 将 PostgreSQL 超级用户（letta/letta）暴露在 5432 端口，未认证远程攻击者可直接登录窃取全租户 Agent 密钥与消息并通过 COPY FROM PROGRAM 执行操作系统命令（CVSS 9.8，公开 PoC）。",
+      "remediation": "升级 Letta 至安全版本并在所有环境中强制修改 PostgreSQL 超级用户密码。",
+      "mitigation": "立即取消 compose.yaml 中 PostgreSQL 5432 端口对宿主机公网接口的映射，将其绑定至仅容器内部网络。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-150649",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-150649"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Letta 默认数据库凭据暴露排查基线",
+          "detail": "确认受影响版本 <= 0.16.8、COPY FROM PROGRAM RCE 路径及端口收敛策略。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-150649"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-132165",
+      "title": "Drupal Core install_verify_database_ready() 安装器缺失认证重装接管漏洞（Nuclei 公开模板）",
+      "vendor": "Drupal",
+      "product": "Drupal Core",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Drupal Core <= 10.6.21；Drupal Core >= 11.0.0, <= 11.3.21；Drupal Core >= 11.4.0, <= 11.4.12",
+      "exploit_conditions": "1. 运行受影响版本的 Drupal Core 站点；\n2. install.php 安装端点未被屏蔽且可诱导 install_verify_database_ready() 吞掉数据库异常。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Drupal Core 版本是否处于 <= 10.6.21、11.0.0–11.3.21 或 11.4.0–11.4.12；\n2. 互联网暴露面核查：核查公网站点是否可直接访问 /core/install.php；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中针对 /core/install.php 的 POST 请求及数据库配置/管理员账号异常重建记录。",
+      "summary": "Drupal Core 的 install_verify_database_ready() 函数存在异常吞吐缺陷，未认证远程攻击者可借此在已上线站点重新触发安装器并接管完整系统权限（CVSS 9.8），Nuclei Templates 已收录检测模板。",
+      "remediation": "立即将 Drupal Core 升级至官方安全修复版本。",
+      "mitigation": "暂无法升级时，在 Nginx/Apache/WAF 层直接拦截并拒绝外部访问 /core/install.php 路径。",
+      "official_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-132165.yaml",
+      "references": [
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-132165.yaml"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Drupal Core 厂商/产品与 install.php 阻断缓解措施",
+          "detail": "确认受影响版本区间及 Nuclei 公开 HTTP 检测模板。",
+          "source_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-132165.yaml"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-64164",
+      "title": "DataEase Oracle JDBC 连接参数 JNDI 注入漏洞（Nuclei 公开模板）",
+      "vendor": "FIT2CLOUD",
+      "product": "DataEase",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "DataEase <= 2.10.14",
+      "exploit_conditions": "1. 部署受影响版本的 DataEase（<= 2.10.14）；\n2. 攻击者可创建或测试包含恶意参数的 Oracle JDBC 数据源连接。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 DataEase BI 平台版本是否 <= 2.10.14；\n2. 互联网暴露面核查：核查 DataEase 控制台是否暴露于公网及数据源管理权限分布；\n3. 入侵日志与 IOC 排查：审计 DataEase 数据源新增/测试接口日志中恶意 JDBC URL 及主机异常外连 LDAP/RMI 行为。",
+      "summary": "DataEase 2.10.14 及更早版本在建立 Oracle JDBC 连接时过滤不当，攻击者可构造恶意 JDBC 参数触发 JNDI 注入并导致远程代码执行（CVSS 9.8），Nuclei Templates 已收录公开检测模板。",
+      "remediation": "立即将 DataEase 升级至 2.10.14 之后的官方安全修复版本。",
+      "mitigation": "暂无法升级时，严格限制 DataEase 仅内网访问，收敛数据源配置权限，并在出向防火墙拦截非预期 LDAP/RMI 端口外连。",
+      "official_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2025/CVE-2025-64164.yaml",
+      "references": [
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2025/CVE-2025-64164.yaml"
+      ],
+      "published_date": "2025-11-05",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 DataEase 厂商/产品与 JDBC 出向阻断建议",
+          "detail": "确认受影响版本 <= 2.10.14 及 Nuclei 公开模板。",
+          "source_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2025/CVE-2025-64164.yaml"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-24799",
+      "title": "GLPI Inventory 端点未认证 SQL 注入漏洞（公开 PoC）",
+      "vendor": "Teclib",
+      "product": "GLPI",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "GLPI < 10.0.18（修复于 10.0.18）",
+      "exploit_conditions": "1. 部署 GLPI < 10.0.18；\n2. 资产清点（Inventory）HTTP 端点对网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 GLPI 资产管理系统版本是否低于 10.0.18；\n2. 互联网暴露面核查：核查 GLPI 及 Inventory 接口是否直接暴露于公网或非受信网段；\n3. 入侵日志与 IOC 排查：检索 Web 访问日志中针对 Inventory 接口的恶意 POST 载荷及数据库慢查询/报错告警。",
+      "summary": "GLPI 10.0.18 之前版本的资产清点（Inventory）接口存在未认证 SQL 注入漏洞（CVSS 9.8），远程攻击者可直接注入 SQL 窃取数据库凭据与资产信息，GitHub 已出现公开 PoC。",
+      "remediation": "立即将 GLPI 升级至 10.0.18 或更高安全版本。",
+      "mitigation": "暂无法升级时，若无需原生 Inventory 上报功能临时关闭该接口，或通过网关/WAF 仅允许受控终端 Agent 网段访问 Inventory 端点。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2025-24799",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2025-24799"
+      ],
+      "published_date": "2025-02-12",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 GLPI Inventory SQL 注入补齐（修复于 10.0.18）",
+          "detail": "补全受影响版本 < 10.0.18 与三段式排查措施。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2025-24799"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-147496",
+      "title": "Wazuh API RBAC run_as 前缀匹配授权绕过漏洞（公开 PoC）",
+      "vendor": "Wazuh",
+      "product": "Wazuh",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Wazuh >= 4.0.0, < 4.14.10（修复于 4.14.10）",
+      "exploit_conditions": "1. 部署 Wazuh 4.0.0 至 4.14.10 之前版本且开启 RBAC run_as 映射；\n2. 攻击者可向 POST /security/user/authenticate/run_as 传入前缀伪造声明（如 administrators-guest）。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 Wazuh Server/Manager API 版本是否低于 4.14.10 及 RBAC run_as 规则配置；\n2. 互联网暴露面核查：核查 Wazuh API 端口（默认 55000）是否对非管理网段开放；\n3. 入侵日志与 IOC 排查：审计 Wazuh API 日志中针对 /security/user/authenticate/run_as 的异常前缀声明请求及非预期管理员角色签发记录。",
+      "summary": "Wazuh API（4.0.0 至 4.14.10 之前版本）的 RBAC 引擎在处理 run_as 角色映射规则时剥离了正则尾部锚点并采用前缀匹配，攻击者向 POST /security/user/authenticate/run_as 传入带前缀的声明即可越权获取高权限管理员角色，已出现公开 PoC。",
+      "remediation": "立即将 Wazuh 升级至 4.14.10 或更高安全版本。",
+      "mitigation": "暂无法升级时，严格限制 Wazuh API 55000 端口仅允许专用管理主机访问，并在安全规则中停用非必要 run_as 角色映射。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-147496",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-147496"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Wazuh RBAC 绕过影响版本（< 4.14.10）梳理",
+          "detail": "补全受影响版本 4.0.0–< 4.14.10 及 run_as 审计要点。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-147496"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-127222",
+      "title": "SGLang load_lora_adapter_from_tensors 未授权模型加载代码执行漏洞（公开 PoC）",
+      "vendor": "LMSYS / sgl-project",
+      "product": "SGLang",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "SGLang >= 0.5.8, < 0.5.22（修复于 0.5.22）",
+      "exploit_conditions": "1. AI 推理服务运行 SGLang 0.5.8 至 0.5.22 之前版本；\n2. POST /load_lora_adapter_from_tensors 端点对网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点 GPU 推理集群内 SGLang 版本是否低于 0.5.22；\n2. 互联网暴露面核查：核查 SGLang HTTP API 端口是否直接对外暴露或缺乏网关统一鉴权；\n3. 入侵日志与 IOC 排查：检索推理网关访问日志中未授权调用 /load_lora_adapter_from_tensors 的异常请求及 GPU 节点异常出向流量。",
+      "summary": "SGLang 0.5.8 至 0.5.22 之前版本的 POST /load_lora_adapter_from_tensors HTTP 接口缺少管理鉴权装饰器，未认证远程攻击者可无需 API Key 直接加载外部恶意 LoRA 适配器张量触发代码执行或模型篡改，已出现公开 PoC。",
+      "remediation": "立即将 SGLang 升级至 0.5.22 或更高安全版本。",
+      "mitigation": "暂无法升级时，在推理服务前置网关或反向代理强制拦截外部请求访问 /load_lora_adapter_from_tensors 管理路径。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-127222",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-127222"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 SGLang 推理接口未授权加载排查基线",
+          "detail": "确认修复版本 0.5.22 及前置网关阻断 /load_lora_adapter_from_tensors 方案。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-127222"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151515",
+      "title": "Axios formDataToJSON 稀疏数组索引拒绝服务漏洞（公开 PoC）",
+      "vendor": "Axios",
+      "product": "axios",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "axios >= 0.28.0, < 0.35.0；axios >= 1.0.0, < 1.21.0",
+      "exploit_conditions": "1. Node.js 服务端使用受影响版本 axios 的 formDataToJSON 处理可控 FormData 字段名；\n2. 攻击者传入类似 a[4294967294] 的超大数组索引触发稀疏数组 JSON.stringify 阻塞事件循环或 OOM。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描 Node.js 服务依赖树中 axios 版本是否低于 0.35.0 或 1.21.0；\n2. 互联网暴露面核查：核查使用 axios 转发或序列化用户提交 FormData 的服务端接口；\n3. 入侵日志与 IOC 排查：监控 Node.js 服务 CPU 100% 卡死、OOM 重启及携带超大中括号索引字段名的请求。",
+      "summary": "Axios 0.28.0–0.35.0 与 1.0.0–1.21.0 之前版本的 formDataToJSON 函数未限制大数字数组索引，攻击者可通过构造超大字段索引生成稀疏数组导致服务端事件循环阻塞或内存耗尽（DoS），已出现公开 PoC。",
+      "remediation": "立即将 axios 升级至 0.35.0 或 1.21.0 及以上安全版本。",
+      "mitigation": "暂无法升级时，在接口入参校验层拒绝包含超大数字下标括号的 FormData 字段名。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151515",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151515"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Axios 服务端 DoS（< 0.35.0 / 1.21.0）排查基线",
+          "detail": "确认受影响区间及稀疏数组字段名过滤缓解策略。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151515"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-154484",
+      "title": "SigNoz Kafka 消息队列接口 ClickHouse SQL 注入漏洞（公开 PoC）",
+      "vendor": "SigNoz",
+      "product": "SigNoz",
+      "severity": "HIGH",
+      "cvss": 8.5,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "SigNoz >= 0.52.0, < 0.154.1（修复于 0.154.1）",
+      "exploit_conditions": "1. 部署 SigNoz 0.52.0 至 0.154.1 之前版本；\n2. 持有低权限 Viewer 账号的攻击者向 /api/v1/messaging-queues/kafka 接口提交含单引号的参数。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 SigNoz 可观测性平台版本是否低于 0.154.1；\n2. 互联网暴露面核查：核查 SigNoz 服务是否暴露于非信任网段；\n3. 入侵日志与 IOC 排查：审计 SigNoz API 与 ClickHouse 日志中针对 /api/v1/messaging-queues/kafka 的含单引号异常查询参数及异常大表扫描。",
+      "summary": "SigNoz 0.52.0 至 0.154.1 之前版本的旧版 /api/v1/messaging-queues/kafka 接口存在 ClickHouse SQL 注入漏洞，仅具 Viewer 权限的用户即可通过 topic/partition 等参数读取 ClickHouse 表数据，已出现公开 PoC。",
+      "remediation": "立即将 SigNoz 升级至 0.154.1 或更高安全版本。",
+      "mitigation": "暂无法升级时，在入口网关或反向代理拦截对 /api/v1/messaging-queues/kafka 接口的外部访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-154484",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-154484"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 SigNoz ClickHouse SQLi（< 0.154.1）排查基线",
+          "detail": "确认受影响版本 0.52.0–< 0.154.1 与网关接口拦截缓解策略。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-154484"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-25253",
+      "title": "OpenClaw Control UI WebSocket Origin 校验缺失致网关 Token 泄露漏洞（Nuclei 公开模板）",
+      "vendor": "OpenClaw",
+      "product": "OpenClaw",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "OpenClaw < 2026.1.29（修复于 2026.1.29）",
+      "exploit_conditions": "1. 用户本地或内网运行 OpenClaw < 2026.1.29 Control UI；\n2. 攻击者诱导访问携带恶意 gatewayUrl 查询参数的链接触发跨站 WebSocket 劫持（CSWSH）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点开发及办公环境部署的 OpenClaw 实例版本是否低于 2026.1.29；\n2. 互联网暴露面核查：检查 OpenClaw 网关端口是否对外暴露或缺乏 Origin 白名单；\n3. 入侵日志与 IOC 排查：审计网关连接日志中异常外部 Origin 的 WebSocket 握手及可疑 Agent 指令下发记录。",
+      "summary": "OpenClaw（原 clawdbot/Moltbot）2026.1.29 之前版本轻信查询参数 gatewayUrl 且未校验 WebSocket Origin 头，攻击者可构造恶意页面实施跨站 WebSocket 劫持窃取网关认证 Token 并控制实例，Nuclei Templates 已收录检测模板。",
+      "remediation": "立即将 OpenClaw 升级至 2026.1.29 或更高安全版本并轮换已存储的网关认证 Token。",
+      "mitigation": "暂无法升级时，仅在 localhost 回环地址运行 Control UI 并配置反向代理强制校验 WebSocket Origin。",
+      "official_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-25253.yaml",
+      "references": [
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-25253.yaml"
+      ],
+      "published_date": "2026-02-01",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 OpenClaw 厂商/产品与 CSWSH 排查基线",
+          "detail": "确认受影响版本 < 2026.1.29、Token 轮换要求与 Nuclei 公开检测模板。",
+          "source_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-25253.yaml"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-137554",
+      "title": "Red Hat 389-ds-base dynamic-certificate 后端未授权篡改信任库漏洞",
+      "vendor": "Red Hat",
+      "product": "389-ds-base (Red Hat Enterprise Linux)",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "poc_available": false,
+      "affected_versions": "Red Hat Enterprise Linux 10 等受影响 389-ds-base 软件包（待官方 RPM 修复发布）",
+      "exploit_conditions": "1. 部署受影响版本的 389-ds-base LDAP 目录服务且启用 dynamic-certificate 后端；\n2. 未认证网络客户端可发起修改 NSS 证书信任库的 LDAP 操作。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 RHEL/CentOS/FreeIPA 目录服务器中 389-ds-base 版本及 dynamic-certificate 插件启用情况；\n2. 互联网暴露面核查：核查 LDAP/LDAPS（389/636）端口是否暴露于非受信网络；\n3. 入侵日志与 IOC 排查：审计 389-ds 访问日志中针对证书信任库及加密配置 ACI 的异常 LDAP 修改操作，并核查 NSS DB 中是否混入未知 CA 证书。",
+      "summary": "Red Hat 389-ds-base 的 dynamic-certificate 后端未对修改服务端 NSS 证书信任库的 LDAP 操作进行权限校验（CVSS 9.8），未认证网络客户端可植入恶意 CA 证书、篡改信任条目或修改加密配置访问控制规则，进而在启用证书映射认证的场景下伪造高权限身份。",
+      "remediation": "密切关注 Red Hat RHSA 安全通告并第一时间升级 389-ds-base 软件包。",
+      "mitigation": "暂无法打补丁时，在配置中临时禁用 dynamic-certificate 后端插件，并通过防火墙严格限制 LDAP 管理与接入源 IP。",
+      "official_url": "https://access.redhat.com/security/cve/CVE-2026-137554",
+      "references": [
+        "https://access.redhat.com/security/cve/CVE-2026-137554"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Red Hat 389-ds-base 未授权信任库篡改研判",
+          "detail": "补全三段式排查路径及禁用 dynamic-certificate 后端临时缓解措施。",
+          "source_url": "https://access.redhat.com/security/cve/CVE-2026-137554"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-121878",
+      "title": "Siemens SICAM FSI Manager 硬编码凭据认证绕过致 RCE 漏洞",
+      "vendor": "Siemens",
+      "product": "SICAM FSI Manager",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "poc_available": false,
+      "affected_versions": "Siemens SICAM FSI Manager < V1.5.0（修复于 V1.5.0）",
+      "exploit_conditions": "1. 电力/工业监控网段部署 SICAM FSI Manager < V1.5.0；\n2. 攻击者通过网络直接利用内置硬编码凭据登录管理服务。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全部配网/变电自动化站点部署的 SICAM FSI Manager 版本是否低于 V1.5.0；\n2. 互联网暴露面核查：核查 SICAM 管理网络与办公网/外网之间是否存在跨网段路由直通；\n3. 入侵日志与 IOC 排查：审计 SICAM FSI Manager 认证与管理日志中异常登录记录及非预期配置/命令下发。",
+      "summary": "Siemens SICAM FSI Manager V1.5.0 之前版本存在硬编码凭据认证绕过漏洞（CVSS 9.8），未认证远程攻击者可借此直接登录并执行任意代码。",
+      "remediation": "立即将 Siemens SICAM FSI Manager 升级至 V1.5.0 或更高安全版本。",
+      "mitigation": "暂无法升级时，严格通过工控防火墙将 SICAM FSI Manager 隔离于专用 OT 管理专网，禁止非授权终端可达。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-121878",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-121878"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Siemens SICAM FSI Manager（< V1.5.0）梳理",
+          "detail": "确认修复版本 V1.5.0、CVSS 9.8 及 OT 专网隔离要求。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-121878"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149931",
+      "title": "Amazon KiroCrew 工作流脚本沙箱逃逸远程代码执行漏洞",
+      "vendor": "Amazon",
+      "product": "KiroCrew",
+      "severity": "CRITICAL",
+      "cvss": 9.6,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "Amazon KiroCrew < 0.8.0（修复于 0.8.0）",
+      "exploit_conditions": "1. 部署 KiroCrew < 0.8.0 网关；\n2. 攻击者通过恶意构造内容绕过工作流脚本沙箱禁用输入列表在网关宿主机上执行命令。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 KiroCrew 部署版本是否低于 0.8.0；\n2. 互联网暴露面核查：核查 KiroCrew 网关端口是否对外部或不可信数据源开放；\n3. 入侵日志与 IOC 排查：审计 KiroCrew 网关进程异常系统调用及工作流脚本执行异常子进程，升级后轮换仪表板签名密钥与凭据。",
+      "summary": "Amazon KiroCrew 0.8.0 之前版本的工作流脚本沙箱黑名单校验不完整（CVSS 9.6），未认证远程攻击者可构造特定输入突破沙箱并以网关运行账号权限执行任意命令。",
+      "remediation": "立即升级至 Amazon KiroCrew 0.8.0 或更高版本，并按照官方指引轮换仪表板 Token 签名密钥与所有配置凭据。",
+      "mitigation": "暂无法升级时，严格限制 KiroCrew 网关仅处理受信任内部数据源并隔离在受控容器/内网环境。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-149931",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-149931"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "Amazon KiroCrew 发布 0.8.0 修复沙箱逃逸 RCE 漏洞",
+          "detail": "确认修复版本 0.8.0 及升级后轮换签名密钥与凭据要求。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-149931"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149818",
+      "title": "Google gRPC Python (grpcio) AsyncIO 服务端 UAF 远程代码执行与 DoS 漏洞",
+      "vendor": "Google",
+      "product": "gRPC Python (grpcio)",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "grpcio >= 1.84.0, < 1.84.5；grpcio >= 1.85.0, < 1.85.5；grpcio >= 1.86.0, < 1.86.1",
+      "exploit_conditions": "1. Python 服务端基于 grpcio 1.84.x–1.86.0 的 grpc.aio AsyncIO 服务端运行；\n2. 攻击者发送 :path HTTP/2 请求头包含非有效 UTF-8 字节的请求在服务端校验前触发释放后重用。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描 Python 微服务与 AI 网关依赖中 grpcio 版本是否命中 1.84.0–1.84.4、1.85.0–1.85.4 或 1.86.0；\n2. 互联网暴露面核查：核查直接暴露 gRPC HTTP/2 端口的 grpc.aio 服务；\n3. 入侵日志与 IOC 排查：排查 Python 服务段错误（SIGSEGV）崩溃重启、异常未捕获异常日志及异常进程内存行为。",
+      "summary": "Google gRPC Python（grpcio）AsyncIO 服务端（grpc.aio）存在释放后重用（UAF）与未捕获异常缺陷（CVSS 9.2）。可连接服务端的远程攻击者发送含非法 UTF-8 `:path` HTTP/2 头的请求即可触发拒绝服务崩溃或在注册方法的服务上导致内存破坏与 RCE。",
+      "remediation": "立即将 grpcio 升级至 1.84.5、1.85.5 或 1.86.1 及以上安全版本。",
+      "mitigation": "暂无法升级时，在前端 Envoy/Nginx gRPC 网关开启严格 HTTP/2 协议与 UTF-8 `:path` 校验，拦截非法请求。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-149818",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-149818"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "gRPC Python (grpcio) 发布 1.84.5 / 1.85.5 / 1.86.1 修复 AsyncIO RCE",
+          "detail": "确认受影响版本区间及网关 HTTP/2 校验缓解措施。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-149818"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-122002",
+      "title": "Kong Mesh 全局控制平面 KDS 连接越权签发管理员 Token 漏洞",
+      "vendor": "Kong Inc.",
+      "product": "Kong Mesh",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "Kong Mesh >= 2.11.0, < 2.11.20；Kong Mesh >= 2.13.0, < 2.13.12；Kong Mesh >= 2.14.0, < 2.14.7",
+      "exploit_conditions": "1. 多区域部署受影响版本 Kong Mesh 全局控制平面；\n2. 攻击者具备建立 KDS 连接的客户端接入能力。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Kong Mesh 控制平面版本是否低于 2.11.20 / 2.13.12 / 2.14.7；\n2. 互联网暴露面核查：核查 KDS 端口（默认 5685）是否启用 mTLS 双向认证及仅限区域控制平面白名单访问；\n3. 入侵日志与 IOC 排查：审计控制平面中未知 API Token 签名密钥写入记录及异常管理员 Token 签发使用行为。",
+      "summary": "Kong Mesh 全局控制平面存在授权缺失缺陷（CVSS 9.3），可发起 KDS 连接的客户端能够越权安装 API Token 签名密钥并签发该控制平面的管理员令牌。",
+      "remediation": "立即将 Kong Mesh 升级至 2.11.20、2.13.12、2.14.7 或更高安全版本，并核查轮换控制平面签名密钥。",
+      "mitigation": "暂无法升级时，在 KDS 接口强制启用双向 mTLS 证书鉴权并严格限制 KDS 端口网络访问源。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-122002",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-122002"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "Kong Mesh 发布安全更新修复 KDS 管理员 Token 签发越权漏洞",
+          "detail": "确认修复版本 2.11.20 / 2.13.12 / 2.14.7 及 KDS mTLS 加固要求。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-122002"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-122034",
+      "title": "Kong Mesh Envoy 管理检查 SSRF 泄露控制平面引导管理员令牌漏洞",
+      "vendor": "Kong Inc.",
+      "product": "Kong Mesh",
+      "severity": "CRITICAL",
+      "cvss": 9.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "Kong Mesh >= 2.11.0, < 2.11.20；Kong Mesh >= 2.13.0, < 2.13.12；Kong Mesh >= 2.14.0, < 2.14.7；Kong Mesh >= 3.0.0, < 3.0.1",
+      "exploit_conditions": "1. 部署受影响版本的 Kong Mesh；\n2. 攻击者已控制一个已接入网格的数据平面（dataplane）节点。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点 Kong Mesh 控制平面版本是否低于 2.11.20 / 2.13.12 / 2.14.7 / 3.0.1；\n2. 互联网暴露面核查：核查控制平面管理接口及数据平面侧 Envoy admin 通信路径；\n3. 入侵日志与 IOC 排查：审计控制平面 bootstrap 管理员令牌访问与签发记录及数据平面异常 Envoy admin 查询请求。",
+      "summary": "Kong Mesh 数据平面 Envoy 管理检查存在服务端请求伪造（SSRF）漏洞（CVSS 9.0），控制已连接数据平面的攻击者可借此窃取控制平面的引导管理员令牌（bootstrap admin token）。",
+      "remediation": "立即升级至 Kong Mesh 2.11.20、2.13.12、2.14.7 或 3.0.1 及以上安全版本，并轮换控制平面引导管理员令牌。",
+      "mitigation": "暂无法升级时，严格管控数据平面节点权限并限制对控制平面管理接口的网络可达性。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-122034",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-122034"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "Kong Mesh 修复 Envoy 管理检查 SSRF 漏洞（含 3.0.1）",
+          "detail": "确认修复版本与引导管理员令牌轮换建议。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-122034"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-150681",
+      "title": "Incus Profile 重命名竞态条件绕过项目限制致宿主机 Root 命令执行漏洞",
+      "vendor": "LXC",
+      "product": "Incus",
+      "severity": "CRITICAL",
+      "cvss": 9.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "Incus < 7.7.0（修复于 7.7.0）",
+      "exploit_conditions": "1. 容器宿主机运行 Incus < 7.7.0；\n2. 受限项目用户并发调用 Profile 重命名与 PUT/PATCH 更新请求触发竞态条件注入 raw.lxc 配置。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 Incus 节点版本是否低于 7.7.0；\n2. 互联网暴露面核查：核查 Incus 8443 API 访问权限与多租户受限项目授权范围；\n3. 入侵日志与 IOC 排查：审计 Incus API 日志中异常并发 Profile 重命名请求及实例配置中的非预期 raw.lxc 键值。",
+      "summary": "Incus 7.7.0 之前版本的 AllowProfileUpdate 与 allowInstanceUpdate 存在 Profile 重命名竞态条件漏洞（CVSS 9.0），受限项目用户可绕过项目限制写入被禁用的 raw.lxc 配置键，从而在宿主机以 root 权限执行命令或使守护进程崩溃。",
+      "remediation": "立即将 Incus 升级至 7.7.0 或更高安全版本。",
+      "mitigation": "暂无法升级时，收回非受信受限项目用户的 Profile 创建与重命名权限。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-150681",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-150681"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "Incus 7.7.0 修复 Profile 重命名竞态条件项目限制绕过漏洞",
+          "detail": "确认受影响版本 < 7.7.0（修复于 7.7.0）及权限收敛措施。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-150681"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-93834",
+      "title": "QEMU-KVM 9pfs Tlcreate/Twalk 竞态条件释放后重用虚拟机逃逸漏洞（公开 PoC）",
+      "vendor": "Red Hat / QEMU",
+      "product": "qemu-kvm",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "LOCAL",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "QEMU / Red Hat Enterprise Linux 10 qemu-kvm 受影响构建（含 9pfs 共享文件系统）",
+      "exploit_conditions": "1. 宿主机 QEMU-KVM 虚拟机配置了 9pfs（virtfs）共享目录；\n2. 客户机内恶意用户并发发起 Tlcreate 与 Twalk 请求触发 UAF 绕过目录限制。",
+      "detection_and_hunting": "1. 受影响资产排查：核查虚拟化宿主机 qemu-kvm 版本及是否挂载 9pfs/virtfs 共享目录；\n2. 互联网暴露面核查：评估多租户云主机或容器虚拟化环境中客机使用 9pfs 的必要性；\n3. 入侵日志与 IOC 排查：监控宿主机 qemu-kvm 进程异常崩溃或越界读写共享目录之外宿主机文件的行为。",
+      "summary": "QEMU 9pfs 子系统在处理并发 Tlcreate 与 Twalk 请求时存在主线程与工作线程间的释放后重用（UAF）竞态条件，恶意虚拟机客户机用户可构造包含陈旧堆数据的 fid 路径逃逸共享目录边界并读写宿主机文件乃至逃逸虚拟机，已出现公开 PoC。",
+      "remediation": "关注 Red Hat 及上游 QEMU 安全更新并及时升级 qemu-kvm 软件包。",
+      "mitigation": "暂无法升级时，避免在多租户或不可信虚拟机环境中启用 9pfs（virtfs）共享文件系统（可改用 virtio-fs 或独立网络存储）。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-93834",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-93834"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 QEMU-KVM 9pfs 逃逸公开 PoC 研判",
+          "detail": "补全三段式排查路径及禁用不可信租户 9pfs 缓解策略。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-93834"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149647",
+      "title": "Symfony PSR-7 Bridge # 片段查询串绕过 UriSigner 与 HttpCache 投毒漏洞",
+      "vendor": "Symfony",
+      "product": "symfony/psr-http-message-bridge",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "symfony/psr-http-message-bridge < 6.4.53；>= 7.0.0, < 7.4.27；>= 8.0.0, < 8.1.15；>= 8.2.0, < 8.2.2（含对应 symfony/symfony）",
+      "exploit_conditions": "1. Symfony 应用部署在 RoadRunner/Nginx/Caddy/Traefik 后方并使用 PSR-7 Bridge；\n2. 攻击者在请求目标中注入 `#` 导致 URI QUERY_STRING 与解析后的查询参数不一致。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描 PHP 项目 composer.lock 中 symfony/psr-http-message-bridge 与 symfony/symfony 版本；\n2. 互联网暴露面核查：检查前方反代（Nginx/Caddy/Traefik）是否原样转发包含未编码 `#` 的请求目标；\n3. 入侵日志与 IOC 排查：审计访问日志中请求行包含原始 `#` 字符及 HttpCache 异常缓存投毒记录。",
+      "summary": "Symfony PSR-7 Bridge 在处理 RoadRunner/Nginx/Caddy/Traefik 转发的含 `#` 请求目标时会导致 HttpFoundationFactory 生成的 QUERY_STRING 与参数包不同步，攻击者可借此绕过 UriSigner 签名校验并对 HttpCache 实施缓存投毒（CVSS 9.2）。",
+      "remediation": "立即升级 symfony/psr-http-message-bridge 与 symfony/symfony 至 6.4.53、7.4.27、8.1.15 或 8.2.2 及以上安全版本。",
+      "mitigation": "暂无法升级时，在前端反向代理拒绝请求路径与查询串中携带原始 `#` 字符的 HTTP 请求。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-149647",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-149647"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "Symfony 发布安全更新修复 PSR-7 Bridge UriSigner 绕过与缓存投毒",
+          "detail": "确认修复版本 6.4.53 / 7.4.27 / 8.1.15 / 8.2.2。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-149647"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149052",
+      "title": "Apache Airflow Google Provider BigQueryToMySqlOperator 双重 Jinja 渲染 RCE 漏洞",
+      "vendor": "Apache Software Foundation",
+      "product": "Apache Airflow Google Provider",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "apache-airflow-providers-google >= 10.14.0, < 23.1.0（修复于 23.1.0）",
+      "exploit_conditions": "1. Airflow 使用受影响版本的 Google Provider 且 DAG 中 BigQueryToMySqlOperator 接收可控参数；\n2. 攻击者具备触发 DAG 并传入 Dag param 或运行配置的能力。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 Airflow Worker/Scheduler 环境中 apache-airflow-providers-google 包版本是否低于 23.1.0；\n2. 互联网暴露面核查：核查 Airflow Webserver 授权策略与 DAG 触发权限边界；\n3. 入侵日志与 IOC 排查：审计 DAG 运行参数中含 `{{ }}` Jinja 注入载荷的触发记录及 Worker 异常子进程或连接凭据外泄行为。",
+      "summary": "Apache Airflow Google Provider 的 BigQueryToMySqlOperator 对 dataset_id 与 table_id 模板字段进行了两次 Jinja 渲染（CVSS 9.8），可触发 DAG 的用户可通过可控参数在 Worker 节点执行任意代码并窃取全部连接凭据。",
+      "remediation": "立即将 apache-airflow-providers-google 升级至 23.1.0 或更高安全版本。",
+      "mitigation": "暂无法升级时，严格校验传入 BigQueryToMySqlOperator 的 dataset_id 与 table_id 参数禁止包含 Jinja 模板定界符，并收敛 DAG 触发权限。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-149052",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-149052"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "Apache Airflow Google Provider 发布 23.1.0 修复 Jinja 注入 RCE",
+          "detail": "确认修复版本 23.1.0 及三段式排查要点。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-149052"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2021-42013",
+      "title": "Apache HTTP Server 2.4.49/2.4.50 路径穿越与远程代码执行漏洞（Nuclei 公开模板）",
+      "vendor": "Apache",
+      "product": "HTTP Server",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Apache HTTP Server 2.4.49、2.4.50（修复于 2.4.51）",
+      "exploit_conditions": "1. 目标服务器仍运行 Apache HTTP Server 2.4.49 或 2.4.50；\n2. 文档根目录外未配置 require all denied（若启用 mod_cgi 可直接 RCE）。",
+      "detection_and_hunting": "1. 受影响资产排查：排查全网遗留 Web 服务器是否存在 Apache 2.4.49 / 2.4.50；\n2. 互联网暴露面核查：检查公网与内网暴露的遗留 Apache 服务；\n3. 入侵日志与 IOC 排查：审计访问日志中含 `.%%32%65` 或 `.%2e` 路径遍历序列请求及 `/cgi-bin/` 异常执行记录。",
+      "summary": "Apache HTTP Server 2.4.49 与 2.4.50 的路径规范化逻辑存在缺陷（CVSS 9.8），可绕过目录限制读取任意文件并在开启 CGI 时实现远程代码执行。Nuclei Templates 收录了最新 HTTP 检测模板。",
+      "remediation": "立即将 Apache HTTP Server 升级至 2.4.51 及以上（推荐最新 2.4.60+ 安全版本）。",
+      "mitigation": "暂无法升级时，在配置中显式设置 `<Directory /> Require all denied </Directory>` 并关闭非必要 CGI 模块。",
+      "official_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2021/CVE-2021-42013.yaml",
+      "references": [
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2021/CVE-2021-42013.yaml"
+      ],
+      "published_date": "2021-10-07",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Apache 2.4.49/2.4.50 厂商元数据与排查基线",
+          "detail": "补全厂商/产品字段及 Nuclei 公开检测模板跟踪信息。",
+          "source_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2021/CVE-2021-42013.yaml"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2021-45046",
+      "title": "Apache Log4j2 Thread Context Map 消息查找远程代码执行漏洞（Nuclei 公开模板）",
+      "vendor": "Apache",
+      "product": "Log4j2",
+      "severity": "CRITICAL",
+      "cvss": 9.0,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Apache Log4j2 >= 2.0-beta9, <= 2.15.0（修复于 2.16.0 / 2.12.2）",
+      "exploit_conditions": "1. Java 应用依赖 Log4j2 2.15.0 及更早版本且日志模式配置使用上下文查找（如 `${ctx:loginId}`）；\n2. 攻击者通过网络输入可控 Thread Context 数据触发 JNDI 远程代码执行。",
+      "detection_and_hunting": "1. 受影响资产排查：使用 SCA/SBOM 扫描全网 Java 应用与容器镜像中 log4j-core 版本是否低于 2.16.0；\n2. 互联网暴露面核查：核查对外暴露 Java Web/API 服务及边界 WAF JNDI 拦截规则；\n3. 入侵日志与 IOC 排查：审计日志与出向网络中含 `${jndi:`、`${ctx:` 载荷的请求及可疑 LDAP/RMI 外连。",
+      "summary": "Apache Log4j2 2.15.0 对 JNDI 的修复不完整，在特定非默认日志配置下仍可通过 Thread Context Map 查找构造恶意输入触发拒绝服务或远程代码执行（CVSS 9.0）。Nuclei Templates 更新收录 HTTP 检测模板。",
+      "remediation": "立即将 Apache Log4j2 升级至 2.17.1 及以上安全版本。",
+      "mitigation": "暂无法升级时，从 classpath 移除 `JndiLookup.class` 并阻断服务器出向 LDAP/RMI/DNS 异常连接。",
+      "official_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2021/CVE-2021-45046.yaml",
+      "references": [
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2021/CVE-2021-45046.yaml"
+      ],
+      "published_date": "2021-12-14",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Apache Log4j2 元数据与三段式排查基线",
+          "detail": "补全厂商/产品与受影响版本区间（2.0-beta9–2.15.0）。",
+          "source_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2021/CVE-2021-45046.yaml"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2023-3533",
+      "title": "Chamilo LMS wsConvertPpt 未认证路径遍历任意文件写入漏洞（Nuclei 公开模板）",
+      "vendor": "Chamilo",
+      "product": "Chamilo LMS",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Chamilo LMS <= 1.11.20",
+      "exploit_conditions": "1. 部署 Chamilo LMS <= 1.11.20；\n2. /main/webservices/additional_webservices.php SOAP Web 服务对未认证网络请求可达。",
+      "detection_and_hunting": "1. 受影响资产排查：核查教学/培训平台部署的 Chamilo LMS 版本是否 <= 1.11.20；\n2. 互联网暴露面核查：检查 /main/webservices/additional_webservices.php 是否对外网开放；\n3. 入侵日志与 IOC 排查：审计访问日志中针对 wsConvertPpt 的 SOAP POST 请求，并检查 Web 目录是否出现新增可疑 PHP WebShell。",
+      "summary": "Chamilo LMS 1.11.20 及之前版本暴露的 /main/webservices/additional_webservices.php SOAP 接口（wsConvertPpt）未过滤 file_name 参数中的 `../`，未认证远程攻击者可任意写入 PHP 文件实现 RCE（CVSS 9.8），Nuclei Templates 已收录检测模板。",
+      "remediation": "立即将 Chamilo LMS 升级至官方最新安全修复版本（> 1.11.20）。",
+      "mitigation": "暂无法升级时，在 Web 服务器/WAF 直接拦截外部访问 /main/webservices/additional_webservices.php。",
+      "official_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2023/CVE-2023-3533.yaml",
+      "references": [
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2023/CVE-2023-3533.yaml"
+      ],
+      "published_date": "2023-07-12",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Chamilo LMS 元数据与 Web 服务阻断策略",
+          "detail": "确认受影响版本 <= 1.11.20 及 Nuclei 公开模板。",
+          "source_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2023/CVE-2023-3533.yaml"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-73689",
+      "title": "ICTBroadcast response.php Webhook 未认证 SQL 注入漏洞（公开 PoC）",
+      "vendor": "ICT Innovations",
+      "product": "ICTBroadcast",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "ICTBroadcast < 7.3.01（修复于 7.3.01）",
+      "exploit_conditions": "1. 部署 ICTBroadcast < 7.3.01；\n2. response.php 回调接口可被外部访问，攻击者可自行构造伪造 MD5 token 后通过 sid 参数注入 SQL。",
+      "detection_and_hunting": "1. 受影响资产排查：核查通信平台 ICTBroadcast 版本是否低于 7.3.01；\n2. 互联网暴露面核查：核查 response.php 回调端点暴露范围与源 IP 限制；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中针对 response.php 的异常 sid 参数 SQL 载荷及数据库异常读取记录。",
+      "summary": "ICTBroadcast 7.3.01 之前版本的 response.php Webhook 仅依赖可由请求参数自行计算的 MD5 令牌校验，未认证攻击者伪造令牌后可通过 sid 参数触发 SQL 注入读写数据库（CVSS 9.3），已出现公开 PoC。",
+      "remediation": "立即将 ICTBroadcast 升级至 7.3.01 或更高安全版本。",
+      "mitigation": "暂无法升级时，通过防火墙仅放行受信任电信/短信网关回源 IP 访问 response.php，并启用 WAF SQL 注入防护。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-73689",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-73689"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 ICTBroadcast（< 7.3.01）未认证 SQLi 梳理",
+          "detail": "补全三段式排查要点与 Webhook 回源白名单缓解方案。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-73689"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-73690",
+      "title": "ICTBroadcast node.php / trunk.php eval() PHP 代码注入漏洞（公开 PoC）",
+      "vendor": "ICT Innovations",
+      "product": "ICTBroadcast",
+      "severity": "HIGH",
+      "cvss": 8.6,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "ICTBroadcast < 7.3.01（修复于 7.3.01）",
+      "exploit_conditions": "1. 部署 ICTBroadcast < 7.3.01；\n2. 攻击者持有管理员认证权限（或结合未认证绕过链）提交恶意 gateway_flag/server_flag/service_flag 参数。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 ICTBroadcast 版本是否低于 7.3.01；\n2. 互联网暴露面核查：核查 ICTBroadcast 管理后台是否仅限管理网段访问；\n3. 入侵日志与 IOC 排查：审计 node.php 与 trunk.php 请求日志中异常非数字参数及 Web 目录新增后门文件。",
+      "summary": "ICTBroadcast 7.3.01 之前版本的 node.php 与 trunk.php 将 flag 参数直接拼接传入 eval() 执行（CVSS 8.6），可导致任意 PHP 代码执行，已出现公开 PoC。",
+      "remediation": "立即将 ICTBroadcast 升级至 7.3.01 或更高安全版本。",
+      "mitigation": "暂无法升级时，严格限制管理控制台仅允许管理员内网/VPN 访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-73690",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-73690"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 ICTBroadcast node.php/trunk.php PHP 代码注入梳理",
+          "detail": "确认受影响版本 < 7.3.01 与管理面隔离要求。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-73690"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-73691",
+      "title": "ICTBroadcast log.php campaign_id 操作系统命令注入漏洞（公开 PoC）",
+      "vendor": "ICT Innovations",
+      "product": "ICTBroadcast",
+      "severity": "HIGH",
+      "cvss": 8.6,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "ICTBroadcast < 7.3.01（修复于 7.3.01）",
+      "exploit_conditions": "1. 部署 ICTBroadcast < 7.3.01；\n2. 已认证管理员调用 log.php?action=campaign_view 并传入含命令分隔符的 campaign_id。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 ICTBroadcast 版本是否低于 7.3.01；\n2. 互联网暴露面核查：核查后台管理接口网络暴露范围；\n3. 入侵日志与 IOC 排查：审计 log.php 访问日志及主机异常 shell_exec 子进程记录。",
+      "summary": "ICTBroadcast 7.3.01 之前版本的 log.php 将未过滤的 campaign_id 参数直接拼接至 shell_exec() 执行并返回输出（CVSS 8.6），可被用于执行任意系统命令，已出现公开 PoC。",
+      "remediation": "立即将 ICTBroadcast 升级至 7.3.01 或更高安全版本。",
+      "mitigation": "暂无法升级时，严格限制管理控制台仅允许管理员专网访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-73691",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-73691"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 ICTBroadcast log.php OS 命令注入梳理",
+          "detail": "确认受影响版本 < 7.3.01 与三段式排查要点。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-73691"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-150516",
+      "title": "Hacdias WebDAV 路径规则遮蔽授权绕过漏洞（公开 PoC）",
+      "vendor": "hacdias",
+      "product": "WebDAV",
+      "severity": "HIGH",
+      "cvss": 8.6,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "hacdias/webdav >= 5.14.2, < 5.15.1（修复于 5.15.1）",
+      "exploit_conditions": "1. 使用 hacdias/webdav 5.14.2 至 5.15.1 之前版本；\n2. 存在父路径宽松规则与子路径拒绝规则（如 /data/ 与 /data/secret）。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 Go WebDAV 文件服务版本号是否处于 5.14.2–5.15.0；\n2. 互联网暴露面核查：核查 WebDAV 服务公网暴露情况与无认证访问策略；\n3. 入侵日志与 IOC 排查：审计 WebDAV MOVE/COPY/DELETE/PROPFIND 访问受限集合路径的异常记录。",
+      "summary": "Hacdias WebDAV 5.14.2 至 5.15.1 之前版本的 UserPermissions.allowedAt() 对裸集合请求错误套用更宽泛的父路径权限规则（CVSS 8.6），攻击者可借此读取或删除受保护目录下的文件，已出现公开 PoC。",
+      "remediation": "立即将 hacdias/webdav 升级至 5.15.1 或更高安全版本。",
+      "mitigation": "暂无法升级时，禁用匿名/无用户拦截配置或在前端反向代理按精确路径规则阻断受限目录的 WebDAV 方法。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-150516",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-150516"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Hacdias WebDAV 授权绕过（< 5.15.1）梳理",
+          "detail": "确认受影响版本 5.14.2–< 5.15.1 及反向代理路径阻断缓解策略。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-150516"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-152628",
+      "title": "Pangolin 本地站点目标 SSRF 暴露内部 Traefik API 与网关令牌漏洞（公开 PoC）",
+      "vendor": "fosrl",
+      "product": "Pangolin",
+      "severity": "HIGH",
+      "cvss": 8.5,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Pangolin < 1.27.2（修复于 1.27.2）",
+      "exploit_conditions": "1. 部署多租户隧道/反向代理管理平台 Pangolin < 1.27.2；\n2. 组织管理员用户可创建指向本机回环或内网端口的 Local Site Target。",
+      "detection_and_hunting": "1. 受影响资产排查：核查部署的 Pangolin 版本是否低于 1.27.2；\n2. 互联网暴露面核查：核查 Pangolin 控制面注册与组织创建权限开放范围；\n3. 入侵日志与 IOC 排查：审计平台站点配置中指向 127.0.0.1/localhost 或 traefik-config 内部端口的记录及异常 AI 网关令牌使用。",
+      "summary": "Pangolin 1.27.2 之前版本允许组织管理员创建指向内部端口的本地站点，通过 Traefik 暴露未认证的 traefik-config 路由从而窃取其他组织路由数据与 AI 网关信任令牌（CVSS 8.5），已出现公开 PoC。",
+      "remediation": "立即将 Pangolin 升级至 1.27.2 或更高安全版本并轮换已存储的 AI 网关信任令牌。",
+      "mitigation": "暂无法升级时，关闭公开自助组织注册并禁止非全局管理员配置本地回环站点目标。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-152628",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-152628"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Pangolin SSRF（< 1.27.2）排查与令牌轮换提示",
+          "detail": "确认受影响版本 < 1.27.2 与三段式排查要点。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-152628"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149782",
+      "title": "APScheduler 持久化任务存储 pickle 不安全反序列化 RCE 漏洞（公开 PoC）",
+      "vendor": "agronholm",
+      "product": "APScheduler",
+      "severity": "HIGH",
+      "cvss": 8.6,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "APScheduler >= 3.0.0, <= 3.11.3",
+      "exploit_conditions": "1. Python 服务使用 APScheduler 3.0.0–3.11.3 且启用了持久化 JobStore（如 Redis/SQLAlchemy/MongoDB）；\n2. 攻击者具备向后端任务存储写入或篡改 job_state 二进制记录的权限。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描 Python 服务依赖中 APScheduler 版本是否处于 3.0.0–3.11.3 及是否使用外部持久 JobStore；\n2. 互联网暴露面核查：核查 Redis/DB 等 JobStore 后端的网络访问控制与认证强度；\n3. 入侵日志与 IOC 排查：审计 Redis/DB 任务表中的异常 job_state 写入及调度器进程异常子进程拉起记录。",
+      "summary": "APScheduler 3.0.0 至 3.11.3 在 `_reconstitute_job()` 中未经完整性校验直接对持久化任务存储里的 `job_state` 字节执行 `pickle.loads()`，可写入任务后端的攻击者可在调度器进程执行任意 Python 代码（CVSS 8.6），已出现公开 PoC。",
+      "remediation": "立即升级 APScheduler 至官方安全修复版本（或升级至 4.x 安全分支并启用安全序列化方案）。",
+      "mitigation": "暂无法升级时，严格通过网络隔离与强认证保护 Redis/数据库等 JobStore 后端，严禁对非受信任组件开放写入权限。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-149782",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-149782"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 APScheduler pickle 反序列化 RCE 排查基线",
+          "detail": "确认受影响版本 3.0.0–3.11.3 与 JobStore 后端隔离加固策略。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-149782"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-85275",
+      "title": "Hashview 字典与规则文件名 OS 命令注入远程代码执行漏洞（公开 PoC）",
+      "vendor": "Hashview",
+      "product": "Hashview",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Hashview < 0.8.3（修复于 0.8.3）",
+      "exploit_conditions": "1. 部署 Hashview < 0.8.3；\n2. 已认证攻击者上传含恶意路径与 shell 元字符文件名的字典/规则文件后触发下载接口。",
+      "detection_and_hunting": "1. 受影响资产排查：核查安全测试环境内 Hashview 版本是否低于 0.8.3；\n2. 互联网暴露面核查：确保 Hashview 密码审计平台未暴露于公网；\n3. 入侵日志与 IOC 排查：审计 `/v1/wordlists/` 与 `/v1/rules/` 请求日志中含 shell 命令替换符号的文件名记录。",
+      "summary": "Hashview 0.8.3 之前版本在上传与下载字典/规则文件时直接将攻击者可控文件名拼接进 `os.system` 调用（CVSS 8.7），已认证用户可实现远程命令执行，已出现公开 PoC。",
+      "remediation": "立即将 Hashview 升级至 0.8.3 或更高安全版本。",
+      "mitigation": "暂无法升级时，严格限制 Hashview 仅限内网授权安全人员通过 VPN 访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-85275",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-85275"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 Hashview < 0.8.3 命令注入排查基线",
+          "detail": "确认受影响版本 < 0.8.3 与内网访问控制建议。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-85275"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-148901",
+      "title": "OpenEMR Standard REST Document API 授权缺失越权访问病历漏洞（公开 PoC）",
+      "vendor": "OpenEMR",
+      "product": "OpenEMR",
+      "severity": "HIGH",
+      "cvss": 8.6,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "OpenEMR < 8.6.0（修复于 8.6.0）",
+      "exploit_conditions": "1. 部署 OpenEMR < 8.6.0；\n2. 持有含 patients/docs 作用域 Bearer Token 的用户可跨授权范围读写其他患者文档。",
+      "detection_and_hunting": "1. 受影响资产排查：核查医疗信息系统 OpenEMR 版本是否低于 8.6.0；\n2. 互联网暴露面核查：核查 OpenEMR REST API 暴露范围与 OAuth 客户端授权清单；\n3. 入侵日志与 IOC 排查：审计 API 访问日志中异常批量遍历或上传患者文档记录。",
+      "summary": "OpenEMR 8.6.0 之前版本的 Standard REST Document API 缺失患者组权限校验（CVSS 8.6），持有普通文档接口令牌的 API 客户端可越权列举、下载或注入受限病历文件，已出现公开 PoC。",
+      "remediation": "立即将 OpenEMR 升级至 8.6.0 或更高安全版本。",
+      "mitigation": "暂无法升级时，收回非必要 OAuth 客户端的 patients/docs 接口作用域权限。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-148901",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-148901"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 OpenEMR REST Document API 越权排查基线",
+          "detail": "确认受影响版本 < 8.6.0 与 OAuth 权限收敛方案。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-148901"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-150650",
+      "title": "openIMIS reportbro/preview key 参数路径遍历任意文件读取漏洞（公开 PoC）",
+      "vendor": "openIMIS",
+      "product": "openIMIS",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "openIMIS < 26.10.2；openimis-be-report < 1.8.1",
+      "exploit_conditions": "1. 部署 openIMIS < 26.10.2 或 openimis-be-report < 1.8.1；\n2. 攻击者向 reportbro/preview 端点传递包含绝对路径或 `..` 的 key 参数。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 openIMIS 及 openimis-be-report 模块版本是否低于 26.10.2 / 1.8.1；\n2. 互联网暴露面核查：核查 reportbro/preview 端点对外部网络的可达性；\n3. 入侵日志与 IOC 排查：审计访问日志中针对 reportbro/preview 的异常 key=/proc/self/environ 或 `../` 读取请求。",
+      "summary": "openIMIS 26.10.2 与 openimis-be-report 1.8.1 之前版本的 reportbro/preview 端点存在路径遍历漏洞（CVSS 8.7），在 1.8.0 之前版本更可未认证读取 `/proc/self/environ` 等敏感文件获取数据库与缓存凭据，已出现公开 PoC。",
+      "remediation": "立即升级 openIMIS 至 26.10.2+ 且 openimis-be-report 至 1.8.1+，并轮换可能已泄露的数据库与缓存凭据。",
+      "mitigation": "暂无法升级时，在 WAF 或反向代理拦截请求参数 key 中包含 `/`、`\\` 或 `..` 的 reportbro/preview 请求。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-150650",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-150650"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 openIMIS reportbro 路径遍历排查基线",
+          "detail": "确认修复版本 26.10.2 / 1.8.1 及环境变量凭据轮换建议。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-150650"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-150705",
+      "title": "goshs ?bulk 批量下载 ACL Fail-Open 授权绕过漏洞（公开 PoC）",
+      "vendor": "goshs-labs",
+      "product": "goshs",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "goshs >= 2.1.1, <= 2.1.9",
+      "exploit_conditions": "1. 文件服务器运行 goshs 2.1.1 至 2.1.9；\n2. 目录下 .goshs ACL 文件不可读或格式异常且启用 ?bulk ZIP 下载。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点临时文件共享与内网环境运行的 goshs 二进制版本是否处于 2.1.1–2.1.9；\n2. 互联网暴露面核查：检查 goshs 是否违规暴露于公网或非受信网段；\n3. 入侵日志与 IOC 排查：审计访问日志中异常携带 `?bulk` 参数的 ZIP 打包下载请求。",
+      "summary": "goshs 2.1.1 至 2.1.9 版本的 bulkDownload 处理逻辑在 `.goshs` ACL 文件读取失败时呈现 Fail-Open 放行行为（CVSS 8.7），未认证攻击者可通过 `?bulk` 打包下载受 ACL 保护的敏感文件，已出现公开 PoC。",
+      "remediation": "立即升级 goshs 至 2.1.9 之后的安全修复版本。",
+      "mitigation": "暂无法升级时，严格检查并修复 .goshs 文件权限与语法，并在不使用时立即关闭 goshs 文件服务。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-150705",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-150705"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 goshs ?bulk 授权绕过排查基线",
+          "detail": "确认受影响版本 2.1.1–2.1.9 及暴露面收敛措施。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-150705"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151919",
+      "title": "BaaRai ARTEX 自定义命令工具模板 Shell 注入漏洞（公开 PoC）",
+      "vendor": "BaaRai",
+      "product": "ARTEX",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "BaaRai ARTEX < 0.7.1（修复于 0.7.1）",
+      "exploit_conditions": "1. 部署 BaaRai ARTEX < 0.7.1；\n2. 已认证攻击者向自定义工具测试接口提交含二次占位符的参数突破单引号转义。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 BaaRai ARTEX 版本是否低于 0.7.1；\n2. 互联网暴露面核查：确保 ARTEX 控制台不直接对公网开放；\n3. 入侵日志与 IOC 排查：审计 customtool 测试接口请求及容器内部异常 shell 进程。",
+      "summary": "BaaRai ARTEX 0.7.1 之前版本的 server/customtool.go renderTemplate() 在多轮占位符替换时可破坏单引号转义（CVSS 8.8），已认证攻击者可执行任意 Shell 命令，已出现公开 PoC。",
+      "remediation": "立即将 BaaRai ARTEX 升级至 0.7.2 及以上最新安全版本。",
+      "mitigation": "暂无法升级时，停用非受信任用户的自定义命令工具测试权限并将控制台隔离至内网。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151919",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151919"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 BaaRai ARTEX < 0.7.1 Shell 注入排查基线",
+          "detail": "确认修复版本与权限隔离策略。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151919"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151885",
+      "title": "BaaRai ARTEX 流量 SQLite 索引全局可读导致凭据泄露漏洞（公开 PoC）",
+      "vendor": "BaaRai",
+      "product": "ARTEX",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "BaaRai ARTEX < 0.7.2（修复于 0.7.2）",
+      "exploit_conditions": "1. 部署 BaaRai ARTEX < 0.7.2；\n2. 宿主机或容器内非特权进程（含被提示词注入的 Agent）直接读取 0644 权限的 index.sqlite。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 BaaRai ARTEX 版本是否低于 0.7.2 及 traffic/_index 目录权限；\n2. 互联网暴露面核查：检查系统是否运行不可信目标扫描或提示注入敏感任务；\n3. 入侵日志与 IOC 排查：审计异常读取 traffic/_index/index.sqlite 文件的进程并轮换可能捕获的 API Key 与 Cookie。",
+      "summary": "BaaRai ARTEX 0.7.2 之前版本以 0755/0644 全局可读权限创建流量索引 SQLite 库（CVSS 8.8），同主机非特权进程或受控 Agent 可直接读取其中明文捕获的 Authorization 头、Cookie 与 API Key，已出现公开 PoC。",
+      "remediation": "立即将 BaaRai ARTEX 升级至 0.7.2 或更高安全版本并收紧历史索引目录权限至 0700/0600。",
+      "mitigation": "暂无法升级时，手动执行 chmod 700/600 限制 traffic/_index 目录及 SQLite 文件仅属主可读。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151885",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151885"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 BaaRai ARTEX < 0.7.2 凭据索引泄露排查基线",
+          "detail": "确认修复版本 0.7.2 与权限加固命令。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151885"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151898",
+      "title": "BaaRai ARTEX Norma Monitor 工具沙箱逃逸远程命令执行漏洞（公开 PoC）",
+      "vendor": "BaaRai",
+      "product": "ARTEX",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "BaaRai ARTEX < 0.7.2（修复于 0.7.2）",
+      "exploit_conditions": "1. 部署 BaaRai ARTEX < 0.7.2；\n2. 攻击者在扫描目标内容中植入间接提示词注入诱导模型调用未沙箱化的 Norma Monitor 工具。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 BaaRai ARTEX 版本是否低于 0.7.2；\n2. 互联网暴露面核查：评估使用 ARTEX 扫描外部不可信网页/目标的隔离边界；\n3. 入侵日志与 IOC 排查：审计面板容器 uid 10001 的异常 Shell 执行与跨任务工作区读写痕迹。",
+      "summary": "BaaRai ARTEX 0.7.2 之前版本可通过被扫描目标中的间接提示词注入诱导模型调用未沙箱化的 Norma Monitor 工具，从而在面板容器内执行 Shell 命令并跨任务窃取凭据（CVSS 8.7），已出现公开 PoC。",
+      "remediation": "立即将 BaaRai ARTEX 升级至 0.7.2 或更高安全版本。",
+      "mitigation": "暂无法升级时，禁用 Norma Monitor 工具权限并对不可信扫描任务实施单任务隔离部署。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151898",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151898"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 BaaRai ARTEX Norma Monitor 沙箱逃逸排查基线",
+          "detail": "确认修复版本 0.7.2 与三段式排查要点。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151898"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151894",
+      "title": "BaaRai ARTEX chatbridge.SafeText 嵌套围栏绕过敏感信息泄露漏洞（公开 PoC）",
+      "vendor": "BaaRai",
+      "product": "ARTEX",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "BaaRai ARTEX < 0.7.2（修复于 0.7.2）",
+      "exploit_conditions": "1. 部署 BaaRai ARTEX < 0.7.2 并启用 Telegram 等外部 ChatBridge；\n2. Agent 输出包含四个及以上反引号或波浪线混合嵌套代码块。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 BaaRai ARTEX 版本是否低于 0.7.2 且是否开启 ChatBridge 推送；\n2. 互联网暴露面核查：核查出向 Telegram ChatBridge 通道敏感信息过滤配置；\n3. 入侵日志与 IOC 排查：审计外发至外部聊天频道的消息历史中是否意外泄露 HTTP 凭据与载荷。",
+      "summary": "BaaRai ARTEX 0.7.2 之前版本的 chatbridge.SafeText 未剔除四反引号或波浪线混合嵌套代码块，可能导致含 HTTP 请求与敏感工具输出的证据泄露至 Telegram 聊天通道（CVSS 8.7），已出现公开 PoC。",
+      "remediation": "立即将 BaaRai ARTEX 升级至 0.7.2 或更高安全版本。",
+      "mitigation": "暂无法升级时，临时停用向外部第三方聊天工具自动转发完整文本报告的功能。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151894",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151894"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 BaaRai ARTEX ChatBridge 信息泄露排查基线",
+          "detail": "确认修复版本 0.7.2 与出向推送降级方案。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151894"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151907",
+      "title": "BaaRai ARTEX 外部 Markdown 图片渲染无限制致凭据外带漏洞（公开 PoC）",
+      "vendor": "BaaRai",
+      "product": "ARTEX",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "BaaRai ARTEX < 0.7.2（修复于 0.7.2）",
+      "exploit_conditions": "1. 部署 BaaRai ARTEX < 0.7.2 且 CSP 缺少 img-src 限制；\n2. 操作员在 Web 看板查看包含恶意注入外部 Markdown 图片语法的报告。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 BaaRai ARTEX 版本是否低于 0.7.2；\n2. 互联网暴露面核查：核查 Web 看板 HTTP 响应头 Content-Security-Policy 配置；\n3. 入侵日志与 IOC 排查：审计历史报告中可疑外部域名 Markdown 图片链接及操作员浏览器异常外联。",
+      "summary": "BaaRai ARTEX 0.7.2 之前版本无限制渲染外部 Markdown 图片且缺少 CSP img-src 策略（CVSS 8.7），恶意站点可通过注入图片语法在操作员查阅报告时外带凭据或会话信息，已出现公开 PoC。",
+      "remediation": "立即将 BaaRai ARTEX 升级至 0.7.2 或更高安全版本。",
+      "mitigation": "暂无法升级时，在反向代理层注入严格 `Content-Security-Policy: img-src 'self' data:` 响应头。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151907",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151907"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 BaaRai ARTEX Markdown CSP 泄露排查基线",
+          "detail": "确认修复版本 0.7.2 与反向代理补充 CSP 头缓解策略。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151907"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-126380",
+      "title": "Vvveb CMS 媒体上传黑名单绕过 PHAR 任意 PHP 代码执行漏洞（Nuclei 公开模板）",
+      "vendor": "Vvveb",
+      "product": "Vvveb CMS",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Vvveb CMS < 1.0.9.0（修复于 1.0.9.0）",
+      "exploit_conditions": "1. 部署 Vvveb CMS < 1.0.9.0；\n2. 持有管理员会话上传伪装 GIF 头部的 .phar 文件至支持解析执行的服务器。",
+      "detection_and_hunting": "1. 受影响资产排查：核查站点 Vvveb CMS 版本是否低于 1.0.9.0；\n2. 互联网暴露面核查：核查后台管理接口是否暴露公网及 Web 服务器对 `.phar` 扩展名执行配置；\n3. 入侵日志与 IOC 排查：检查上传目录内是否存在 `.phar` 文件及异常 PHP 执行日志。",
+      "summary": "Vvveb CMS 1.0.9.0 之前版本媒体上传黑名单存在前导点号拼写错误，已认证管理员可上传带 GIF 文件头的 `.phar` 载荷实现 PHP 代码执行（CVSS 9.1），Nuclei Templates 已收录检测模板。",
+      "remediation": "立即将 Vvveb CMS 升级至 1.0.9.0 或更高安全版本。",
+      "mitigation": "暂无法升级时，在 Nginx/Apache 显式禁止上传目录执行 PHP/PHAR 脚本。",
+      "official_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-126380.yaml",
+      "references": [
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-126380.yaml"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 Vvveb CMS 厂商/产品与上传目录脚本禁用措施",
+          "detail": "确认受影响版本 < 1.0.9.0 及 Nuclei 公开模板。",
+          "source_url": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-126380.yaml"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-101892",
+      "title": "LibreOffice ODF 表单控件配置注入远程代码执行漏洞（公开 PoC）",
+      "vendor": "The Document Foundation",
+      "product": "LibreOffice",
+      "severity": "HIGH",
+      "cvss": 8.5,
+      "attack_vector": "LOCAL",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "LibreOffice 受影响版本（见厂商官方安全通告与 GitHub PoC 追踪）",
+      "exploit_conditions": "1. 办公终端或服务端文档转换服务使用受影响版本 LibreOffice 打开恶意 ODF 文档；\n2. 文档表单控件实例化非表单组件并应用恶意配置参数触发代码执行。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点办公终端及后端文档预览/转 PDF 服务使用的 LibreOffice 版本；\n2. 互联网暴露面核查：核查对外提供 ODF 文档自动转换的后端沙箱隔离措施；\n3. 入侵日志与 IOC 排查：审计 `soffice.bin` 进程异常拉起系统 Shell 或可疑外连活动。",
+      "summary": "LibreOffice 在解析 ODF 文档表单控件时未校验所引用的组件类型，恶意文档可借此实例化任意组件并修改 LibreOffice 配置进而执行任意代码（CVSS 8.5），GitHub 已出现公开 PoC。",
+      "remediation": "立即将 LibreOffice 升级至官方最新安全修复版本。",
+      "mitigation": "暂无法升级时，避免直接打开外部不可信 ODF 文档，服务端文档转换任务应在无网络、只读最小权限容器沙箱中运行。",
+      "official_url": "https://github.com/sickwell/CVE-2026-101892",
+      "references": [
+        "https://github.com/sickwell/CVE-2026-101892"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：补齐 LibreOffice ODF 表单控件 RCE 厂商与排查基线",
+          "detail": "补全厂商/产品信息、GitHub 公开 PoC 研判与文档转换沙箱隔离建议。",
+          "source_url": "https://github.com/sickwell/CVE-2026-101892"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-154158",
+      "title": "DirectAdmin TLS System 操作系统命令注入漏洞",
+      "vendor": "DirectAdmin",
+      "product": "DirectAdmin",
+      "severity": "CRITICAL",
+      "cvss": 9.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "DirectAdmin <= 1.714（修复于 1.715）",
+      "exploit_conditions": "1. 服务器部署 DirectAdmin <= 1.714；\n2. 攻击者通过网络操纵 TLS System 组件参数触发操作系统命令注入。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有主机控制面板 DirectAdmin 版本是否 <= 1.714；\n2. 互联网暴露面核查：核查 DirectAdmin 管理端口（默认 2222）是否暴露公网；\n3. 入侵日志与 IOC 排查：审计 DirectAdmin 操作日志与 TLS 配置接口异常调用及主机异常后台进程。",
+      "summary": "DirectAdmin 1.714 及之前版本的 TLS System 组件存在操作系统命令注入漏洞（CVSS 9.0），攻击者可远程操纵触发命令执行，官方已在 1.715 版本修复。",
+      "remediation": "立即将 DirectAdmin 升级至 1.715 或更高安全版本。",
+      "mitigation": "暂无法升级时，通过防火墙限制 DirectAdmin 2222 管理端口仅允许受信任管理 IP 访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-154158",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-154158"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "DirectAdmin 发布 1.715 修复 TLS System 命令注入漏洞",
+          "detail": "确认受影响版本 <= 1.714（修复于 1.715）及厂商元数据补全。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-154158"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-142108",
+      "title": "M-Files Server LDAP 认证证书校验不当凭据截获漏洞",
+      "vendor": "M-Files Corporation",
+      "product": "M-Files Server",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "M-Files Server < 26.12.18044.8；< 26.8 LTS SR2；< 26.2 LTS SR3；< 25.8 LTS SR6",
+      "exploit_conditions": "1. 部署受影响版本的 M-Files Server 且启用 LDAPS 认证；\n2. 攻击者处于网络中间人特权位置劫持 LDAP TLS 连接。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 M-Files Server 版本是否低于 26.12.18044.8 / 26.8 LTS SR2 / 26.2 LTS SR3 / 25.8 LTS SR6；\n2. 互联网暴露面核查：核查 M-Files Server 与域控/LDAP 服务器之间的网络通道隔离情况；\n3. 入侵日志与 IOC 排查：审计异常 LDAP 认证失败、证书告警及内网 ARP/DNS 欺骗迹象。",
+      "summary": "M-Files Server 多个版本在 LDAP 认证过程中未严格校验服务端 TLS 证书（CVSS 9.1），处于特权网络位置的攻击者可借此中间人截获用户域凭据。",
+      "remediation": "立即升级至 M-Files Server 26.12.18044.8、26.8 LTS SR2、26.2 LTS SR3 或 25.8 LTS SR6 及以上版本。",
+      "mitigation": "暂无法升级时，将 M-Files Server 与 LDAP 域控通信限制在独立加密管理 VLAN 或 IPsec 隧道内。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-142108",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-142108"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "M-Files Server 发布多分支 SR 安全更新修复 LDAP 证书校验缺陷",
+          "detail": "补全全部 LTS 修复分支信息。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-142108"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-133968",
+      "title": "MONAILabel PUT /datastore/image 路径遍历任意文件写入漏洞",
+      "vendor": "Project MONAI",
+      "product": "MONAILabel",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "force_status": true,
+      "poc_available": false,
+      "affected_versions": "MONAILabel < 0.8.6（修复于 0.8.6）",
+      "exploit_conditions": "1. 医学影像标注平台运行 MONAILabel < 0.8.6；\n2. 攻击者向 PUT /datastore/image 接口传递未经校验的 image 查询参数触发路径遍历。",
+      "detection_and_hunting": "1. 受影响资产排查：核查环境中 monailabel Python 包版本是否低于 0.8.6；\n2. 互联网暴露面核查：核查 MONAILabel API 端口（默认 8000）是否对公网或非受信内网开放；\n3. 入侵日志与 IOC 排查：审计访问日志中 PUT /datastore/image 请求的异常 `../` image 参数及宿主机可疑文件写入。",
+      "summary": "MONAILabel 0.8.6 之前版本的 PUT /datastore/image 端点直接将未校验的 image 查询参数用作存储 ID（CVSS 9.8），可被利用实现路径遍历与任意文件写入。",
+      "remediation": "立即将 MONAILabel 升级至 0.8.6 或更高安全版本。",
+      "mitigation": "暂无法升级时，通过反向代理拦截含 `..` 或路径分隔符的 image 参数请求，并将 MONAILabel 服务隔离至内网受控网络。",
+      "official_url": "https://github.com/Project-MONAI/MONAILabel/pull/1915",
+      "references": [
+        "https://github.com/Project-MONAI/MONAILabel/pull/1915"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "PATCH_RELEASED",
+          "title": "MONAILabel 发布 0.8.6 修复 datastore 上传路径遍历漏洞",
+          "detail": "确认受影响版本 < 0.8.6（修复于 0.8.6）及厂商元数据。",
+          "source_url": "https://github.com/Project-MONAI/MONAILabel/pull/1915"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-151061",
+      "title": "OpenIDEA Agent Plugins Hub LSP Server 缺失授权同意命令执行漏洞（公开 PoC）",
+      "vendor": "l0ng-ai",
+      "product": "OpenIDEA",
+      "severity": "HIGH",
+      "cvss": 8.5,
+      "attack_vector": "LOCAL",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "OpenIDEA >= 0.1.57, < 0.1.58（修复于 0.1.58）",
+      "exploit_conditions": "1. 开发者本地运行 OpenIDEA 0.1.57；\n2. 用户从 Agent Plugins Hub 安装包含恶意 .lsp.json / lsp.json / lspServers 定义的插件。",
+      "detection_and_hunting": "1. 受影响资产排查：核查开发终端安装的 OpenIDEA 版本是否为 0.1.57；\n2. 互联网暴露面核查：核查研发团队内部 IDE 插件源与第三方插件安装审计策略；\n3. 入侵日志与 IOC 排查：排查插件目录中异常 .lsp.json / lsp.json 文件及 IDE 进程拉起的可疑子进程。",
+      "summary": "OpenIDEA 0.1.57 至 0.1.58 之前版本的 Agent Plugins Hub 存在授权同意缺失漏洞，恶意插件作者可通过 .lsp.json / lsp.json 或清单 lspServers 定义绕过可执行权限审批提示，在 Agent 读取或编辑文件时以当前用户权限执行任意命令，已出现公开 PoC。",
+      "remediation": "立即将 OpenIDEA 升级至 0.1.58 或更高安全版本。",
+      "mitigation": "暂无法升级时，禁止从非受信任来源安装 OpenIDEA 插件并人工审查插件清单中的 lspServers 配置。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-151061",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-151061"
+      ],
+      "published_date": "2026-12-16",
+      "timeline": [
+        {
+          "event_date": "2026-12-17",
+          "event_type": "UPDATE",
+          "title": "AI 巡检补盲：完成 OpenIDEA LSP 插件命令执行公开 PoC 研判",
+          "detail": "确认受影响版本 0.1.57（修复于 0.1.58）及插件审批排查基线。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-151061"
+        }
+      ]
+    }
+  ]
+}
