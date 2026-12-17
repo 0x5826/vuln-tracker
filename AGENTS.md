@@ -71,7 +71,7 @@ python3 scripts/fetch_feeds.py
    has_zh = lambda s: any("\u4e00" <= ch <= "\u9fff" for ch in (s or ""))
    rows = conn.execute("SELECT * FROM vulnerabilities").fetchall()
    tl = conn.execute("SELECT id, cve_id, title, detail FROM timeline").fetchall()
-   bad_ver = [r["cve_id"] for r in rows if re.search(r"(?:^|\s)0\s*<|(?<![>=,\s])\s+\d+\.\d+[^\s；;,]*\s*<\s*\S+|n/a\s*n/a", r["affected_versions"] or "", re.I)]
+   bad_ver = [r["cve_id"] for r in rows if re.search(r"(?:^|\s)0[ \t]*<|(?<![>=,\s])[ \t]+\d+\.\d+[^\s；;,]*[ \t]*<[ \t]*\S+|n/a\s*n/a", r["affected_versions"] or "", re.I)]
    bad_meta = [r["cve_id"] for r in rows if not (r["vendor"] or "").strip() or not (r["product"] or "").strip() or (r["vendor"] or "").lower() == "n/a" or (r["product"] or "").lower() == "n/a"]
    en_v = [(r["cve_id"], f) for r in rows for f in ("title", "summary", "remediation") if (r[f] or "").strip() and not has_zh(r[f])]
    en_tl = [r["id"] for r in tl if ((r["title"] or "").strip() and not has_zh(r["title"])) or ((r["detail"] or "").strip() and not has_zh(r["detail"]))]

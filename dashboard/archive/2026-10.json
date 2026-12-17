@@ -1,6 +1,6 @@
 {
   "month": "2026-10",
-  "generated_at": "2026-12-16T15:46:42+08:00",
+  "generated_at": "2026-12-17T09:10:02+08:00",
   "count": 2,
   "vulnerabilities": [
     {
@@ -15,7 +15,7 @@
       "is_kev": false,
       "kev_date": "",
       "poc_available": false,
-      "affected_versions": "Safari < 27.2；iOS and iPadOS < 27.2；macOS < 27.2；visionOS < 27.2",
+      "affected_versions": "Safari < 27.2\niOS and iPadOS < 27.2\nmacOS < 27.2\nvisionOS < 27.2",
       "summary": "远程攻击者可能利用该漏洞突破 Safari Web Content 沙箱限制。官方已通过移除受影响代码完成修复，修复版本包括 Safari 27.2、iOS 27.2、iPadOS 27.2、macOS Golden Gate 27.2 及 visionOS 27.2。",
       "remediation": "",
       "published_date": "2026-10-26",

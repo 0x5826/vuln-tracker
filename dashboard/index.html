@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vuln Tracker — 安全漏洞情报与进展追踪</title>
+  <title>安全漏洞情报与进展</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Ctext x='50%25' y='52%25' dominant-baseline='central' text-anchor='middle' fill='%23ffffff' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-size='28' font-weight='800' letter-spacing='1'%3EVT%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var m = "auto";
+      try { m = localStorage.getItem("vt_theme_mode") || "auto"; } catch (e) {}
+      document.documentElement.dataset.theme = (m === "light" || m === "dark") ? m : (dark ? "dark" : "light");
+    })();
+  </script>
   <style>
     :root {
       color-scheme: dark;
@@ -43,6 +52,13 @@
     }
 
     * { box-sizing: border-box; }
+    html, body {
+      overscroll-behavior-x: contain;
+    }
+    html.drawer-open, body.drawer-open {
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;
@@ -592,8 +608,24 @@
     .toggle-chip.active .chip-dot { opacity: 1; }
 
     @media (max-width: 720px) {
+      .container { padding: 14px 12px 36px; }
+      header { gap: 12px; margin-bottom: 14px; padding-bottom: 12px; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .tabs { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
       .filter-divider { display: none; }
       .toolbar-actions { width: 100%; justify-content: space-between; }
+      .drawer {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        border-left: none;
+        padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+      }
+      .drawer-back-btn { padding: 6px 12px; font-size: 13px; }
+    }
+    .mobile-only-back { display: none; }
+    @media (max-width: 720px) {
+      .mobile-only-back { display: inline-flex; }
     }
 
     .asset-group-link {
@@ -677,7 +709,7 @@
     }
 
     /* Table */
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
 
     table {
       width: 100%;
@@ -898,17 +930,23 @@
       display: none;
       justify-content: flex-end;
       z-index: 100;
+      overscroll-behavior: contain;
     }
     .drawer-backdrop.open { display: flex; }
 
     .drawer {
       width: min(650px, 100vw);
       height: 100vh;
+      height: 100dvh;
       background: var(--surface);
       border-left: 1px solid var(--border);
       box-shadow: var(--shadow);
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       padding: 24px;
+      will-change: transform;
     }
 
     .drawer-head {
@@ -1003,6 +1041,42 @@
       overflow-wrap: anywhere;
     }
     .pre-line { white-space: pre-line; }
+    .ver-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ver-list li {
+      position: relative;
+      padding-left: 13px;
+      line-height: 1.55;
+    }
+    .ver-list li::before {
+      content: "";
+      position: absolute;
+      left: 1px;
+      top: 0.62em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.75;
+    }
+    .ver-group + .ver-group {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .ver-group-cves {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
 
     .prompt-box {
       background: var(--surface-2);
@@ -1639,6 +1713,9 @@
     let activeAssetKey = "";
     let lastAssetContext = "";
     let isRestoringUrlState = false;
+    let navSeq = 0;
+    let lastHandledUrl = null;
+    let savedScrollY = 0;
 
     const VECTOR_LABELS = {
       NETWORK: "远程利用",
@@ -1685,6 +1762,40 @@
         s = s.replace(/([^\n\d])\s+(?=(?:[2-9]\.\s+|[1-9]\d\.\s+|[（(][2-9][）)]|[\u2461-\u2473]))/g, "$1\n");
       }
       return s;
+    }
+
+    function splitAffectedVersions(str) {
+      const s = String(str ?? "").replace(/\r\n?/g, "\n").trim();
+      if (!s) return [];
+      const parts = [];
+      let buf = "";
+      let depth = 0;
+      for (const ch of s) {
+        if (ch === "(" || ch === "（" || ch === "[") depth += 1;
+        else if ((ch === ")" || ch === "）" || ch === "]") && depth > 0) depth -= 1;
+        if (depth === 0 && (ch === ";" || ch === "；" || ch === "\n")) {
+          const item = buf.trim();
+          if (item) parts.push(item);
+          buf = "";
+        } else {
+          buf += ch;
+        }
+      }
+      const tail = buf.trim();
+      if (tail) parts.push(tail);
+      return parts;
+    }
+
+    function formatAffectedVersions(str, fallback = "") {
+      const parts = splitAffectedVersions(str);
+      return parts.length ? parts.join("\n") : fallback;
+    }
+
+    function renderVersionListHtml(str, fallback = "官方尚未公布具体版本范围（待追踪）") {
+      const parts = splitAffectedVersions(str);
+      if (!parts.length) return `<div class="pre-line">${escapeHtml(fallback)}</div>`;
+      if (parts.length === 1) return `<div class="pre-line">${escapeHtml(parts[0])}</div>`;
+      return `<ul class="ver-list">${parts.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ul>`;
     }
 
     function sevClass(sev) {
@@ -1768,7 +1879,7 @@
         `【严重度 / 状态】${v.severity || "未知"} (CVSS: ${v.cvss != null ? v.cvss.toFixed(1) : "N/A"}) | 当前状态: ${STATUS_LABELS[v.status] || v.status}${v.is_kev ? " | CISA KEV 确认在野利用" : ""}${v.poc_available ? " | 存在公开 PoC" : ""}`,
         ...((v.poc_urls || []).length ? [`【公开 PoC 与检测参考】${v.poc_urls.join(" , ")}`] : []),
         ...(v.cpe_purl ? [`【资产标识 CPE/PURL】${v.cpe_purl}`] : []),
-        `【受影响版本】${hasVer ? v.affected_versions : "官方尚未披露精确受影响版本范围（本次优先清点相关资产存在性与实际运行版本）"}`,
+        `【受影响版本】${hasVer ? (splitAffectedVersions(v.affected_versions).length > 1 ? "\n- " + splitAffectedVersions(v.affected_versions).join("\n- ") : formatAffectedVersions(v.affected_versions)) : "官方尚未披露精确受影响版本范围（本次优先清点相关资产存在性与实际运行版本）"}`,
         ...(v.exploit_conditions ? [`【利用前置条件】${v.exploit_conditions}`] : []),
         ...(hasHunt ? [`【检测与失陷排查指引】`, v.detection_and_hunting] : []),
         ``,
@@ -2299,7 +2410,14 @@
     function openDrawer(cveId, fromAssetKey = "") {
       const v = findVulnerability(cveId);
       if (!v) return;
-      lastAssetContext = fromAssetKey || "";
+      const wasOpen = document.getElementById("drawer-backdrop").classList.contains("open");
+      const prevCve = activeDrawerCve;
+      const nextAssetCtx = fromAssetKey || "";
+      const prevDepth = Number(history.state?.vtDrawerDepth || 0);
+      const shouldPush = !isRestoringUrlState && prevCve !== v.cve_id;
+      const nextDepth = nextAssetCtx ? (prevDepth >= 1 ? 2 : 1) : 1;
+
+      lastAssetContext = nextAssetCtx;
       activeAssetKey = "";
 
       const agentPromptText = buildAgentPrompt(v);
@@ -2326,7 +2444,7 @@
 
       const fmtSummary = formatNumberedText(v.summary || "暂无");
       const fmtConditions = formatNumberedText(v.exploit_conditions || "官方尚未披露具体利用前置条件（待补充）");
-      const fmtVersions = formatNumberedText(v.affected_versions || "官方尚未公布具体版本范围（待追踪）");
+      const fmtVersions = formatAffectedVersions(v.affected_versions, "官方尚未公布具体版本范围（待追踪）");
       const fmtHunting = formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露，请先结合版本与暴露面核查。");
       const fmtRemediation = formatNumberedText(v.remediation || "请及时升级官方安全补丁");
       const fmtMitigation = formatNumberedText(v.mitigation || "暂无无需升级的临时缓解方案，请优先安排版本升级。");
@@ -2348,7 +2466,7 @@
       drawer.innerHTML = `
         <div class="drawer-head">
           <div>
-            ${lastAssetContext ? `<button type="button" class="drawer-back-btn" id="btn-back-asset">← 返回资产聚合</button>` : ""}
+            ${lastAssetContext ? `<button type="button" class="drawer-back-btn" id="btn-back-asset">← 返回资产聚合</button>` : `<button type="button" class="drawer-back-btn mobile-only-back" id="btn-back-list">← 返回列表</button>`}
             <div class="badge-row" style="margin:0 0 8px">
               <span class="badge ${sevClass(v.severity)}">${escapeHtml(v.severity)}</span>
               ${v.cvss != null ? `<span class="badge b-status">CVSS ${v.cvss.toFixed(1)}</span>` : ""}
@@ -2393,7 +2511,7 @@
             <button class="copy-btn" data-copy="versions">复制</button>
           </div>
           <div class="info-box">
-            <div class="pre-line">${escapeHtml(fmtVersions)}</div>
+            ${renderVersionListHtml(v.affected_versions)}
             ${v.cpe_purl ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-muted);word-break:break-all">${escapeHtml(v.cpe_purl)}</div>` : ""}
           </div>
         </div>
@@ -2460,17 +2578,33 @@
       drawer.querySelectorAll(".copy-btn").forEach(btn => {
         btn.addEventListener("click", () => copyText(copyMap[btn.dataset.copy] || "", btn));
       });
-      document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+      document.getElementById("drawer-close").addEventListener("click", () => closeDrawer(false));
       const backBtn = document.getElementById("btn-back-asset");
       if (backBtn) {
-        backBtn.addEventListener("click", () => openAssetDrawer(lastAssetContext));
+        backBtn.addEventListener("click", () => {
+          if (!isRestoringUrlState && Number(history.state?.vtDrawerDepth || 0) === 2) {
+            history.back();
+          } else {
+            openAssetDrawer(lastAssetContext);
+          }
+        });
+      }
+      const backListBtn = document.getElementById("btn-back-list");
+      if (backListBtn) {
+        backListBtn.addEventListener("click", () => closeDrawer(false));
       }
       document.getElementById("btn-export-md").addEventListener("click", () => exportMarkdownReport(v));
       document.getElementById("btn-export-json").addEventListener("click", () => exportJsonFile({ ...v, agent_prompt: agentPromptText }, `${v.cve_id}.json`));
       document.getElementById("btn-export-pdf").addEventListener("click", () => exportPdfReport(v));
+      if (!wasOpen) savedScrollY = window.scrollY;
+      drawer.style.transition = "";
+      drawer.style.transform = "";
+      drawer.scrollTop = 0;
       document.getElementById("drawer-backdrop").classList.add("open");
+      document.documentElement.classList.add("drawer-open");
+      document.body.classList.add("drawer-open");
       activeDrawerCve = v.cve_id;
-      persistUrlState();
+      persistUrlState(shouldPush ? "push" : "replace", { kind: "drawer-cve", drawerDepth: nextDepth });
     }
 
     function groupFieldByValue(items, field) {
@@ -2496,7 +2630,7 @@
         const lines = [
           `[${idx + 1}] ${x.cve_id} — ${x.title}`,
           `    严重度与状态：${x.severity || "未知"} (${cvssStr}) | ${statusStr}${flags ? ` | ${flags}` : ""}`,
-          `    受影响版本：${hasVer ? x.affected_versions : "官方尚未披露精确版本（仅先排查相关资产）"}`,
+          `    受影响版本：${hasVer ? (splitAffectedVersions(x.affected_versions).length > 1 ? "\n      - " + splitAffectedVersions(x.affected_versions).join("\n      - ") : formatAffectedVersions(x.affected_versions)) : "官方尚未披露精确版本（仅先排查相关资产）"}`,
           ...(x.cpe_purl ? [`    资产标识 CPE/PURL：${x.cpe_purl}`] : []),
           ...(x.exploit_conditions ? [`    利用前置条件：${x.exploit_conditions}`] : []),
           ...(hasHunt ? [`    检测与排查指引：${x.detection_and_hunting}`] : []),
@@ -2556,7 +2690,7 @@
         ``,
         `## 受影响版本范围`,
         ...(versionGroups.length
-          ? versionGroups.map(vg => `- ${formatNumberedText(vg.value)}${versionGroups.length > 1 ? `（涉及 ${vg.cves.join("、")}）` : ""}`)
+          ? versionGroups.map(vg => `${versionGroups.length > 1 ? `- **涉及 ${vg.cves.join("、")}**:\n` : ""}${splitAffectedVersions(vg.value).map(p => `${versionGroups.length > 1 ? "  " : ""}- ${p}`).join("\n")}`)
           : [`- 待补充`]),
         ``,
         `## 临时缓解措施`,
@@ -2566,7 +2700,7 @@
       ];
       for (const x of group.items) {
         lines.push(`- **${x.cve_id}** (${x.severity}${x.cvss != null ? `, CVSS ${x.cvss.toFixed(1)}` : ""}${x.is_kev ? ", KEV" : ""}): ${x.title}`);
-        lines.push(`  - 受影响版本：${x.affected_versions || "待核实"}`);
+        lines.push(`  - 受影响版本：${formatAffectedVersions(x.affected_versions, "待核实").replace(/\n/g, "；")}`);
         if (x.remediation) lines.push(`  - 修复建议：${x.remediation}`);
         if ((x.poc_urls || []).length) lines.push(`  - 公开 PoC 与检测参考：${x.poc_urls.join(" , ")}`);
       }
@@ -2596,6 +2730,8 @@
       }
       if (!group) return;
 
+      const wasOpen = document.getElementById("drawer-backdrop").classList.contains("open");
+      const shouldPush = !isRestoringUrlState && (activeAssetKey !== group.asset_key || Boolean(activeDrawerCve));
       activeDrawerCve = "";
       activeAssetKey = group.asset_key;
       lastAssetContext = group.asset_key;
@@ -2606,8 +2742,16 @@
         : "请及时升级至官方最新安全版本";
       const versionGroups = groupFieldByValue(group.items, "affected_versions");
       const verText = versionGroups.length
-        ? versionGroups.map(vg => `${formatNumberedText(vg.value)}${versionGroups.length > 1 ? `（涉及 ${vg.cves.join("、")}）` : ""}`).join("\n")
+        ? versionGroups.map(vg => `${versionGroups.length > 1 ? `[${vg.cves.join("、")}]\n` : ""}${formatAffectedVersions(vg.value)}`).join("\n\n")
         : "官方尚未公布完整受影响版本范围";
+      const verHtml = versionGroups.length
+        ? versionGroups.map(vg => `
+            <div class="ver-group">
+              ${versionGroups.length > 1 ? `<div class="ver-group-cves">涉及 ${escapeHtml(vg.cves.join("、"))}</div>` : ""}
+              ${renderVersionListHtml(vg.value)}
+            </div>
+          `).join("")
+        : `<div class="pre-line">官方尚未公布完整受影响版本范围</div>`;
       const mitText = group.mitigations.length
         ? group.mitigations.map(s => formatNumberedText(s)).join("\n\n")
         : "暂无无需升级的临时缓解方案，请优先安排版本升级。";
@@ -2628,6 +2772,8 @@
 
       const cveCardsHtml = group.items.map(x => {
         const latestEv = x.timeline?.[0];
+        const cardVer = formatAffectedVersions(x.affected_versions, "待核实");
+        const cardVerText = cardVer.includes("\n") ? `\n${cardVer}` : cardVer;
         return `
           <div class="asset-cve-card" data-cve="${escapeHtml(x.cve_id)}">
             <div class="asset-cve-top">
@@ -2641,7 +2787,7 @@
               <span class="badge b-status">${escapeHtml(STATUS_LABELS[x.status] || x.status)}</span>
             </div>
             <div style="font-size:13px;font-weight:600;margin-bottom:3px">${escapeHtml(x.title)}</div>
-            <div class="vuln-sub" style="margin-bottom:2px">受影响版本：${escapeHtml(x.affected_versions || "待核实")}</div>
+            <div class="vuln-sub pre-line" style="margin-bottom:2px">受影响版本：${escapeHtml(cardVerText)}</div>
             ${latestEv ? `<div class="vuln-sub">${escapeHtml(latestEv.event_date)} · ${escapeHtml(latestEv.title)}</div>` : ""}
           </div>
         `;
@@ -2651,6 +2797,7 @@
       drawer.innerHTML = `
         <div class="drawer-head">
           <div>
+            <button type="button" class="drawer-back-btn mobile-only-back" id="btn-back-list">← 返回列表</button>
             <div class="badge-row" style="margin:0 0 8px">
               <span class="badge ${sevClass(group.maxSeverity)}">${escapeHtml(group.maxSeverity)}</span>
               ${group.maxCvss != null ? `<span class="badge b-status">最高 CVSS ${group.maxCvss.toFixed(1)}</span>` : ""}
@@ -2682,7 +2829,7 @@
             <button class="copy-btn" data-copy="versions">复制</button>
           </div>
           <div class="info-box">
-            <div class="pre-line">${escapeHtml(verText)}</div>
+            ${verHtml}
             ${group.cpePurls.length ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-muted);word-break:break-all">${escapeHtml(group.cpePurls.join(" ; "))}</div>` : ""}
           </div>
         </div>
@@ -2728,7 +2875,11 @@
       drawer.querySelectorAll(".asset-cve-card").forEach(card => {
         card.addEventListener("click", () => openDrawer(card.dataset.cve, group.asset_key));
       });
-      document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+      document.getElementById("drawer-close").addEventListener("click", () => closeDrawer(false));
+      const backListBtn = document.getElementById("btn-back-list");
+      if (backListBtn) {
+        backListBtn.addEventListener("click", () => closeDrawer(false));
+      }
       document.getElementById("btn-asset-export-md").addEventListener("click", () => exportAssetMarkdown(group));
       document.getElementById("btn-asset-export-json").addEventListener("click", () => {
         exportJsonFile({
@@ -2747,8 +2898,14 @@
         }, `${group.asset_key}-bundle.json`);
       });
 
+      if (!wasOpen) savedScrollY = window.scrollY;
+      drawer.style.transition = "";
+      drawer.style.transform = "";
+      drawer.scrollTop = 0;
       document.getElementById("drawer-backdrop").classList.add("open");
-      persistUrlState();
+      document.documentElement.classList.add("drawer-open");
+      document.body.classList.add("drawer-open");
+      persistUrlState(shouldPush ? "push" : "replace", { kind: "drawer-asset", drawerDepth: 1 });
     }
 
     function exportMarkdownReport(v) {
@@ -2768,7 +2925,9 @@
         formatNumberedText(v.exploit_conditions || "官方尚未披露具体利用前置条件（待补充）"),
         ``,
         `## 受影响版本`,
-        formatNumberedText(v.affected_versions || "官方尚未公布具体版本范围（待追踪）"),
+        splitAffectedVersions(v.affected_versions).length > 1
+          ? splitAffectedVersions(v.affected_versions).map(p => `- ${p}`).join("\n")
+          : formatAffectedVersions(v.affected_versions, "官方尚未公布具体版本范围（待追踪）"),
         ...(v.cpe_purl ? [``, "- **标准资产标识 (CPE/PURL)**: `" + v.cpe_purl + "`"] : []),
         ``,
         `## 防守排查与检测（自检 / 日志 / IOC）`,
@@ -2895,7 +3054,7 @@
         <div class="pr-section">
           <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#475569"></span>受影响版本${v.cpe_purl ? " & 资产标识" : ""}</div>
           <div class="pr-callout-neutral">
-            <div style="white-space:pre-line">${escapeHtml(formatNumberedText(v.affected_versions || "官方尚未公布具体版本范围（待追踪）"))}</div>
+            <div style="white-space:pre-line">${escapeHtml(formatAffectedVersions(v.affected_versions, "官方尚未公布具体版本范围（待追踪）"))}</div>
             ${v.cpe_purl ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#475569;word-break:break-all">${escapeHtml(v.cpe_purl)}</div>` : ""}
           </div>
         </div>
@@ -2957,8 +3116,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function persistUrlState() {
-      if (isRestoringUrlState) return;
+    function buildUrlState() {
       const params = new URLSearchParams();
       if (activeTab !== "overview") params.set("tab", activeTab);
       if (activeTab === "archive" && archiveState.month) params.set("month", archiveState.month);
@@ -2977,14 +3135,49 @@
       if (activeDrawerCve) params.set("cve", activeDrawerCve);
       const qs = params.toString();
       const nextUrl = window.location.pathname + window.location.search + (qs ? "#" + qs : "");
+      return { qs, nextUrl };
+    }
+
+    function persistUrlState(mode = "replace", meta = {}) {
+      if (isRestoringUrlState) return;
+      const { qs, nextUrl } = buildUrlState();
+      const currentFull = window.location.pathname + window.location.search + window.location.hash;
       try {
-        history.replaceState(null, "", nextUrl);
+        if (mode === "push" && nextUrl !== currentFull) {
+          history.pushState(
+            {
+              vtNav: true,
+              vtSeq: ++navSeq,
+              vtKind: meta.kind || "nav",
+              vtDrawerDepth: Number(meta.drawerDepth || 0),
+            },
+            "",
+            nextUrl
+          );
+        } else {
+          const prev = (history.state && typeof history.state === "object") ? history.state : {};
+          history.replaceState(
+            {
+              ...prev,
+              vtNav: true,
+              vtKind: meta.kind !== undefined ? meta.kind : (prev.vtKind || "nav"),
+              vtDrawerDepth: meta.drawerDepth !== undefined ? Number(meta.drawerDepth) : Number(prev.vtDrawerDepth || 0),
+            },
+            "",
+            nextUrl
+          );
+        }
+        lastHandledUrl = nextUrl;
       } catch {
         window.location.hash = qs;
       }
     }
 
     async function restoreUrlState() {
+      const currentFull = window.location.pathname + window.location.search + window.location.hash;
+      if (lastHandledUrl !== null && currentFull === lastHandledUrl) return;
+      lastHandledUrl = currentFull;
+
       const rawHash = (window.location.hash || "").replace(/^#/, "");
       const params = new URLSearchParams(rawHash);
       isRestoringUrlState = true;
@@ -3023,29 +3216,82 @@
         } else if (asset) {
           openAssetDrawer(asset);
         } else {
-          closeDrawer();
+          setDrawerClosedUI();
+        }
+        if (!history.state || !history.state.vtNav) {
+          try {
+            history.replaceState(
+              { vtNav: true, vtSeq: 0, vtKind: "init", vtDrawerDepth: 0 },
+              "",
+              currentFull
+            );
+          } catch {}
         }
       } finally {
         isRestoringUrlState = false;
       }
     }
 
-    function closeDrawer() {
-      document.getElementById("drawer-backdrop").classList.remove("open");
+    function setDrawerClosedUI() {
+      const backdrop = document.getElementById("drawer-backdrop");
+      const drawer = document.getElementById("drawer-content");
+      const wasOpen = backdrop.classList.contains("open");
+      backdrop.classList.remove("open");
+      if (drawer) {
+        drawer.style.transform = "";
+        drawer.style.transition = "";
+      }
+      document.documentElement.classList.remove("drawer-open");
+      document.body.classList.remove("drawer-open");
       activeDrawerCve = "";
       activeAssetKey = "";
       lastAssetContext = "";
-      persistUrlState();
+      if (wasOpen && Math.abs(window.scrollY - savedScrollY) > 4) {
+        window.scrollTo(0, savedScrollY);
+      }
+    }
+
+    function closeDrawer(fromBackGesture = false) {
+      const backdrop = document.getElementById("drawer-backdrop");
+      if (!backdrop.classList.contains("open")) return;
+      const depth = Number(history.state?.vtDrawerDepth || 0);
+      if (isRestoringUrlState) {
+        setDrawerClosedUI();
+        return;
+      }
+      if (fromBackGesture && depth >= 1) {
+        history.back();
+        return;
+      }
+      setDrawerClosedUI();
+      if (depth === 1) {
+        history.back();
+        return;
+      }
+      if (depth > 1) {
+        history.go(-depth);
+        return;
+      }
+      persistUrlState("replace", { kind: "nav", drawerDepth: 0 });
     }
 
     function switchTab(name) {
-      activeTab = VALID_TABS.has(name) ? name : "overview";
+      const nextTab = VALID_TABS.has(name) ? name : "overview";
+      const changed = nextTab !== activeTab;
+      activeTab = nextTab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
       document.getElementById("tab-overview").classList.toggle("hidden", activeTab !== "overview");
       document.getElementById("tab-timeline").classList.toggle("hidden", activeTab !== "timeline");
       document.getElementById("tab-subscriptions").classList.toggle("hidden", activeTab !== "subscriptions");
       document.getElementById("tab-archive").classList.toggle("hidden", activeTab !== "archive");
-      persistUrlState();
+      if (!isRestoringUrlState && changed) {
+        if (document.getElementById("drawer-backdrop").classList.contains("open")) {
+          setDrawerClosedUI();
+        }
+        persistUrlState("push", { kind: "tab", drawerDepth: 0 });
+      } else {
+        persistUrlState("replace");
+      }
       if (activeTab === "archive" && !isRestoringUrlState) {
         initArchiveTab();
       }
@@ -3075,7 +3321,7 @@
       });
     }
 
-    function syncControls() {
+    function syncControls(pushMode = false, pushMeta = {}) {
       document.querySelectorAll("#view-segmented .seg-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.view === state.view);
       });
@@ -3122,7 +3368,7 @@
         !state.onlyNew24h &&
         !state.onlyUpdated24h;
       document.getElementById("chip-reset").disabled = isDefault;
-      persistUrlState();
+      persistUrlState(pushMode ? "push" : "replace", pushMeta);
     }
 
     // Bind events
@@ -3166,8 +3412,9 @@
     });
     document.querySelectorAll("#view-segmented .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
+        if (state.view === btn.dataset.view) return;
         state.view = btn.dataset.view;
-        syncControls();
+        syncControls(true, { kind: "view", drawerDepth: 0 });
         renderTable();
       });
     });
@@ -3257,9 +3504,97 @@
         vulnerabilities: rows,
       }, `vuln-tracker-export-${today}.json`);
     });
-    document.getElementById("drawer-backdrop").addEventListener("click", e => { if (e.target.id === "drawer-backdrop") closeDrawer(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); closeAllDropdowns(); } });
+    document.getElementById("drawer-backdrop").addEventListener("click", e => { if (e.target.id === "drawer-backdrop") closeDrawer(false); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(false); closeAllDropdowns(); } });
+    window.addEventListener("popstate", restoreUrlState);
     window.addEventListener("hashchange", restoreUrlState);
+
+    (function setupDrawerTouchSwipe() {
+      const backdrop = document.getElementById("drawer-backdrop");
+      const drawer = document.getElementById("drawer-content");
+      if (!backdrop || !drawer) return;
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let tracking = false;
+      let dragging = false;
+      let currentDx = 0;
+
+      function hasHorizontalScrollAncestor(el) {
+        let cur = el;
+        while (cur && cur !== drawer) {
+          if (cur.scrollWidth > cur.clientWidth + 4) {
+            const ov = window.getComputedStyle(cur).overflowX;
+            if (ov === "auto" || ov === "scroll") return true;
+          }
+          cur = cur.parentElement;
+        }
+        return false;
+      }
+
+      drawer.addEventListener("touchstart", e => {
+        if (!backdrop.classList.contains("open") || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        // Leave left screen edge (<= 24px) to native browser swipe-back (handled via popstate)
+        if (t.clientX <= 24 || hasHorizontalScrollAncestor(e.target)) {
+          tracking = false;
+          return;
+        }
+        startX = t.clientX;
+        startY = t.clientY;
+        startTime = Date.now();
+        tracking = true;
+        dragging = false;
+        currentDx = 0;
+      }, { passive: true });
+
+      drawer.addEventListener("touchmove", e => {
+        if (!tracking || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        if (!dragging) {
+          if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) {
+            tracking = false;
+            return;
+          }
+          if (dx > 14 && dx > Math.abs(dy) * 1.25) {
+            dragging = true;
+            drawer.style.transition = "none";
+          } else if (dx < -10) {
+            tracking = false;
+            return;
+          }
+        }
+        if (dragging) {
+          currentDx = Math.max(0, dx);
+          drawer.style.transform = `translateX(${currentDx}px)`;
+        }
+      }, { passive: true });
+
+      function finishSwipe() {
+        if (!tracking) return;
+        tracking = false;
+        if (!dragging) return;
+        dragging = false;
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const fastSwipe = currentDx > 48 && elapsed < 260;
+        if (currentDx > 96 || fastSwipe) {
+          drawer.style.transition = "transform 0.16s ease-out";
+          drawer.style.transform = "translateX(100%)";
+          setTimeout(() => closeDrawer(true), 140);
+        } else {
+          drawer.style.transition = "transform 0.18s ease-out";
+          drawer.style.transform = "";
+          setTimeout(() => {
+            if (!dragging) drawer.style.transition = "";
+          }, 190);
+        }
+      }
+
+      drawer.addEventListener("touchend", finishSwipe, { passive: true });
+      drawer.addEventListener("touchcancel", finishSwipe, { passive: true });
+    })();
 
     function renderActiveArchiveHint() {
       const hintEl = document.getElementById("active-archive-hint");

@@ -84,6 +84,32 @@ def normalize_numbered_list(text: str) -> str:
         lines.append(line)
     return "\n".join(lines)
 
+
+def normalize_affected_versions(text: str) -> str:
+    """Split top-level semicolon-delimited version branches into clean newline-separated lines."""
+    s = str(text or "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    if not s:
+        return ""
+    parts = []
+    buf = []
+    depth = 0
+    for ch in s:
+        if ch in "(（[":
+            depth += 1
+        elif ch in ")）]" and depth > 0:
+            depth -= 1
+        if depth == 0 and ch in ";；\n":
+            item = "".join(buf).strip()
+            if item:
+                parts.append(item)
+            buf = []
+        else:
+            buf.append(ch)
+    tail = "".join(buf).strip()
+    if tail:
+        parts.append(tail)
+    return "\n".join(parts)
+
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS vulnerabilities (
     cve_id TEXT PRIMARY KEY,
@@ -281,7 +307,7 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
                 is_kev,
                 item.get("kev_date", ""),
                 poc_available,
-                item.get("affected_versions", ""),
+                normalize_affected_versions(item.get("affected_versions", "")),
                 item.get("attack_vector", ""),
                 normalize_numbered_list(item.get("exploit_conditions", "")),
                 normalize_numbered_list(item.get("detection_and_hunting", "")),
@@ -470,7 +496,7 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
                 is_kev,
                 item.get("kev_date", ""),
                 poc_available,
-                _keep_zh_or_new(item.get("affected_versions", ""), existing["affected_versions"]),
+                normalize_affected_versions(_keep_zh_or_new(item.get("affected_versions", ""), existing["affected_versions"])),
                 item.get("attack_vector", ""),
                 normalize_numbered_list(_keep_zh_or_new(item.get("exploit_conditions", ""), existing["exploit_conditions"])),
                 normalize_numbered_list(_keep_zh_or_new(item.get("detection_and_hunting", ""), existing["detection_and_hunting"])),

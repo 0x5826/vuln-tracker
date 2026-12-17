@@ -1,6 +1,6 @@
 {
   "month": "2026-09",
-  "generated_at": "2026-12-16T15:46:42+08:00",
+  "generated_at": "2026-12-17T09:10:02+08:00",
   "count": 2,
   "vulnerabilities": [
     {
@@ -15,7 +15,7 @@
       "is_kev": false,
       "kev_date": "",
       "poc_available": false,
-      "affected_versions": "RTI Connext Professional >= 7.4.0, < 7.7.0.1；>= 7.0.0, < 7.3.1.6；>= 6.1.0, < 6.1.2.35；>= 6.0.0, < 6.0.x 修复版",
+      "affected_versions": "RTI Connext Professional >= 7.4.0, < 7.7.0.1\n>= 7.0.0, < 7.3.1.6\n>= 6.1.0, < 6.1.2.35\n>= 6.0.0, < 6.0.x 修复版",
       "summary": "RTI Connext Professional 核心库（Core Libraries）存在栈缓冲区溢出漏洞（CVSS 10.0），远程攻击者可发送特制 DDS 网络数据包触发栈溢出并实现拒绝服务或任意代码执行。",
       "remediation": "立即将 RTI Connext Professional 升级至 7.7.0.1、7.3.1.6、6.1.2.35 或官方对应安全修复版本。",
       "published_date": "2026-09-22",
@@ -60,7 +60,7 @@
       "is_kev": false,
       "kev_date": "",
       "poc_available": false,
-      "affected_versions": "Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < 3d0da9be72bca6f538bd1e53c95fb9c24afa4831；Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < bc330e83739cac94292926a34f0b55dd1f4df7b7；Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < 2775ec1d617e665eab71ce0f13ab1f7959713a2b；Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < f164eb52b6f3cbf40f07fe379f9f421f88e02f76；Linux 2.6.38",
+      "affected_versions": "Linux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < 3d0da9be72bca6f538bd1e53c95fb9c24afa4831\nLinux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < bc330e83739cac94292926a34f0b55dd1f4df7b7\nLinux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < 2775ec1d617e665eab71ce0f13ab1f7959713a2b\nLinux dcbeaa68dbbdacbbb330a86c7fc95a28473fc209 < f164eb52b6f3cbf40f07fe379f9f421f88e02f76\nLinux 2.6.38",
       "summary": "Linux 内核 nfsd 在 DESTROY_SESSION 会话销毁路径中，若 rpciod 仍有引用 clp->cl_cb_session 的在途回调 rpc_task（如处于 2 秒 NFS4ERR_DELAY 重试），1 秒超时耗尽前会话已被释放，导致释放后重用（UAF）；内核已通过 RCU 保护 cl_cb_session 修复。",
       "remediation": "",
       "published_date": "2026-09-11",

@@ -1,6 +1,6 @@
 {
   "month": "2026-08",
-  "generated_at": "2026-12-16T15:46:42+08:00",
+  "generated_at": "2026-12-17T09:10:02+08:00",
   "count": 1,
   "vulnerabilities": [
     {
@@ -15,7 +15,7 @@
       "is_kev": false,
       "kev_date": "",
       "poc_available": false,
-      "affected_versions": "Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 37a5dcd6837fc2afc44a7bc3ed8af4e983783d46；Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < e907bf694ed55bdfe421be99dba35751a655df25；Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 2356147c0da34fd2a23f4719822672a8bbfe2e64；Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 03cb8cc2961f5f781d12e903782cb3815ed84b1c；Linux 5.19",
+      "affected_versions": "Linux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 37a5dcd6837fc2afc44a7bc3ed8af4e983783d46\nLinux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < e907bf694ed55bdfe421be99dba35751a655df25\nLinux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 2356147c0da34fd2a23f4719822672a8bbfe2e64\nLinux 0fe79f28bfaf73b66b7b1562d2468f94aa03bd12 < 03cb8cc2961f5f781d12e903782cb3815ed84b1c\nLinux 5.19",
       "summary": "Linux 内核 skb_gro_receive() 检查 skb_headroom(p) 而非 MAC 头前实际空间（p->mac_header），构造的数据帧（如经 AF_PACKET 注入）可在 p->mac_header < 8 字节时绕过校验；当 ipv6_gro_complete() 插入临时 HBH jumbo 头时，memmove() 从 skb->head 之前开始写入，导致越界写（内核已修复）。",
       "remediation": "",
       "published_date": "2026-08-29",
