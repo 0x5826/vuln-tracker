@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-17T12:17:31+08:00",
+  "generated_at": "2026-12-17T13:56:36+08:00",
   "cutoff_date": "2026-11-17",
   "window_days": 30,
-  "total_archived": 7,
+  "total_archived": 8,
   "months": [
     {
       "month": "2026-10",
@@ -15,9 +15,9 @@
     {
       "month": "2026-09",
       "file": "2026-09.json",
-      "count": 2,
+      "count": 3,
       "kev_count": 0,
-      "poc_count": 0,
+      "poc_count": 1,
       "critical_count": 2
     },
     {
