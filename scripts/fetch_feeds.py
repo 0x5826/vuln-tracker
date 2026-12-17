@@ -548,6 +548,66 @@ def fetch_nvd_recent(
     return list(items_by_id.values())
 
 
+def _ver_sort_key(ver: str) -> tuple:
+    return tuple((0, int(tok)) if tok.isdigit() else (1, tok.lower()) for tok in re.split(r"[^a-zA-Z0-9]+", str(ver or "")) if tok)
+
+
+def _summarize_cvelist_affected(affected: list[dict]) -> str:
+    """Extract full affected products and branches from CVEListV5 without [:4] truncation."""
+    parts: list[str] = []
+    for aff in (affected or [])[:24]:
+        raw_p = (aff.get("product") or "").strip()
+        prod = "" if raw_p.lower() in ("n/a", "unknown", "unspecified", "none") else raw_p
+        prefix = f"{prod} " if prod else ""
+        ranges: list[str] = []
+        singles: list[str] = []
+        saw_wildcard_all = False
+
+        for v in aff.get("versions") or []:
+            if v.get("status", "") != "affected":
+                continue
+            ver = str(v.get("version") or "").strip()
+            lt = str(v.get("lessThan") or "").strip()
+            lte = str(v.get("lessThanOrEqual") or "").strip()
+            no_lower = ver.lower() in ("", "0", "0.0", "0.0.0", "*", "unspecified", "n/a", "none", "unknown")
+            if lt and lt != "*":
+                ranges.append(f"{prefix}< {lt}" if no_lower else f"{prefix}>= {ver}, < {lt}")
+            elif lte and lte != "*":
+                ranges.append(f"{prefix}<= {lte}" if no_lower else f"{prefix}>= {ver}, <= {lte}")
+            elif not no_lower:
+                singles.append(ver)
+            elif prod:
+                saw_wildcard_all = True
+
+        parts.extend(dict.fromkeys(ranges))
+        uniq_singles = list(dict.fromkeys(singles))
+        if len(uniq_singles) > 6:
+            by_branch: dict[str, list[str]] = {}
+            for s in uniq_singles:
+                m = re.match(r"^([vV]?\d+\.\d+)", s)
+                br = m.group(1) if m else s.split(".")[0]
+                by_branch.setdefault(br, []).append(s)
+            branch_labels: list[str] = []
+            for br in sorted(by_branch, key=_ver_sort_key):
+                vers = sorted(by_branch[br], key=_ver_sort_key)
+                if len(vers) == 1:
+                    branch_labels.append(f"{vers[0]}（仅 1 个受影响版本）")
+                else:
+                    branch_labels.append(f"{br}.x（{vers[0]}–{vers[-1]} 共 {len(vers)} 个版本）")
+            if len(branch_labels) > 3:
+                for lbl in branch_labels:
+                    parts.append(f"{prefix}{lbl}")
+            else:
+                parts.append(f"{prefix}" + "、".join(branch_labels))
+        else:
+            for s in uniq_singles:
+                parts.append(f"{prefix}{s}")
+        if not ranges and not uniq_singles and saw_wildcard_all and prod:
+            parts.append(f"{prod}（全部版本）")
+
+    return "；".join(dict.fromkeys(parts))
+
+
 def _extract_cvelist_cvss(containers: dict) -> tuple[float | None, str, str]:
     best_score: float | None = None
     best_sev = "MEDIUM"
@@ -660,26 +720,7 @@ def fetch_cvelist_v5_delta(
                 raw_product = (affected[0].get("product") or "").strip() if affected else ""
                 vendor = "" if raw_vendor.lower() in ("n/a", "unknown", "unspecified", "none") else raw_vendor
                 product = "" if raw_product.lower() in ("n/a", "unknown", "unspecified", "none") else raw_product
-                ver_parts = []
-                for aff in affected[:4]:
-                    raw_p = (aff.get("product") or "").strip()
-                    prod = "" if raw_p.lower() in ("n/a", "unknown", "unspecified", "none") else raw_p
-                    for v in (aff.get("versions") or [])[:4]:
-                        if v.get("status", "") != "affected":
-                            continue
-                        ver = str(v.get("version") or "").strip()
-                        lt = str(v.get("lessThan") or "").strip()
-                        lte = str(v.get("lessThanOrEqual") or "").strip()
-                        no_lower = ver.lower() in ("", "0", "0.0", "0.0.0", "*", "unspecified", "n/a", "none", "unknown")
-                        prefix = f"{prod} " if prod else ""
-                        if lt and lt != "*":
-                            ver_parts.append(f"{prefix}< {lt}" if no_lower else f"{prefix}>= {ver}, < {lt}")
-                        elif lte and lte != "*":
-                            ver_parts.append(f"{prefix}<= {lte}" if no_lower else f"{prefix}>= {ver}, <= {lte}")
-                        elif not no_lower:
-                            ver_parts.append(f"{prefix}{ver}")
-                        elif prod:
-                            ver_parts.append(f"{prod}（全部版本）")
+                affected_versions_str = _summarize_cvelist_affected(affected)
 
                 all_refs = list(cna.get("references") or [])
                 for adp in containers.get("adp") or []:
@@ -704,7 +745,7 @@ def fetch_cvelist_v5_delta(
                     "poc_available": has_exploit,
                     "official_url": f"https://www.cve.org/CVERecord?id={cve_id}",
                     "summary": summary[:900],
-                    "affected_versions": "；".join(dict.fromkeys(ver_parts)),
+                    "affected_versions": affected_versions_str,
                     "references": refs or [f"https://www.cve.org/CVERecord?id={cve_id}"],
                     "published_date": pub_date,
                     "timeline": [
@@ -1141,8 +1182,8 @@ def fetch_paloalto_recent(days_back: int = 7) -> list[dict]:
         sev = score_to_severity(score, str(x.get("baseSeverity") or "MEDIUM").upper())
         av = _parse_attack_vector(x.get("AV", ""))
         products = ", ".join(x.get("product") or []) or "PAN-OS"
-        affected_list = [f"{products} {a}" for a in (x.get("affected") or [])[:4]]
-        fixed_list = [f"{products} {f}" for f in (x.get("fixed") or [])[:4]]
+        affected_list = [f"{products} {a}" for a in (x.get("affected") or [])[:24]]
+        fixed_list = [f"{products} {f}" for f in (x.get("fixed") or [])[:24]]
         prob = " ".join(p.get("value", "") for p in (x.get("problem") or []) if isinstance(p, dict)).strip()
         sol = " ".join(s.get("value", "") for s in (x.get("solution") or []) if isinstance(s, dict)).strip()
         wa = " ".join(w.get("value", "") for w in (x.get("work_around") or []) if isinstance(w, dict)).strip()

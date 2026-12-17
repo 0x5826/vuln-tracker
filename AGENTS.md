@@ -47,6 +47,7 @@ python3 scripts/fetch_feeds.py
 1. **真实性红线**：所有版本号、修复版本、URL、日志特征与 IOC 必须来自官方安全通告、NVD、CVE.org 或权威安全团队一手报告，**严禁编造**；未知字段明确标注待补充/待追踪。
 2. **版本号格式校对**：
    - 严禁出现 `0 < 1.7.5`、`* < 2.0`、`unspecified`、`n/a` 等脏格式，统一规范为 `Product < 1.7.5`、`Product <= 1.7.5` 或 `Product >= 1.22.0, < 1.26.3`；
+   - **严禁以偏概全的模糊缩写**：遇到多产品或多分支枚举型通告（如 Cisco、VMware、Fortinet、Apache 等），不得仅凭前几条草稿缩写为 `9.16.x 等受影响版本`，必须核实完整 CVEListV5 / 官方通告全部受影响大分支与范围（多构建分支可折叠为 `9.16.x（9.16.1–9.16.4.92 共 37 个版本）` 等精确区间；单版本分支须标明 `10.0.0（仅 1 个受影响版本）`；分支 > 3 个时按行分条列出并注明各分支修复或迁移方案）；
    - 严格核对 `<` 与 `<=` 边界（尤其注意 CVEListV5 的 `lessThan` vs `lessThanOrEqual`）。
 3. **元数据与噪音校对**：
    - 补全缺失或为 `n/a` / `unknown` 的 `vendor`、`product`、`attack_vector`（取值限定：`NETWORK` / `ADJACENT` / `LOCAL` / `PHYSICAL`）；
@@ -133,4 +134,4 @@ python3 scripts/fetch_feeds.py
 }
 ```
 
-> 说明：`status` 常用值为 `NEW` / `POC_PUBLIC` / `EXPLOITED` / `PATCHED` / `IGNORED`；`timeline.event_type` 常用值为 `DISCOVERED` / `PUBLISHED` / `PATCH_RELEASED` / `POC_PUBLIC` / `KEV_ADDED` / `STATUS_CHANGE` / `SCORE_CHANGE` / `UPDATE`。更新存量漏洞时，必须附带新的 `timeline` 事件或状态/评分变化才会触发主记录更新。
+> 说明：`status` 常用值为 `NEW` / `POC_PUBLIC` / `EXPLOITED` / `PATCHED` / `IGNORED`；`timeline.event_type` 常用值为 `DISCOVERED` / `PUBLISHED` / `PATCH_RELEASED` / `POC_PUBLIC` / `KEV_ADDED` / `STATUS_CHANGE` / `SCORE_CHANGE` / `UPDATE`。`timeline` **仅记录真实世界的漏洞安全进展**（新披露、新补丁、公开 PoC、列入 KEV、在野利用升级或实质评分变化）；若仅补齐存量漏洞缺失元数据、修正版本号或补充排查基线，`scripts/db.py` 会静默完善主记录（`enriched`），**严禁伪造** `AI 巡检补盲`、`补齐元数据`、`THN 线索复核`、`状态更新为 NEW` 等内部工作流水账写入 `timeline`。

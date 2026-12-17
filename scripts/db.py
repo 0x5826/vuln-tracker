@@ -85,6 +85,17 @@ def normalize_numbered_list(text: str) -> str:
     return "\n".join(lines)
 
 
+_INTERNAL_TIMELINE_NOISE_RE = re.compile(
+    r"^(?:AI\s*(?:巡检|补盲|补全|研判)|THN\s*线索复核|补[全齐]|梳理|核验|回填|修正状态为)|状态更新为\s*NEW$",
+    re.I,
+)
+
+
+def is_internal_timeline_noise(title: str) -> bool:
+    """Filter internal tooling/enrichment meta-logs that are not real vulnerability progress."""
+    return bool(_INTERNAL_TIMELINE_NOISE_RE.search(str(title or "").strip()))
+
+
 def normalize_affected_versions(text: str) -> str:
     """Split top-level semicolon-delimited version branches into clean newline-separated lines."""
     s = str(text or "").replace("\r\n", "\n").replace("\r", "\n").strip()
@@ -325,7 +336,7 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
             ),
         )
         # Insert initial timeline events if provided, otherwise create default discovery event
-        provided_events = item.get("timeline", [])
+        provided_events = [ev for ev in (item.get("timeline") or []) if not is_internal_timeline_noise(ev.get("title", ""))]
         if provided_events:
             for ev in provided_events:
                 conn.execute(
@@ -370,14 +381,18 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
     old_subs = json.loads(existing["matched_subs"] or "[]")
     merged_subs = list(dict.fromkeys(old_subs + matched))
 
-    if is_kev and not existing["is_kev"]:
+    # Explicit real-world timeline events passed in payload (ignore internal AI meta-logs)
+    raw_events = [ev for ev in (item.get("timeline") or []) if not is_internal_timeline_noise(ev.get("title", ""))]
+    payload_types = {str(ev.get("event_type") or "UPDATE").upper() for ev in raw_events}
+
+    if is_kev and not existing["is_kev"] and "KEV_ADDED" not in payload_types:
         changes.append("新增列入 CISA KEV（确认在野利用）")
         conn.execute(
             "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (cve_id, item.get("kev_date") or today, "KEV_ADDED", "列入 CISA KEV 目录", "确认存在在野利用活动。", refs[0] if refs else "", ts),
         )
 
-    if poc_available and not existing["poc_available"]:
+    if poc_available and not existing["poc_available"] and "POC_PUBLIC" not in payload_types:
         changes.append("出现公开 PoC / Exploit")
         conn.execute(
             "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -392,12 +407,18 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
     elif status == "NEW" and existing["status"] in ("PATCHED", "POC_PUBLIC", "EXPLOITED", "IGNORED"):
         status = existing["status"]
 
-    if status != existing["status"] and existing["status"] not in ("IGNORED",):
+    if status != existing["status"] and existing["status"] not in ("IGNORED",) and status != "NEW":
         changes.append(f"状态变更: {existing['status']} → {status}")
-        conn.execute(
-            "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (cve_id, today, "STATUS_CHANGE", f"状态更新为 {status}", f"由 {existing['status']} 变更为 {status}", refs[0] if refs else "", ts),
+        skip_redundant_status = (
+            (status == "EXPLOITED" and (is_kev and not existing["is_kev"] or "KEV_ADDED" in payload_types or "EXPLOITED" in payload_types))
+            or (status == "POC_PUBLIC" and (poc_available and not existing["poc_available"] or "POC_PUBLIC" in payload_types))
+            or (status == "PATCHED" and "PATCH_RELEASED" in payload_types)
         )
+        if not skip_redundant_status:
+            conn.execute(
+                "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (cve_id, today, "STATUS_CHANGE", f"状态更新为 {status}", f"由 {existing['status']} 变更为 {status}", refs[0] if refs else "", ts),
+            )
 
     if cvss is not None and existing["cvss"] is not None and abs(cvss - existing["cvss"]) >= 0.5:
         changes.append(f"CVSS 调整: {existing['cvss']} → {cvss}")
@@ -413,8 +434,7 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
             (cve_id, today, "SCORE_CHANGE", f"EPSS 概率飙升 ({existing['epss']:.2%} → {epss:.2%})", "", refs[0] if refs else "", ts),
         )
 
-    # Explicit timeline events passed in payload
-    for ev in item.get("timeline", []):
+    for ev in raw_events:
         cur_ev = conn.execute(
             "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
             (
@@ -430,30 +450,84 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
         if cur_ev.rowcount > 0:
             changes.append(ev.get("title", "进展更新"))
 
-    if changes:
-        def _keep_zh_or_new(new_val, old_val):
-            new_s = (new_val or "").strip()
-            old_s = (old_val or "").strip()
-            if not new_s:
-                return old_s
-            if old_s and any("\u4e00" <= ch <= "\u9fff" for ch in old_s) and not any("\u4e00" <= ch <= "\u9fff" for ch in new_s):
-                return old_s
-            return new_s
+    def _keep_zh_or_new(new_val, old_val):
+        new_s = (new_val or "").strip()
+        old_s = (old_val or "").strip()
+        if not new_s:
+            return old_s
+        if old_s and any("\u4e00" <= ch <= "\u9fff" for ch in old_s) and not any("\u4e00" <= ch <= "\u9fff" for ch in new_s):
+            return old_s
+        return new_s
 
-        def _keep_curated_meta(new_val, old_val):
-            new_s = (new_val or "").strip()
-            old_s = (old_val or "").strip()
-            generic_vals = ("n/a", "unknown", "unspecified", "none", "microsoft products", "fortinet products", "cisco products")
-            if old_s and old_s.lower() not in generic_vals:
-                if new_s.lower() in generic_vals:
-                    return old_s
-                # Keep existing curated metadata when incoming update is un-translated automated feed
-                old_summary = (existing["summary"] or "").strip()
-                new_summary = (item.get("summary") or "").strip()
-                if any("\u4e00" <= ch <= "\u9fff" for ch in old_summary) and not any("\u4e00" <= ch <= "\u9fff" for ch in new_summary):
-                    return old_s
-            return new_s or old_s
+    def _keep_curated_meta(new_val, old_val):
+        new_s = (new_val or "").strip()
+        old_s = (old_val or "").strip()
+        generic_vals = ("n/a", "unknown", "unspecified", "none", "microsoft products", "fortinet products", "cisco products")
+        if old_s and old_s.lower() not in generic_vals:
+            if new_s.lower() in generic_vals:
+                return old_s
+            old_summary = (existing["summary"] or "").strip()
+            new_summary = (item.get("summary") or "").strip()
+            if any("\u4e00" <= ch <= "\u9fff" for ch in old_summary) and not any("\u4e00" <= ch <= "\u9fff" for ch in new_summary):
+                return old_s
+        return new_s or old_s
 
+    new_title = _keep_zh_or_new(item.get("title", ""), existing["title"])
+    new_vendor = _keep_curated_meta(item.get("vendor", ""), existing["vendor"])
+    new_product = _keep_curated_meta(item.get("product", ""), existing["product"])
+    new_subs_json = json.dumps(merged_subs, ensure_ascii=False)
+    new_cvss = cvss if cvss is not None else existing["cvss"]
+    _sev_rank = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
+    in_sev = (item.get("severity") or "").upper()
+    old_sev = (existing["severity"] or "").upper()
+    if cvss is None and _sev_rank.get(in_sev, 0) < _sev_rank.get(old_sev, 0):
+        new_severity = old_sev
+    else:
+        new_severity = in_sev or (severity_from_cvss(new_cvss) if new_cvss is not None else (old_sev or "MEDIUM"))
+    new_epss = epss if epss is not None else existing["epss"]
+    new_is_kev = max(int(existing["is_kev"] or 0), is_kev)
+    new_kev_date = (item.get("kev_date") or "").strip() or (existing["kev_date"] or "")
+    new_poc = max(int(existing["poc_available"] or 0), poc_available)
+    new_versions = normalize_affected_versions(_keep_zh_or_new(item.get("affected_versions", ""), existing["affected_versions"]))
+    new_av = (item.get("attack_vector") or "").strip() or (existing["attack_vector"] or "")
+    new_cond = normalize_numbered_list(_keep_zh_or_new(item.get("exploit_conditions", ""), existing["exploit_conditions"]))
+    new_hunt = normalize_numbered_list(_keep_zh_or_new(item.get("detection_and_hunting", ""), existing["detection_and_hunting"]))
+    new_cpe = (item.get("cpe_purl") or "").strip() or (existing["cpe_purl"] or "")
+    new_url = (item.get("official_url") or "").strip() or (existing["official_url"] or "")
+    new_prompt = _keep_zh_or_new(item.get("agent_prompt", ""), existing["agent_prompt"])
+    new_summary = _keep_zh_or_new(item.get("summary", ""), existing["summary"])
+    new_rem = normalize_numbered_list(_keep_zh_or_new(item.get("remediation", ""), existing["remediation"]))
+    new_mit = normalize_numbered_list(_keep_zh_or_new(item.get("mitigation", ""), existing["mitigation"]))
+    new_refs_json = json.dumps(merged_refs, ensure_ascii=False)
+    new_pocs_json = json.dumps(merged_pocs, ensure_ascii=False)
+
+    fields_changed = any([
+        new_title != (existing["title"] or ""),
+        new_vendor != (existing["vendor"] or ""),
+        new_product != (existing["product"] or ""),
+        new_subs_json != (existing["matched_subs"] or "[]"),
+        new_severity != (existing["severity"] or ""),
+        new_cvss != existing["cvss"],
+        new_epss != existing["epss"],
+        status != (existing["status"] or ""),
+        new_is_kev != int(existing["is_kev"] or 0),
+        new_kev_date != (existing["kev_date"] or ""),
+        new_poc != int(existing["poc_available"] or 0),
+        new_versions != (existing["affected_versions"] or ""),
+        new_av != (existing["attack_vector"] or ""),
+        new_cond != (existing["exploit_conditions"] or ""),
+        new_hunt != (existing["detection_and_hunting"] or ""),
+        new_cpe != (existing["cpe_purl"] or ""),
+        new_url != (existing["official_url"] or ""),
+        new_prompt != (existing["agent_prompt"] or ""),
+        new_summary != (existing["summary"] or ""),
+        new_rem != (existing["remediation"] or ""),
+        new_mit != (existing["mitigation"] or ""),
+        new_refs_json != (existing["references_json"] or "[]"),
+        new_pocs_json != ((existing["poc_urls_json"] if "poc_urls_json" in existing.keys() else "[]") or "[]"),
+    ])
+
+    if changes or fields_changed:
         conn.execute(
             """
             UPDATE vulnerabilities SET
@@ -462,18 +536,18 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
                 product = ?,
                 matched_subs = ?,
                 severity = ?,
-                cvss = COALESCE(?, cvss),
-                epss = COALESCE(?, epss),
+                cvss = ?,
+                epss = ?,
                 status = ?,
-                is_kev = MAX(is_kev, ?),
-                kev_date = COALESCE(NULLIF(?, ''), kev_date),
-                poc_available = MAX(poc_available, ?),
+                is_kev = ?,
+                kev_date = ?,
+                poc_available = ?,
                 affected_versions = ?,
-                attack_vector = COALESCE(NULLIF(?, ''), attack_vector),
+                attack_vector = ?,
                 exploit_conditions = ?,
                 detection_and_hunting = ?,
-                cpe_purl = COALESCE(NULLIF(?, ''), cpe_purl),
-                official_url = COALESCE(NULLIF(?, ''), official_url),
+                cpe_purl = ?,
+                official_url = ?,
                 agent_prompt = ?,
                 summary = ?,
                 remediation = ?,
@@ -481,38 +555,39 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
                 references_json = ?,
                 poc_urls_json = ?,
                 last_updated_at = ?,
-                has_recent_update = 1
+                has_recent_update = ?
             WHERE cve_id = ?
             """,
             (
-                _keep_zh_or_new(item.get("title", ""), existing["title"]),
-                _keep_curated_meta(item.get("vendor", ""), existing["vendor"]),
-                _keep_curated_meta(item.get("product", ""), existing["product"]),
-                json.dumps(merged_subs, ensure_ascii=False),
-                severity,
-                cvss,
-                epss,
+                new_title,
+                new_vendor,
+                new_product,
+                new_subs_json,
+                new_severity,
+                new_cvss,
+                new_epss,
                 status,
-                is_kev,
-                item.get("kev_date", ""),
-                poc_available,
-                normalize_affected_versions(_keep_zh_or_new(item.get("affected_versions", ""), existing["affected_versions"])),
-                item.get("attack_vector", ""),
-                normalize_numbered_list(_keep_zh_or_new(item.get("exploit_conditions", ""), existing["exploit_conditions"])),
-                normalize_numbered_list(_keep_zh_or_new(item.get("detection_and_hunting", ""), existing["detection_and_hunting"])),
-                item.get("cpe_purl", ""),
-                item.get("official_url", ""),
-                _keep_zh_or_new(item.get("agent_prompt", ""), existing["agent_prompt"]),
-                _keep_zh_or_new(item.get("summary", ""), existing["summary"]),
-                normalize_numbered_list(_keep_zh_or_new(item.get("remediation", ""), existing["remediation"])),
-                normalize_numbered_list(_keep_zh_or_new(item.get("mitigation", ""), existing["mitigation"])),
-                json.dumps(merged_refs, ensure_ascii=False),
-                json.dumps(merged_pocs, ensure_ascii=False),
-                ts,
+                new_is_kev,
+                new_kev_date,
+                new_poc,
+                new_versions,
+                new_av,
+                new_cond,
+                new_hunt,
+                new_cpe,
+                new_url,
+                new_prompt,
+                new_summary,
+                new_rem,
+                new_mit,
+                new_refs_json,
+                new_pocs_json,
+                ts if changes else (existing["last_updated_at"] or ts),
+                1 if changes else int(existing["has_recent_update"] or 0),
                 cve_id,
             ),
         )
-        return "updated", changes
+        return ("updated", changes) if changes else ("enriched", [])
 
     return "unchanged", []
 

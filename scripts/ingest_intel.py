@@ -28,6 +28,7 @@ def ingest_file(json_path: Path, source_label: str = "intel-ingest", publish: bo
 
     new_items = []
     updated_items = []
+    enriched = 0
     skipped = 0
 
     for item in items:
@@ -36,13 +37,15 @@ def ingest_file(json_path: Path, source_label: str = "intel-ingest", publish: bo
             new_items.append((item, changes))
         elif action == "updated":
             updated_items.append((item, changes))
+        elif action == "enriched":
+            enriched += 1
         elif action == "skipped":
             skipped += 1
 
     run_at = now_iso()
     conn.execute(
         "INSERT INTO daily_runs (run_at, source, total_processed, new_count, updated_count, notes) VALUES (?, ?, ?, ?, ?, ?)",
-        (run_at, source_label, len(items), len(new_items), len(updated_items), f"skipped={skipped}"),
+        (run_at, source_label, len(items), len(new_items), len(updated_items), f"enriched={enriched}, skipped={skipped}"),
     )
     conn.commit()
     conn.close()
@@ -59,6 +62,7 @@ def ingest_file(json_path: Path, source_label: str = "intel-ingest", publish: bo
         "total": len(items),
         "new": len(new_items),
         "updated": len(updated_items),
+        "enriched": enriched,
         "skipped": skipped,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
