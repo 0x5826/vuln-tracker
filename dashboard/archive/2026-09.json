@@ -1,56 +1,8 @@
 {
   "month": "2026-09",
-  "generated_at": "2026-12-17T16:19:11+08:00",
+  "generated_at": "2026-12-18T08:40:26+08:00",
   "count": 3,
   "vulnerabilities": [
-    {
-      "cve_id": "CVE-2026-93834",
-      "title": "QEMU-KVM 9pfs Tlcreate/Twalk 竞态条件释放后重用虚拟机逃逸漏洞（公开 PoC）",
-      "vendor": "Red Hat / QEMU",
-      "product": "qemu-kvm",
-      "severity": "HIGH",
-      "cvss": 8.8,
-      "epss": 0.00405,
-      "status": "POC_PUBLIC",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "QEMU / Red Hat Enterprise Linux 10 qemu-kvm 受影响构建（含 9pfs 共享文件系统）",
-      "summary": "QEMU 9pfs 子系统在处理并发 Tlcreate 与 Twalk 请求时存在主线程与工作线程间的释放后重用（UAF）竞态条件，恶意虚拟机客户机用户可构造包含陈旧堆数据的 fid 路径逃逸共享目录边界并读写宿主机文件乃至逃逸虚拟机，已出现公开 PoC。",
-      "remediation": "关注 Red Hat 及上游 QEMU 安全更新并及时升级 qemu-kvm 软件包。",
-      "published_date": "2026-09-25",
-      "first_seen_at": "2026-12-17T07:03:29+08:00",
-      "last_updated_at": "2026-12-17T07:12:38+08:00",
-      "has_recent_update": true,
-      "exploit_conditions": "1. 宿主机 QEMU-KVM 虚拟机配置了 9pfs（virtfs）共享目录；\n2. 客户机内恶意用户并发发起 Tlcreate 与 Twalk 请求触发 UAF 绕过目录限制。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-93834",
-      "detection_and_hunting": "1. 受影响资产排查：核查虚拟化宿主机 qemu-kvm 版本及是否挂载 9pfs/virtfs 共享目录；\n2. 互联网暴露面核查：评估多租户云主机或容器虚拟化环境中客机使用 9pfs 的必要性；\n3. 入侵日志与 IOC 排查：监控宿主机 qemu-kvm 进程异常崩溃或越界读写共享目录之外宿主机文件的行为。",
-      "cpe_purl": "",
-      "agent_prompt": "",
-      "mitigation": "暂无法升级时，避免在多租户或不可信虚拟机环境中启用 9pfs（virtfs）共享文件系统（可改用 virtio-fs 或独立网络存储）。",
-      "attack_vector": "LOCAL",
-      "matched_subs": [],
-      "references": [
-        "https://access.redhat.com/security/cve/CVE-2026-93834",
-        "https://bugzilla.redhat.com/show_bug.cgi?id=2537939",
-        "https://gitlab.com/qemu-project/qemu/-/work_items/4491",
-        "https://www.cve.org/CVERecord?id=CVE-2026-93834"
-      ],
-      "poc_urls": [],
-      "asset_key": "red-hat-qemu--qemu-kvm",
-      "asset_vendor": "Red Hat / QEMU",
-      "asset_product": "qemu-kvm",
-      "asset_label": "Red Hat / QEMU · qemu-kvm",
-      "timeline": [
-        {
-          "event_date": "2026-09-25",
-          "event_type": "POC_PUBLIC",
-          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
-          "detail": "QEMU 9pfs 子系统在处理并发 Tlcreate 与 Twalk 请求时存在主线程与工作线程间的释放后重用（UAF）竞态条件，恶意虚拟机客户机用户可构造包含陈旧堆数据的 fid 路径逃逸共享目录边界并读写宿主机文件乃至逃逸虚拟机，已出现公开 PoC。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-93834"
-        }
-      ]
-    },
     {
       "cve_id": "CVE-2026-7866",
       "title": "RTI Connext Professional Core Libraries 栈缓冲区溢出漏洞",
@@ -143,6 +95,54 @@
           "title": "CVE.org (CNA) 公开披露（CVSS 9.8）",
           "detail": "Linux 内核 nfsd 在 DESTROY_SESSION 会话销毁路径中，若 rpciod 仍有引用 clp->cl_cb_session 的在途回调 rpc_task（如处于 2 秒 NFS4ERR_DELAY 重试），1 秒超时耗尽前会话已被释放，导致释放后重用（UAF）；内核已通过 RCU 保护 cl_cb_session 修复。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-89708"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-93834",
+      "title": "QEMU-KVM 9pfs Tlcreate/Twalk 竞态条件释放后重用虚拟机逃逸漏洞（公开 PoC）",
+      "vendor": "Red Hat / QEMU",
+      "product": "qemu-kvm",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "epss": 0.00405,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "QEMU / Red Hat Enterprise Linux 10 qemu-kvm 受影响构建（含 9pfs 共享文件系统）",
+      "summary": "QEMU 9pfs 子系统在处理并发 Tlcreate 与 Twalk 请求时存在主线程与工作线程间的释放后重用（UAF）竞态条件，恶意虚拟机客户机用户可构造包含陈旧堆数据的 fid 路径逃逸共享目录边界并读写宿主机文件乃至逃逸虚拟机，已出现公开 PoC。",
+      "remediation": "关注 Red Hat 及上游 QEMU 安全更新并及时升级 qemu-kvm 软件包。",
+      "published_date": "2026-09-25",
+      "first_seen_at": "2026-12-17T07:03:29+08:00",
+      "last_updated_at": "2026-12-17T07:12:38+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 宿主机 QEMU-KVM 虚拟机配置了 9pfs（virtfs）共享目录；\n2. 客户机内恶意用户并发发起 Tlcreate 与 Twalk 请求触发 UAF 绕过目录限制。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-93834",
+      "detection_and_hunting": "1. 受影响资产排查：核查虚拟化宿主机 qemu-kvm 版本及是否挂载 9pfs/virtfs 共享目录；\n2. 互联网暴露面核查：评估多租户云主机或容器虚拟化环境中客机使用 9pfs 的必要性；\n3. 入侵日志与 IOC 排查：监控宿主机 qemu-kvm 进程异常崩溃或越界读写共享目录之外宿主机文件的行为。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时，避免在多租户或不可信虚拟机环境中启用 9pfs（virtfs）共享文件系统（可改用 virtio-fs 或独立网络存储）。",
+      "attack_vector": "LOCAL",
+      "matched_subs": [],
+      "references": [
+        "https://access.redhat.com/security/cve/CVE-2026-93834",
+        "https://bugzilla.redhat.com/show_bug.cgi?id=2537939",
+        "https://gitlab.com/qemu-project/qemu/-/work_items/4491",
+        "https://www.cve.org/CVERecord?id=CVE-2026-93834"
+      ],
+      "poc_urls": [],
+      "asset_key": "red-hat-qemu--qemu-kvm",
+      "asset_vendor": "Red Hat / QEMU",
+      "asset_product": "qemu-kvm",
+      "asset_label": "Red Hat / QEMU · qemu-kvm",
+      "timeline": [
+        {
+          "event_date": "2026-09-25",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
+          "detail": "QEMU 9pfs 子系统在处理并发 Tlcreate 与 Twalk 请求时存在主线程与工作线程间的释放后重用（UAF）竞态条件，恶意虚拟机客户机用户可构造包含陈旧堆数据的 fid 路径逃逸共享目录边界并读写宿主机文件乃至逃逸虚拟机，已出现公开 PoC。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-93834"
         }
       ]
     }

@@ -1,7 +1,7 @@
 {
   "month": "2026-08",
-  "generated_at": "2026-12-17T16:19:11+08:00",
-  "count": 1,
+  "generated_at": "2026-12-18T08:40:26+08:00",
+  "count": 2,
   "vulnerabilities": [
     {
       "cve_id": "CVE-2026-80725",
@@ -52,6 +52,54 @@
           "title": "CVE.org (CNA) 公开披露（CVSS 9.8）",
           "detail": "Linux 内核 skb_gro_receive() 检查 skb_headroom(p) 而非 MAC 头前实际空间（p->mac_header），构造的数据帧（如经 AF_PACKET 注入）可在 p->mac_header < 8 字节时绕过校验；当 ipv6_gro_complete() 插入临时 HBH jumbo 头时，memmove() 从 skb->head 之前开始写入，导致越界写（内核已修复）。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-80725"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-63361",
+      "title": "LimeSurvey Community Edition (7.0.5) HTML 编辑器弹窗反射型 XSS 漏洞（公开 PoC）",
+      "vendor": "LimeSurvey",
+      "product": "LimeSurvey Community Edition",
+      "severity": "HIGH",
+      "cvss": 8.5,
+      "epss": 0.00305,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "LimeSurvey Community Edition <= 7.0.5",
+      "summary": "LimeSurvey Community Edition 7.0.5 的 HTML 编辑器弹窗端点仅对 `text` 与 `name` 查询参数执行黑名单过滤且未进行上下文输出编码（CVSS 8.5），可触发已认证反射型 XSS 攻击（公开 PoC 细节已披露）。",
+      "remediation": "及时升级 LimeSurvey 至合入修复提交 `a8993bfd05c4a11255b8400ed9c41a2c22e93aa4` 的最新版本。",
+      "published_date": "2026-08-14",
+      "first_seen_at": "2026-12-18T07:03:31+08:00",
+      "last_updated_at": "2026-12-18T07:03:31+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 部署 LimeSurvey Community Edition 7.0.5 及受影响版本；\n2. 攻击者诱导已登录用户在后台访问包含恶意 `text` 或 `name` 查询参数的 HTML 编辑器弹窗链接。",
+      "official_url": "https://github.com/LimeSurvey/LimeSurvey/commit/a8993bfd05c4a11255b8400ed9c41a2c22e93aa4",
+      "detection_and_hunting": "1. 受影响资产排查：核查部署的 LimeSurvey Community Edition 版本号；\n2. 互联网暴露面核查：核查 LimeSurvey 管理后台暴露情况；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中针对 HTML 编辑器弹窗端点携带恶意 HTML/JS 脚本参数的请求。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时，在 WAF 层拦截管理后台请求参数中的可疑脚本标签并限制后台仅内网访问。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://fluidattacks.com/es/advisories/mercedes",
+        "https://github.com/LimeSurvey/LimeSurvey",
+        "https://github.com/LimeSurvey/LimeSurvey/commit/a8993bfd05c4a11255b8400ed9c41a2c22e93aa4",
+        "https://www.cve.org/CVERecord?id=CVE-2026-63361"
+      ],
+      "poc_urls": [],
+      "asset_key": "limesurvey--community-edition",
+      "asset_vendor": "LimeSurvey",
+      "asset_product": "Community Edition",
+      "asset_label": "LimeSurvey · Community Edition",
+      "timeline": [
+        {
+          "event_date": "2026-08-14",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）",
+          "detail": "LimeSurvey Community Edition 7.0.5 的 HTML 编辑器弹窗端点仅对 `text` 与 `name` 查询参数执行黑名单过滤且未进行上下文输出编码（CVSS 8.5），可触发已认证反射型 XSS 攻击（公开 PoC 细节已披露）。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-63361"
         }
       ]
     }

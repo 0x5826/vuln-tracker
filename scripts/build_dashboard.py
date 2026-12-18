@@ -156,6 +156,7 @@ def build_dashboard() -> Path:
 
     active_vulns = []
     archived_vulns = []
+    asset_meta_by_cve = {}
     for row in conn.execute("SELECT * FROM vulnerabilities ORDER BY is_kev DESC, has_recent_update DESC, COALESCE(cvss, 0) DESC, last_updated_at DESC"):
         v = dict(row)
         v["matched_subs"] = json.loads(v.pop("matched_subs") or "[]")
@@ -165,6 +166,10 @@ def build_dashboard() -> Path:
         v["poc_available"] = bool(v["poc_available"])
         v["has_recent_update"] = bool(v["has_recent_update"])
         v.update(resolve_asset_identity(v, aliases=aliases))
+        asset_meta_by_cve[v["cve_id"]] = {
+            "asset_key": v["asset_key"],
+            "asset_label": v["asset_label"],
+        }
 
         events = [
             dict(ev)
@@ -179,21 +184,26 @@ def build_dashboard() -> Path:
         else:
             archived_vulns.append(v)
 
-    recent_events = [
-        dict(r)
-        for r in conn.execute(
-            """
-            SELECT t.cve_id, t.event_date, t.event_type, t.title, t.detail, t.source_url,
-                   v.product, v.severity, v.is_kev
-            FROM timeline t
-            JOIN vulnerabilities v ON v.cve_id = t.cve_id
-            WHERE t.event_date >= ?
-            ORDER BY t.event_date DESC, t.id DESC
-            LIMIT ?
-            """,
-            (timeline_cutoff_date, TIMELINE_MAX_EVENTS),
-        )
-    ]
+    recent_events = []
+    for r in conn.execute(
+        """
+        SELECT t.cve_id, t.event_date, t.event_type, t.title, t.detail, t.source_url,
+               v.vendor, v.product, v.cpe_purl, v.severity, v.is_kev
+        FROM timeline t
+        JOIN vulnerabilities v ON v.cve_id = t.cve_id
+        WHERE t.event_date >= ?
+        ORDER BY t.event_date DESC, t.id DESC
+        LIMIT ?
+        """,
+        (timeline_cutoff_date, TIMELINE_MAX_EVENTS),
+    ):
+        ev = dict(r)
+        meta = asset_meta_by_cve.get(ev["cve_id"]) or resolve_asset_identity(ev, aliases=aliases)
+        ev["asset_key"] = meta.get("asset_key", "")
+        ev["asset_label"] = meta.get("asset_label", "") or ev.get("product", "")
+        ev.pop("vendor", None)
+        ev.pop("cpe_purl", None)
+        recent_events.append(ev)
 
     runs = [
         dict(r)
