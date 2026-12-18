@@ -55,7 +55,7 @@ python3 scripts/fetch_feeds.py
 4. **分层中文化规范**：
    - **保留原文**：CVE/GHSA 编号、厂商名、产品/包名、精确版本号、CPE/PURL、函数/文件/路径/参数名、命令与 IOC 必须原样保留；
    - **重点漏洞**（CISA KEV、命中订阅、公开 PoC、CVSS ≥ 9.5、新增进展）：补全全部中文研判字段，并严格拆分「官方修复建议（`remediation`，升级/根治）」与「临时缓解措施（`mitigation`，无需升级的止血/Workaround）」；其中 `detection_and_hunting` 必须严格按 **「1. 受影响资产排查 → 2. 互联网暴露面核查 → 3. 入侵日志与 IOC 排查」** 三段递进格式编写；
-   - **列表换行规范**：`exploit_conditions`、`detection_and_hunting`、`remediation`、`mitigation` 中的多条要点统一使用换行分隔的 `1. ...\n2. ...` 格式（避免 `①②③`、`1)` 或同行分号串写；`scripts/db.py` 入库时亦会自动执行幂等归一化）；
+   - **列表换行与利用条件规范**：`exploit_conditions`、`detection_and_hunting`、`remediation`、`mitigation` 中的多条要点统一使用换行分隔的 `1. ...\n2. ...` 格式（避免 `①②③`、`1)` 或同行分号串写；`scripts/db.py` 入库时亦会自动执行幂等归一化）；其中多项 `exploit_conditions` 默认按“需同时满足”解释，若实际为“满足其一即可”的并列触发路径，必须在开头显式写明 `满足以下任一条件：`；
    - **其余全球高危漏洞**：确保 `title`、`summary`、`remediation` 及对应 `timeline.detail` 全部翻译为精炼 SOC 中文，不得残留英文段落。
 
 ### Step 5：入库、重建看板、零异常验收与发布

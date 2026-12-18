@@ -1761,7 +1761,7 @@
         <div class="panel-header" style="flex-wrap:wrap;gap:10px">
           <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
             <h2 class="panel-title">全量漏洞进展时间线</h2>
-            <span id="timeline-subtitle" style="font-size:12px;color:var(--text-muted)">保留近 7 天进展事件，按时间倒序每页显示 50 条</span>
+            <span id="timeline-subtitle" style="font-size:12px;color:var(--text-muted)">保留近 7 天按资产合并后进展事件，按时间倒序每页显示 50 条</span>
           </div>
           <div class="segmented" id="timeline-mode-segmented" role="group" aria-label="进展事件筛选">
             <button type="button" class="seg-btn active" data-tl-mode="all">全部事件</button>
@@ -1870,7 +1870,7 @@
 
   <script>
 window.VULN_TRACKER_DATA = {
-  "generated_at": "2026-12-18T09:17:08+08:00",
+  "generated_at": "2026-12-18T09:24:06+08:00",
   "count": 669,
   "timeline_window_days": 7,
   "timeline_cutoff_date": "2026-12-11",
@@ -38320,7 +38320,7 @@ window.VULN_TRACKER_DATA = {
     }
   ],
   "archive_meta": {
-    "generated_at": "2026-12-18T09:17:08+08:00",
+    "generated_at": "2026-12-18T09:24:06+08:00",
     "cutoff_date": "2026-11-18",
     "window_days": 30,
     "total_archived": 10,
@@ -51538,6 +51538,33 @@ window.VULN_TRACKER_DATA = {
       return s;
     }
 
+    function analyzeExploitConditions(raw) {
+      const trimmed = String(raw ?? "").trim();
+      if (!trimmed) {
+        const emptyMsg = "官方尚未披露具体利用前置条件（待补充）";
+        return { text: emptyMsg, badgeText: "", exportText: emptyMsg };
+      }
+      const formatted = formatNumberedText(trimmed);
+      const itemCount = formatted
+        .split(/\n/)
+        .filter(ln => /^(?:1\.(?!\d)|[2-9]\.(?!\d)|[1-9]\d\.(?!\d)|\d{1,2}、|[（(]\d{1,2}[）)]|[\u2460-\u2473])/.test(ln.trim()))
+        .length;
+      if (itemCount < 2) {
+        return { text: formatted, badgeText: "", exportText: formatted };
+      }
+      const isOr = /满足(?:以下)?任一|任一条件|以下任一|满足其中之一|任一种情形/.test(formatted);
+      const badgeText = isOr ? "满足任一条件" : "需同时满足";
+      const alreadyDeclared = isOr
+        ? /^[^\n]{0,24}(?:满足(?:以下)?任一|任一条件|以下任一|其中之一)/.test(formatted)
+        : /^[^\n]{0,24}(?:需同时满足|同时满足|必须同时|以下条件均需)/.test(formatted);
+      const prefixText = alreadyDeclared ? "" : (isOr ? "满足以下任一条件即可：" : "需同时满足以下条件：");
+      return {
+        text: formatted,
+        badgeText,
+        exportText: prefixText ? `${prefixText}\n${formatted}` : formatted,
+      };
+    }
+
     function splitAffectedVersions(str) {
       const s = String(str ?? "").replace(/\r\n?/g, "\n").trim();
       if (!s) return [];
@@ -51708,12 +51735,13 @@ window.VULN_TRACKER_DATA = {
 
       const remoteCount = vulns.filter(v => (v.attack_vector || "").toUpperCase() === "NETWORK").length;
       const archivedTotal = DATA.archive_meta?.total_archived || 0;
+      const mergedEventsCount = buildTimelineDisplayItems(DATA.recent_events || []).length;
       const activeSub = `远程利用 ${remoteCount} · 严重 ${criticalCount}${archivedTotal ? ` · 已归档 ${archivedTotal}` : ""}`;
       const cards = [
         { label: "活跃漏洞数", value: vulns.length, sub: activeSub, cls: "kpi-accent", action: () => jumpToVulnList(() => { state.vector = "ALL"; }) },
         { label: "在野利用 (CISA KEV)", value: kevCount, sub: "确认活跃利用", cls: "kpi-critical", action: () => jumpToVulnList(() => { state.vector = "ALL"; state.onlyKev = true; }) },
         { label: "存在公开 PoC", value: pocCount, sub: "已披露利用验证代码", cls: "kpi-purple", action: () => jumpToVulnList(() => { state.vector = "ALL"; state.onlyPoc = true; }) },
-        { label: "进展追踪事件", value: (DATA.recent_events || []).length, sub: `近 ${DATA.timeline_window_days || 7} 天补丁 / PoC / KEV 变更`, cls: "kpi-high", action: () => switchTab("timeline") },
+        { label: "进展追踪事件", value: mergedEventsCount, sub: `近 ${DATA.timeline_window_days || 7} 天按资产合并后补丁 / PoC / KEV 变更`, cls: "kpi-high", action: () => switchTab("timeline") },
         { label: "订阅组件规则", value: subsCount, sub: DATA.watchlist?.settings?.always_include_kev ? "已启用全局在野情报兜底" : "仅匹配已订阅组件", cls: "", action: () => switchTab("subscriptions") },
       ];
 
@@ -52213,27 +52241,26 @@ window.VULN_TRACKER_DATA = {
 
     function renderFullTimeline() {
       const allEvents = DATA.recent_events || [];
-      const substantiveCount = allEvents.filter(ev => ev.event_type !== "PUBLISHED").length;
+      const mergedAll = buildTimelineDisplayItems(allEvents);
+      const mergedSubstantive = buildTimelineDisplayItems(
+        allEvents.filter(ev => ev.event_type !== "PUBLISHED")
+      );
       const winDays = DATA.timeline_window_days || 7;
 
       document.querySelectorAll("#timeline-mode-segmented .seg-btn").forEach(btn => {
         const mode = btn.dataset.tlMode;
         btn.classList.toggle("active", mode === timelineState.mode);
-        btn.textContent = mode === "substantive" ? `仅看实质进展 (${substantiveCount})` : `全部事件 (${allEvents.length})`;
+        btn.textContent = mode === "substantive"
+          ? `仅看实质进展 (${mergedSubstantive.length})`
+          : `全部事件 (${mergedAll.length})`;
       });
 
-      const filtered = timelineState.mode === "substantive"
-        ? allEvents.filter(ev => ev.event_type !== "PUBLISHED")
-        : allEvents;
-      const displayItems = buildTimelineDisplayItems(filtered);
+      const displayItems = timelineState.mode === "substantive" ? mergedSubstantive : mergedAll;
 
       const subEl = document.getElementById("timeline-subtitle");
       if (subEl) {
         const cutoffText = DATA.timeline_cutoff_date ? `（${DATA.timeline_cutoff_date} 起）` : "";
-        const countInfo = displayItems.length !== filtered.length
-          ? `按资产合并后 ${displayItems.length} 项（原始 ${filtered.length} 条）`
-          : `按资产合并共 ${displayItems.length} 项`;
-        subEl.textContent = `保留近 ${winDays} 天进展事件${cutoffText}，${countInfo}，按时间倒序每页显示 ${TIMELINE_PAGE_SIZE} 条`;
+        subEl.textContent = `保留近 ${winDays} 天按资产合并后进展事件${cutoffText}，共 ${displayItems.length} 项，按时间倒序每页显示 ${TIMELINE_PAGE_SIZE} 条`;
       }
 
       const el = document.getElementById("full-timeline");
@@ -52400,19 +52427,19 @@ window.VULN_TRACKER_DATA = {
       `).join("");
 
       const fmtSummary = formatNumberedText(v.summary || "暂无");
-      const fmtConditions = formatNumberedText(v.exploit_conditions || "官方尚未披露具体利用前置条件（待补充）");
+      const condInfo = analyzeExploitConditions(v.exploit_conditions);
       const fmtVersions = formatAffectedVersions(v.affected_versions, "官方尚未公布具体版本范围（待追踪）");
-      const fmtHunting = formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露，请先结合版本与暴露面核查。");
       const fmtRemediation = formatNumberedText(v.remediation || "请及时升级官方安全补丁");
       const fmtMitigation = formatNumberedText(v.mitigation || "暂无无需升级的临时缓解方案，请优先安排版本升级。");
+      const fmtHunting = formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露，请先结合版本与暴露面核查。");
 
       const copyMap = {
         summary: `【${v.cve_id}｜漏洞概要】\n${v.title}\n${fmtSummary}`,
-        conditions: `【${v.cve_id}｜漏洞利用条件】\n${fmtConditions}`,
+        conditions: `【${v.cve_id}｜漏洞利用条件】\n${condInfo.exportText}`,
         versions: `【${v.cve_id}｜受影响版本】\n${fmtVersions}${v.cpe_purl ? `\n资产标识：${v.cpe_purl}` : ""}`,
-        hunting: `【${v.cve_id}｜防守排查与检测】\n${fmtHunting}`,
         remediation: `【${v.cve_id}｜官方修复建议】\n${fmtRemediation}`,
         mitigation: `【${v.cve_id}｜临时缓解措施】\n${fmtMitigation}`,
+        hunting: `【${v.cve_id}｜防守排查与检测】\n${fmtHunting}`,
         agent: agentPromptText,
         timeline: `【${v.cve_id}｜进展时间线】\n` + (v.timeline || []).map(ev => `- ${ev.event_date} ${ev.title}${ev.detail ? `：${ev.detail}` : ""}`).join("\n"),
         poc: `【${v.cve_id}｜公开 PoC 与检测参考】\n` + pocList.join("\n"),
@@ -52456,10 +52483,13 @@ window.VULN_TRACKER_DATA = {
 
         <div class="drawer-section">
           <div class="drawer-sec-head">
-            <h3>漏洞利用条件</h3>
+            <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <h3>漏洞利用条件</h3>
+              ${condInfo.badgeText ? `<span class="badge b-status">${escapeHtml(condInfo.badgeText)}</span>` : ""}
+            </span>
             <button class="copy-btn" data-copy="conditions">复制</button>
           </div>
-          <div class="info-box pre-line">${escapeHtml(fmtConditions)}</div>
+          <div class="info-box pre-line">${escapeHtml(condInfo.text)}</div>
         </div>
 
         <div class="drawer-section">
@@ -52471,14 +52501,6 @@ window.VULN_TRACKER_DATA = {
             ${renderVersionListHtml(v.affected_versions)}
             ${v.cpe_purl ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--text-muted);word-break:break-all">${escapeHtml(v.cpe_purl)}</div>` : ""}
           </div>
-        </div>
-
-        <div class="drawer-section">
-          <div class="drawer-sec-head">
-            <h3>防守排查与检测（自检 / 日志 / IOC）</h3>
-            <button class="copy-btn" data-copy="hunting">复制</button>
-          </div>
-          <div class="info-box pre-line">${escapeHtml(fmtHunting)}</div>
         </div>
 
         <div class="drawer-section">
@@ -52495,6 +52517,14 @@ window.VULN_TRACKER_DATA = {
             <button class="copy-btn" data-copy="mitigation">复制</button>
           </div>
           <div class="info-box pre-line">${escapeHtml(fmtMitigation)}</div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-sec-head">
+            <h3>防守排查与检测（自检 / 日志 / IOC）</h3>
+            <button class="copy-btn" data-copy="hunting">复制</button>
+          </div>
+          <div class="info-box pre-line">${escapeHtml(fmtHunting)}</div>
         </div>
 
         <div class="drawer-section">
@@ -52589,10 +52619,10 @@ window.VULN_TRACKER_DATA = {
           `    严重度与状态：${x.severity || "未知"} (${cvssStr}) | ${statusStr}${flags ? ` | ${flags}` : ""}`,
           `    受影响版本：${hasVer ? (splitAffectedVersions(x.affected_versions).length > 1 ? "\n      - " + splitAffectedVersions(x.affected_versions).join("\n      - ") : formatAffectedVersions(x.affected_versions)) : "官方尚未披露精确版本（仅先排查相关资产）"}`,
           ...(x.cpe_purl ? [`    资产标识 CPE/PURL：${x.cpe_purl}`] : []),
-          ...(x.exploit_conditions ? [`    利用前置条件：${x.exploit_conditions}`] : []),
-          ...(hasHunt ? [`    检测与排查指引：${x.detection_and_hunting}`] : []),
+          ...(x.exploit_conditions ? [`    利用前置条件：${analyzeExploitConditions(x.exploit_conditions).exportText}`] : []),
           `    官方修复建议：${x.remediation || "请及时升级官方安全补丁"}`,
           ...(x.mitigation ? [`    临时缓解措施：${x.mitigation}`] : []),
+          ...(hasHunt ? [`    检测与排查指引：${x.detection_and_hunting}`] : []),
           ...((x.poc_urls || []).length ? [`    公开 PoC 与检测参考：${x.poc_urls.join(" , ")}`] : []),
           ...(x.agent_prompt && x.agent_prompt.trim() ? [`    专项排查补充：${x.agent_prompt.trim()}`] : []),
         ];
@@ -52879,7 +52909,7 @@ window.VULN_TRACKER_DATA = {
         formatNumberedText(v.summary || "暂无"),
         ``,
         `## 漏洞利用条件`,
-        formatNumberedText(v.exploit_conditions || "官方尚未披露具体利用前置条件（待补充）"),
+        analyzeExploitConditions(v.exploit_conditions).exportText,
         ``,
         `## 受影响版本`,
         splitAffectedVersions(v.affected_versions).length > 1
@@ -52887,14 +52917,14 @@ window.VULN_TRACKER_DATA = {
           : formatAffectedVersions(v.affected_versions, "官方尚未公布具体版本范围（待追踪）"),
         ...(v.cpe_purl ? [``, "- **标准资产标识 (CPE/PURL)**: `" + v.cpe_purl + "`"] : []),
         ``,
-        `## 防守排查与检测（自检 / 日志 / IOC）`,
-        formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露。"),
-        ``,
         `## 官方修复建议（升级 / 根治）`,
         formatNumberedText(v.remediation || "请及时升级官方安全补丁"),
         ``,
         `## 临时缓解措施（止血 / Workaround）`,
         formatNumberedText(v.mitigation || "暂无无需升级的临时缓解方案，请优先安排版本升级。"),
+        ``,
+        `## 防守排查与检测（自检 / 日志 / IOC）`,
+        formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露。"),
         ``,
         `## 企业 AI 智能体排查指令`,
         "```text",
@@ -52946,6 +52976,7 @@ window.VULN_TRACKER_DATA = {
       const pocList = v.poc_urls || [];
       const pocItems = pocList.map(r => `<li>${escapeHtml(r)}</li>`).join("");
       const refItems = (v.references || []).map(r => `<li>${escapeHtml(r)}</li>`).join("") || `<li>暂无参考链接</li>`;
+      const condInfo = analyzeExploitConditions(v.exploit_conditions);
 
       pr.innerHTML = `
         <table class="pr-sheet">
@@ -53004,8 +53035,12 @@ window.VULN_TRACKER_DATA = {
         </div>
 
         <div class="pr-section">
-          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#d97706"></span>漏洞利用条件</div>
-          <div class="pr-callout-warn">${escapeHtml(formatNumberedText(v.exploit_conditions || "官方尚未披露具体利用前置条件（待补充）"))}</div>
+          <div class="pr-sec-title">
+            <span class="pr-sec-bar" style="background:#d97706"></span>
+            <span>漏洞利用条件</span>
+            ${condInfo.badgeText ? `<span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d">${escapeHtml(condInfo.badgeText)}</span>` : ""}
+          </div>
+          <div class="pr-callout-warn">${escapeHtml(condInfo.text)}</div>
         </div>
 
         <div class="pr-section">
@@ -53017,11 +53052,6 @@ window.VULN_TRACKER_DATA = {
         </div>
 
         <div class="pr-section">
-          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#4f46e5"></span>防守排查与检测（自检 / 日志 / IOC）</div>
-          <div class="pr-callout-hunt">${escapeHtml(formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露。"))}</div>
-        </div>
-
-        <div class="pr-section">
           <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#16a34a"></span>官方修复建议（升级 / 根治）</div>
           <div class="pr-callout-fix">${escapeHtml(formatNumberedText(v.remediation || "请及时升级官方安全补丁"))}</div>
         </div>
@@ -53029,6 +53059,11 @@ window.VULN_TRACKER_DATA = {
         <div class="pr-section">
           <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#0891b2"></span>临时缓解措施（止血 / Workaround）</div>
           <div class="pr-callout-mit">${escapeHtml(formatNumberedText(v.mitigation || "暂无无需升级的临时缓解方案，请优先安排版本升级。"))}</div>
+        </div>
+
+        <div class="pr-section">
+          <div class="pr-sec-title"><span class="pr-sec-bar" style="background:#4f46e5"></span>防守排查与检测（自检 / 日志 / IOC）</div>
+          <div class="pr-callout-hunt">${escapeHtml(formatNumberedText(v.detection_and_hunting || "暂无专项排查规则或 IOC 披露。"))}</div>
         </div>
 
         <div class="pr-section">
