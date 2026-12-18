@@ -170,6 +170,144 @@
     }
     .icon-btn:hover { border-color: var(--accent); }
 
+    /* Data API Modal */
+    .api-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+      overscroll-behavior: contain;
+    }
+    .api-modal-backdrop.open { display: flex; }
+    .api-modal {
+      width: min(760px, 100%);
+      max-height: min(86vh, 820px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .api-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .api-modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .api-modal-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .api-modal-body {
+      padding: 16px 20px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .api-section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      margin-top: 4px;
+    }
+    .api-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .api-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .api-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .api-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .api-url-row {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      word-break: break-all;
+    }
+    .api-card-desc {
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .api-fields-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .api-shard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .api-shard-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .api-shard-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .api-shard-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
     /* KPI Grid */
     .kpi-grid {
       display: grid;
@@ -1468,6 +1606,7 @@
           <button class="tab-btn" data-tab="subscriptions">订阅规则</button>
           <button class="tab-btn" data-tab="archive">历史归档</button>
         </div>
+        <button class="icon-btn" id="btn-data-api" title="查看开放 JSON 数据接口清单">数据接口</button>
         <button class="icon-btn" id="theme-toggle" title="切换外观：自动 / 浅色 / 深色">外观：自动</button>
       </div>
     </header>
@@ -1715,12 +1854,26 @@
     <div class="drawer" id="drawer-content"></div>
   </div>
 
+  <!-- Data API Modal -->
+  <div class="api-modal-backdrop" id="api-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="api-modal" id="api-modal-panel">
+      <div class="api-modal-head">
+        <div>
+          <h2 id="api-modal-title">开放 JSON 数据接口</h2>
+          <div class="api-modal-sub">无需鉴权，支持 HTTP GET 直接访问；适用于安全智能体、脚本订阅与自动化巡检。</div>
+        </div>
+        <button type="button" class="icon-btn" id="api-modal-close" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="api-modal-body" id="api-modal-body"></div>
+    </div>
+  </div>
+
   <!-- Print / PDF Export Container -->
   <div id="print-report"></div>
 
   <script>
 window.VULN_TRACKER_DATA = {
-  "generated_at": "2026-12-18T08:40:26+08:00",
+  "generated_at": "2026-12-18T09:01:43+08:00",
   "count": 669,
   "timeline_window_days": 7,
   "timeline_cutoff_date": "2026-12-11",
@@ -38170,7 +38323,7 @@ window.VULN_TRACKER_DATA = {
     }
   ],
   "archive_meta": {
-    "generated_at": "2026-12-18T08:40:26+08:00",
+    "generated_at": "2026-12-18T09:01:43+08:00",
     "cutoff_date": "2026-11-18",
     "window_days": 30,
     "total_archived": 10,
@@ -53305,8 +53458,141 @@ window.VULN_TRACKER_DATA = {
         vulnerabilities: rows,
       }, `vuln-tracker-export-${today}.json`);
     });
+    function getApiBaseOrigin() {
+      if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+        return window.location.origin;
+      }
+      return "https://vuln-tracker.seckv.com";
+    }
+
+    function openDataApiModal() {
+      const backdrop = document.getElementById("api-modal-backdrop");
+      const body = document.getElementById("api-modal-body");
+      if (!backdrop || !body) return;
+
+      const base = getApiBaseOrigin();
+      const activeTotal = (DATA.vulnerabilities || []).length;
+      const new24Count = (DATA.vulnerabilities || []).filter(isNew24h).length;
+      const upd24Count = (DATA.vulnerabilities || []).filter(isUpdated24h).length;
+      const kevCount = (DATA.vulnerabilities || []).filter(v => v.is_kev).length;
+      const archiveMonths = DATA.archive_meta?.months || [];
+      const archivedTotal = DATA.archive_meta?.total_archived || 0;
+
+      const endpoints = [
+        {
+          id: "recent",
+          title: "近 24 小时变更与 KEV 摘要",
+          badge: "轻量推荐",
+          badgeClass: "b-new24",
+          path: "/recent.json",
+          desc: `仅包含近 24 小时新增（${new24Count} 条）、近 24 小时进展（${upd24Count} 条）以及当前活跃 CISA KEV（${kevCount} 条）漏洞详情与 24 小时事件流，体积精简，适合高频轮询。`,
+          fields: "count / new_24h_count / updated_24h_count / kev_count / vulnerabilities / recent_events / runs",
+        },
+        {
+          id: "vulns",
+          title: "活跃热漏洞全量数据",
+          badge: `全量活跃 · ${activeTotal} 条`,
+          badgeClass: "b-sub",
+          path: "/vulns.json",
+          desc: "包含近 30 天披露或更新以及未修复 CISA KEV 漏洞完整字段、近 7 天全量进展时间线、订阅配置、运行记录与归档索引元数据。",
+          fields: "generated_at / count / vulnerabilities / recent_events / watchlist / archive_meta / runs",
+        },
+        {
+          id: "archive-index",
+          title: "历史归档月度索引",
+          badge: `归档 ${archivedTotal} 条`,
+          badgeClass: "b-status",
+          path: "/archive/index.json",
+          desc: `列出超过 30 天且近期无新进展的 ${archiveMonths.length} 个历史归档月份分片清单与各月统计，用于按月按需拉取冷数据。`,
+          fields: "cutoff_date / total_archived / months[].month / months[].file / months[].count",
+        },
+      ];
+
+      const copyMap = {};
+      const cardsHtml = endpoints.map(ep => {
+        const fullUrl = `${base}${ep.path}`;
+        copyMap[ep.id] = fullUrl;
+        return `
+          <div class="api-card">
+            <div class="api-card-top">
+              <div class="api-card-title">
+                <span>${escapeHtml(ep.title)}</span>
+                <span class="badge ${ep.badgeClass}">${escapeHtml(ep.badge)}</span>
+              </div>
+              <div class="api-card-actions">
+                <button type="button" class="copy-btn api-copy-btn" data-api-copy="${escapeHtml(ep.id)}">复制链接</button>
+                <a class="action-btn" href="${escapeHtml(safeUrl(fullUrl))}" target="_blank" rel="noopener noreferrer">打开</a>
+              </div>
+            </div>
+            <div class="api-url-row">${escapeHtml(fullUrl)}</div>
+            <div class="api-card-desc">${escapeHtml(ep.desc)}</div>
+            <div class="api-fields-hint">核心字段：${escapeHtml(ep.fields)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const shardsHtml = archiveMonths.length
+        ? archiveMonths.map((m, idx) => {
+            const shardPath = `/archive/${m.file}`;
+            const shardUrl = `${base}${shardPath}`;
+            const copyKey = `shard-${idx}`;
+            copyMap[copyKey] = shardUrl;
+            return `
+              <div class="api-shard-row">
+                <div class="api-shard-meta">
+                  <div class="api-shard-url">${escapeHtml(shardUrl)}</div>
+                  <div class="vuln-sub">${escapeHtml(m.month)} · 共 ${m.count} 条（KEV ${m.kev_count} · 公开 PoC ${m.poc_count} · 严重 ${m.critical_count}）</div>
+                </div>
+                <div class="api-card-actions">
+                  <button type="button" class="copy-btn api-copy-btn" data-api-copy="${escapeHtml(copyKey)}">复制链接</button>
+                  <a class="action-btn" href="${escapeHtml(safeUrl(shardUrl))}" target="_blank" rel="noopener noreferrer">打开</a>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="vuln-sub">当前暂无超过 30 天的历史归档分片。</div>`;
+
+      body.innerHTML = `
+        <div class="api-section-label">核心数据接口</div>
+        ${cardsHtml}
+        <div class="api-section-label">按月历史归档分片（动态随归档更新）</div>
+        <div class="api-shard-list">${shardsHtml}</div>
+      `;
+
+      body.querySelectorAll(".api-copy-btn").forEach(btn => {
+        btn.addEventListener("click", () => copyText(copyMap[btn.dataset.apiCopy] || "", btn));
+      });
+
+      backdrop.classList.add("open");
+      document.documentElement.classList.add("drawer-open");
+      document.body.classList.add("drawer-open");
+    }
+
+    function closeDataApiModal() {
+      const apiBackdrop = document.getElementById("api-modal-backdrop");
+      if (!apiBackdrop || !apiBackdrop.classList.contains("open")) return false;
+      apiBackdrop.classList.remove("open");
+      const drawerBackdrop = document.getElementById("drawer-backdrop");
+      if (!drawerBackdrop || !drawerBackdrop.classList.contains("open")) {
+        document.documentElement.classList.remove("drawer-open");
+        document.body.classList.remove("drawer-open");
+      }
+      return true;
+    }
+
     document.getElementById("drawer-backdrop").addEventListener("click", e => { if (e.target.id === "drawer-backdrop") closeDrawer(false); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(false); closeAllDropdowns(); } });
+    document.getElementById("btn-data-api").addEventListener("click", openDataApiModal);
+    document.getElementById("api-modal-close").addEventListener("click", closeDataApiModal);
+    document.getElementById("api-modal-backdrop").addEventListener("click", e => {
+      if (e.target.id === "api-modal-backdrop") closeDataApiModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (closeDataApiModal()) return;
+        closeDrawer(false);
+        closeAllDropdowns();
+      }
+    });
     window.addEventListener("popstate", restoreUrlState);
     window.addEventListener("hashchange", restoreUrlState);
 

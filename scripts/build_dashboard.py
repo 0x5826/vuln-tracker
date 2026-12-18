@@ -14,6 +14,7 @@ from deploy_cloudflare import DEFAULT_DOMAIN, deploy_standalone_dashboard
 DASHBOARD_DIR = BASE_DIR / "dashboard"
 DATA_JS_PATH = DASHBOARD_DIR / "data.js"
 VULNS_JSON_PATH = DASHBOARD_DIR / "vulns.json"
+RECENT_JSON_PATH = DASHBOARD_DIR / "recent.json"
 INDEX_HTML_PATH = DASHBOARD_DIR / "index.html"
 STANDALONE_HTML_PATH = DASHBOARD_DIR / "index_standalone.html"
 ARCHIVE_DIR = DASHBOARD_DIR / "archive"
@@ -228,6 +229,48 @@ def build_dashboard() -> Path:
     json_text = json.dumps(payload, ensure_ascii=False, indent=2)
     VULNS_JSON_PATH.write_text(json_text + "\n", encoding="utf-8")
 
+    gen_dt = datetime.fromisoformat(generated_at)
+    cutoff_24h_dt = gen_dt - timedelta(hours=24)
+    cutoff_24h_date = cutoff_24h_dt.strftime("%Y-%m-%d")
+
+    def _parse_dt(val: str) -> datetime | None:
+        raw = str(val or "").strip()
+        if not raw:
+            return None
+        try:
+            dt = datetime.fromisoformat(raw)
+            return dt if dt.tzinfo is not None else dt.replace(tzinfo=gen_dt.tzinfo)
+        except ValueError:
+            return None
+
+    def _is_new_24h(v: dict) -> bool:
+        dt = _parse_dt(v.get("first_seen_at", ""))
+        return dt is not None and dt >= cutoff_24h_dt
+
+    def _is_updated_24h(v: dict) -> bool:
+        last_dt = _parse_dt(v.get("last_updated_at", ""))
+        if last_dt is None or last_dt < cutoff_24h_dt:
+            return False
+        if v.get("has_recent_update"):
+            return True
+        first_dt = _parse_dt(v.get("first_seen_at", ""))
+        return first_dt is not None and last_dt > first_dt
+
+    recent_items = [v for v in active_vulns if _is_new_24h(v) or _is_updated_24h(v) or v.get("is_kev")]
+    recent_payload = {
+        "generated_at": generated_at,
+        "window_hours": 24,
+        "cutoff_24h": cutoff_24h_dt.isoformat(timespec="seconds"),
+        "count": len(recent_items),
+        "new_24h_count": sum(1 for x in recent_items if _is_new_24h(x)),
+        "updated_24h_count": sum(1 for x in recent_items if _is_updated_24h(x)),
+        "kev_count": sum(1 for x in recent_items if x.get("is_kev")),
+        "vulnerabilities": recent_items,
+        "recent_events": [ev for ev in recent_events if str(ev.get("event_date") or "")[:10] >= cutoff_24h_date],
+        "runs": runs[:3],
+    }
+    RECENT_JSON_PATH.write_text(json.dumps(recent_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     js_content = f"window.VULN_TRACKER_DATA = {json_text};\n"
     DATA_JS_PATH.write_text(js_content, encoding="utf-8")
 
@@ -256,6 +299,8 @@ def main() -> None:
     print(f"Dashboard data exported to {out}")
     if VULNS_JSON_PATH.exists():
         print(f"Active vulnerabilities JSON exported to {VULNS_JSON_PATH}")
+    if RECENT_JSON_PATH.exists():
+        print(f"Recent vulnerabilities JSON exported to {RECENT_JSON_PATH}")
     if STANDALONE_HTML_PATH.exists():
         print(f"Standalone dashboard exported to {STANDALONE_HTML_PATH}")
     if args.publish or args.dry_run:

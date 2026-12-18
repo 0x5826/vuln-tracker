@@ -1,5 +1,5 @@
 window.VULN_TRACKER_DATA = {
-  "generated_at": "2026-12-18T08:40:26+08:00",
+  "generated_at": "2026-12-18T09:01:43+08:00",
   "count": 669,
   "timeline_window_days": 7,
   "timeline_cutoff_date": "2026-12-11",
@@ -36449,7 +36449,7 @@ window.VULN_TRACKER_DATA = {
     }
   ],
   "archive_meta": {
-    "generated_at": "2026-12-18T08:40:26+08:00",
+    "generated_at": "2026-12-18T09:01:43+08:00",
     "cutoff_date": "2026-11-18",
     "window_days": 30,
     "total_archived": 10,

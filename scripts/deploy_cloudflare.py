@@ -81,9 +81,10 @@ def stage_prebuilt_output(
     )
 
     shutil.copyfile(html_path, assets_dir / "index.html")
-    vulns_json = html_path.parent / "vulns.json"
-    if vulns_json.is_file():
-        shutil.copyfile(vulns_json, assets_dir / "vulns.json")
+    for json_name in ("vulns.json", "recent.json"):
+        src = html_path.parent / json_name
+        if src.is_file():
+            shutil.copyfile(src, assets_dir / json_name)
     archive_dir = html_path.parent / "archive"
     if archive_dir.is_dir():
         shutil.copytree(archive_dir, assets_dir / "archive", dirs_exist_ok=True)
