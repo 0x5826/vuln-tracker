@@ -1763,12 +1763,9 @@
             <h2 class="panel-title">全量漏洞进展时间线</h2>
             <span id="timeline-subtitle" style="font-size:12px;color:var(--text-muted)">保留近 7 天进展事件，按时间倒序每页显示 50 条</span>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <button type="button" class="toggle-chip active" id="chip-tl-group"><span class="chip-dot"></span>同资产合并</button>
-            <div class="segmented" id="timeline-mode-segmented" role="group" aria-label="进展事件筛选">
-              <button type="button" class="seg-btn active" data-tl-mode="all">全部事件</button>
-              <button type="button" class="seg-btn" data-tl-mode="substantive">仅看实质进展</button>
-            </div>
+          <div class="segmented" id="timeline-mode-segmented" role="group" aria-label="进展事件筛选">
+            <button type="button" class="seg-btn active" data-tl-mode="all">全部事件</button>
+            <button type="button" class="seg-btn" data-tl-mode="substantive">仅看实质进展</button>
           </div>
         </div>
         <div class="timeline-list" id="full-timeline"></div>
@@ -1893,7 +1890,6 @@
     const TIMELINE_PAGE_SIZE = 50;
     const timelineState = {
       mode: "all",
-      grouped: true,
       page: 1,
     };
     const ARCHIVE_PAGE_SIZE = 50;
@@ -2153,27 +2149,61 @@
       });
     }
 
+    function openAssetOrCve(assetKey, fallbackCveId) {
+      const hasGroup = assetKey && (DATA.vulnerabilities || []).some(v => v.asset_key === assetKey);
+      if (hasGroup) openAssetDrawer(assetKey);
+      else if (fallbackCveId) openDrawer(fallbackCveId);
+    }
+
     function renderRecentFeed() {
       const allEvents = DATA.recent_events || [];
-      const substantive = allEvents.filter(ev => ev.event_type !== "PUBLISHED");
-      const events = (substantive.length >= 3 ? substantive : allEvents).slice(0, 3);
+      const groupedSubstantive = buildTimelineDisplayItems(
+        allEvents.filter(ev => ev.event_type !== "PUBLISHED")
+      );
+      const items = (groupedSubstantive.length >= 3
+        ? groupedSubstantive
+        : buildTimelineDisplayItems(allEvents)
+      ).slice(0, 3);
       const el = document.getElementById("recent-feed");
-      if (!events.length) {
+      if (!items.length) {
         el.innerHTML = `<div class="empty-state">暂无进展记录</div>`;
         return;
       }
-      el.innerHTML = events.map(ev => `
-        <div class="feed-card" data-cve="${escapeHtml(ev.cve_id)}">
-          <div class="feed-top">
-            <span class="feed-cve" title="${escapeHtml(ev.cve_id)} · ${escapeHtml(ev.product || "")}">${escapeHtml(ev.cve_id)} · ${escapeHtml(ev.product || "")}</span>
-            <span class="feed-date">${escapeHtml(ev.event_date)}</span>
+      el.innerHTML = items.map(item => {
+        if (item.events.length > 1) {
+          const cvePreview = item.events.map(e => e.cve_id).join(" · ");
+          const fullTitle = `${item.displayTitle} · ${cvePreview}`;
+          return `
+            <div class="feed-card" data-asset="${escapeHtml(item.assetKey)}" data-fallback-cve="${escapeHtml(item.events[0].cve_id)}">
+              <div class="feed-top">
+                <span style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+                  <span class="feed-cve" title="${escapeHtml(item.assetLabel)} · ${escapeHtml(cvePreview)}">${escapeHtml(item.assetLabel)}</span>
+                  <span class="badge b-sub" style="flex-shrink:0">合并 ${item.events.length} 个 CVE</span>
+                </span>
+                <span class="feed-date">${escapeHtml(item.event_date)}</span>
+              </div>
+              <div class="feed-title" title="${escapeHtml(fullTitle)}">${escapeHtml(fullTitle)}</div>
+            </div>
+          `;
+        }
+        const ev = item.events[0];
+        const assetText = item.assetLabel || ev.product || "";
+        return `
+          <div class="feed-card" data-cve="${escapeHtml(ev.cve_id)}">
+            <div class="feed-top">
+              <span class="feed-cve" title="${escapeHtml(ev.cve_id)} · ${escapeHtml(assetText)}">${escapeHtml(ev.cve_id)} · ${escapeHtml(assetText)}</span>
+              <span class="feed-date">${escapeHtml(ev.event_date)}</span>
+            </div>
+            <div class="feed-title" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</div>
           </div>
-          <div class="feed-title" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       el.querySelectorAll(".feed-card").forEach(card => {
-        card.addEventListener("click", () => openDrawer(card.dataset.cve));
+        card.addEventListener("click", () => {
+          if (card.dataset.asset) openAssetOrCve(card.dataset.asset, card.dataset.fallbackCve);
+          else openDrawer(card.dataset.cve);
+        });
       });
     }
 
@@ -2213,9 +2243,14 @@
     }
 
     function latestUpdateDay(v) {
-      const tlDate = String(v.timeline?.[0]?.event_date || "").slice(0, 10);
+      let best = "";
+      for (const ev of (v.timeline || [])) {
+        const d = String(ev?.event_date || "").slice(0, 10);
+        if (d > best) best = d;
+      }
+      if (best) return best;
       const updDate = String(v.last_updated_at || "").slice(0, 10);
-      return tlDate > updDate ? tlDate : updDate;
+      return updDate || String(v.published_date || "").slice(0, 10);
     }
 
     function compareVulnRiskTieBreak(a, b) {
@@ -2554,26 +2589,6 @@
     }
 
     function buildTimelineDisplayItems(events) {
-      if (!timelineState.grouped) {
-        return events.map(ev => {
-          const linked = findVulnerability(ev.cve_id);
-          const assetKey = ev.asset_key || linked?.asset_key || "";
-          const assetLabel = ev.asset_label || linked?.asset_label || ev.product || "";
-          return {
-            isGroup: false,
-            event_date: ev.event_date,
-            event_type: ev.event_type,
-            assetKey,
-            assetLabel,
-            displayTitle: ev.title,
-            maxSeverity: ev.severity || "LOW",
-            hasKev: Boolean(ev.is_kev),
-            events: [ev],
-            details: ev.detail ? [ev.detail] : [],
-          };
-        });
-      }
-
       const map = new Map();
       const ordered = [];
       for (const ev of events) {
@@ -2584,7 +2599,6 @@
         const groupKey = `${ev.event_date}::${assetKey}::${ev.event_type}::${normTitle}`;
         if (!map.has(groupKey)) {
           const entry = {
-            isGroup: true,
             event_date: ev.event_date,
             event_type: ev.event_type,
             assetKey,
@@ -2625,8 +2639,6 @@
         btn.classList.toggle("active", mode === timelineState.mode);
         btn.textContent = mode === "substantive" ? `仅看实质进展 (${substantiveCount})` : `全部事件 (${allEvents.length})`;
       });
-      const groupChip = document.getElementById("chip-tl-group");
-      if (groupChip) groupChip.classList.toggle("active", timelineState.grouped);
 
       const filtered = timelineState.mode === "substantive"
         ? allEvents.filter(ev => ev.event_type !== "PUBLISHED")
@@ -2636,9 +2648,9 @@
       const subEl = document.getElementById("timeline-subtitle");
       if (subEl) {
         const cutoffText = DATA.timeline_cutoff_date ? `（${DATA.timeline_cutoff_date} 起）` : "";
-        const countInfo = timelineState.grouped && displayItems.length !== filtered.length
-          ? `合并后 ${displayItems.length} 项（原始 ${filtered.length} 条）`
-          : `共 ${displayItems.length} 条`;
+        const countInfo = displayItems.length !== filtered.length
+          ? `按资产合并后 ${displayItems.length} 项（原始 ${filtered.length} 条）`
+          : `按资产合并共 ${displayItems.length} 项`;
         subEl.textContent = `保留近 ${winDays} 天进展事件${cutoffText}，${countInfo}，按时间倒序每页显示 ${TIMELINE_PAGE_SIZE} 条`;
       }
 
@@ -2706,11 +2718,7 @@
         node.addEventListener("click", () => openDrawer(node.dataset.cve, node.dataset.asset || ""));
       });
       el.querySelectorAll(".tl-asset-jump").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const hasGroup = (DATA.vulnerabilities || []).some(v => v.asset_key === btn.dataset.asset);
-          if (hasGroup) openAssetDrawer(btn.dataset.asset);
-          else openDrawer(btn.dataset.fallbackCve);
-        });
+        btn.addEventListener("click", () => openAssetOrCve(btn.dataset.asset, btn.dataset.fallbackCve));
       });
 
       if (pagerEl && pageInfoEl && prevBtn && nextBtn) {
@@ -4313,14 +4321,6 @@
       await selectArchiveMonth(archiveState.month);
     }
 
-    const tlGroupChip = document.getElementById("chip-tl-group");
-    if (tlGroupChip) {
-      tlGroupChip.addEventListener("click", () => {
-        timelineState.grouped = !timelineState.grouped;
-        timelineState.page = 1;
-        renderFullTimeline();
-      });
-    }
     document.querySelectorAll("#timeline-mode-segmented .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         timelineState.mode = btn.dataset.tlMode || "all";
