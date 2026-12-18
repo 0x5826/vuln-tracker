@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T09:24:06+08:00",
+  "generated_at": "2026-12-18T09:35:43+08:00",
   "count": 669,
   "timeline_window_days": 7,
   "timeline_cutoff_date": "2026-12-11",
@@ -36449,7 +36449,7 @@
     }
   ],
   "archive_meta": {
-    "generated_at": "2026-12-18T09:24:06+08:00",
+    "generated_at": "2026-12-18T09:35:43+08:00",
     "cutoff_date": "2026-11-18",
     "window_days": 30,
     "total_archived": 10,

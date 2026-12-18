@@ -1657,8 +1657,8 @@
 
           <div class="toolbar-filters">
             <div class="segmented" id="vector-segmented" role="group" aria-label="攻击向量筛选">
-              <button type="button" class="seg-btn active" data-vector="REMOTE">远程利用</button>
-              <button type="button" class="seg-btn" data-vector="ALL">全部方式</button>
+              <button type="button" class="seg-btn active" data-vector="ALL">全部方式</button>
+              <button type="button" class="seg-btn" data-vector="REMOTE">远程利用</button>
               <button type="button" class="seg-btn" data-vector="NON_REMOTE">本地与邻接</button>
             </div>
 
@@ -1870,7 +1870,7 @@
 
   <script>
 window.VULN_TRACKER_DATA = {
-  "generated_at": "2026-12-18T09:24:06+08:00",
+  "generated_at": "2026-12-18T09:35:43+08:00",
   "count": 669,
   "timeline_window_days": 7,
   "timeline_cutoff_date": "2026-12-11",
@@ -38320,7 +38320,7 @@ window.VULN_TRACKER_DATA = {
     }
   ],
   "archive_meta": {
-    "generated_at": "2026-12-18T09:24:06+08:00",
+    "generated_at": "2026-12-18T09:35:43+08:00",
     "cutoff_date": "2026-11-18",
     "window_days": 30,
     "total_archived": 10,
@@ -51459,7 +51459,7 @@ window.VULN_TRACKER_DATA = {
       view: "vuln",
       sort: "published",
       search: "",
-      vector: "REMOTE",
+      vector: "ALL",
       sub: "",
       sev: "",
       status: "",
@@ -53115,7 +53115,7 @@ window.VULN_TRACKER_DATA = {
       if (state.view !== "vuln") params.set("view", state.view);
       if (state.sort !== "published") params.set("sort", state.sort);
       if (state.search) params.set("q", state.search);
-      if (state.vector !== "REMOTE") params.set("vector", state.vector);
+      if (state.vector !== "ALL") params.set("vector", state.vector);
       if (state.sub) params.set("sub", state.sub);
       if (state.sev) params.set("sev", state.sev);
       if (state.status) params.set("status", state.status);
@@ -53184,8 +53184,8 @@ window.VULN_TRACKER_DATA = {
         const sort = params.get("sort") || "published";
         state.sort = ["published", "updated", "risk"].includes(sort) ? sort : "published";
         state.search = params.get("q") || "";
-        const vec = params.get("vector") || "REMOTE";
-        state.vector = ["REMOTE", "ALL", "NON_REMOTE"].includes(vec) ? vec : "REMOTE";
+        const vec = params.get("vector") || "ALL";
+        state.vector = ["ALL", "REMOTE", "NON_REMOTE"].includes(vec) ? vec : "ALL";
         const subId = params.get("sub") || "";
         state.sub = SUB_MAP[subId] ? subId : "";
         const sev = params.get("sev") || "";
@@ -53295,7 +53295,7 @@ window.VULN_TRACKER_DATA = {
     function resetFilters() {
       state.sort = "published";
       state.search = "";
-      state.vector = "REMOTE";
+      state.vector = "ALL";
       state.sub = "";
       state.sev = "";
       state.status = "";
@@ -53356,7 +53356,7 @@ window.VULN_TRACKER_DATA = {
       const isDefault =
         state.sort === "published" &&
         !state.search &&
-        state.vector === "REMOTE" &&
+        state.vector === "ALL" &&
         !state.sub &&
         !state.sev &&
         !state.status &&

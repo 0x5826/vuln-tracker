@@ -13,7 +13,7 @@
 - `scripts/ingest_intel.py`：将结构化 JSON 写入 `data/vulns.db`、生成 `reports/YYYY-MM-DD.md` 与 `outbox/telegram_msg.txt`，并自动触发看板重建。
 - `scripts/build_dashboard.py`：从 `data/vulns.db` 导出近 30 天披露/更新及未修复 KEV 活跃数据至 `dashboard/data.js`、`dashboard/vulns.json` 与 `dashboard/index_standalone.html`，并将 30 天前无近期进展的历史记录按月（`YYYY-MM`）拆分输出到 `dashboard/archive/`（支持 `--publish` 参数自动发布）。
 - `scripts/deploy_cloudflare.py`：使用 `cf deploy --prebuilt` 将 `dashboard/index_standalone.html`、`dashboard/vulns.json`（及 `dashboard/archive/` 按月归档目录）发布到 Cloudflare（Workers & Pages 静态站点托管），并绑定域名 `vuln-tracker.seckv.com`。
-- `dashboard/index.html` + `dashboard/data.js`：日常双文件静态看板（默认聚焦 `attack_vector = NETWORK` 远程利用漏洞，支持浅色/深色自动跟随、一键复制、Markdown/JSON/PDF 导出）。
+- `dashboard/index.html` + `dashboard/data.js`：日常双文件静态看板（默认展示全部攻击方式活跃漏洞并支持按 `REMOTE` / `NON_REMOTE` 筛选，支持浅色/深色自动跟随、一键复制、Markdown/JSON/PDF 导出）。
 - `dashboard/index_standalone.html`：将 `data.js` 内联后的单文件离线版，用于外部分享。
 
 ## 2. 每日「脚本 + AI 全量校对与检索」双引擎 SOP
