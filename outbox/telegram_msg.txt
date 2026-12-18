@@ -1,87 +1,82 @@
-🛡️ *漏洞情报日报 (2026-12-17)*
+🛡️ *漏洞情报日报 (2026-12-18)*
 新增: 0 | 进展更新: 78
 
 *🔄 已有漏洞新进展*
-• `CVE-2026-131524`: AI 巡检补盲：完成 Cisco ASA/FTD 在野 RCE 影响梳理与取证基线核验
-• `CVE-2026-120017`: AI 巡检补盲：补齐 SAP Note #3849308 影响矩阵与 CVSS 10.0 评级
-• `CVE-2026-142383`: AI 巡检补盲：确认列入 CISA KEV（2026-12-16）与在野后门/密钥窃取态势
-• `CVE-2026-58072`: AI 巡检补盲：补齐 Veeam VSPC <= 9.2 受影响版本与 9.3.0.35057 修复基线
-• `CVE-2026-58073`: AI 巡检补盲：补齐 Veeam VSPC 代理冒充链条与凭据轮换基线
-• `CVE-2026-41225`: AI 巡检补盲：补齐 F5 BIG-IP 修复版本与 iControl REST 加固要点
-• `CVE-2026-86934`: AI 巡检补盲：补齐 FileMaker Server < 26.0.3 与请求头过滤缓解策略
-• `CVE-2026-145705`: AI 巡检补盲：确认列入 CISA KEV（2026-12-16）并强化 IIS2Bleed 凭据轮换基线
-• `CVE-2025-29927`: AI 巡检补盲：确认 Next.js 中间件绕过列入 CISA KEV（2026-12-16）
-• `CVE-2025-4123`: AI 巡检补盲：确认 Grafana XSS/SSRF 漏洞列入 CISA KEV（2026-12-16）
-• `CVE-2025-54249`: AI 巡检补盲：补齐 AEM APSB25-90 影响版本与 SSRF 出向隔离基线
-• `CVE-2024-38474`: AI 巡检补盲：补齐 Apache HTTP Server < 2.4.60 影响版本与 CISA KEV 核验
-• `CVE-2024-37152`: AI 巡检补盲：补齐 Argo CD 修复版本矩阵与 CISA KEV 核验
-• `CVE-2023-45648`: AI 巡检补盲：补齐 Apache Tomcat 修复版本与 CISA KEV 核验
-• `CVE-2025-46337`: AI 巡检补盲：补齐 ADOdb < 5.22.9 修复版本与 CISA KEV 核验
-• `CVE-2024-25608`: AI 巡检补盲：补齐 Liferay 开放重定向修复矩阵与 CISA KEV 核验
-• `CVE-2025-4388`: AI 巡检补盲：补齐 Liferay Marketplace XSS 路径与 CISA KEV 核验
-• `CVE-2025-4576`: AI 巡检补盲：补齐 Liferay Blogs XSS 修复版本矩阵与 CISA KEV 核验
-• `CVE-2022-0342`: AI 巡检补盲：补齐 Zyxel 防火墙受影响型号矩阵与 CISA KEV 核验
-• `CVE-2024-3157`: AI 巡检补盲：补齐 Chromium < 123.0.6312.122 影响版本与 CISA KEV 核验
-• `CVE-2022-26771`: AI 巡检补盲：补齐 Apple IOSurfaceAccelerator 影响版本与 CISA KEV 核验
-• `CVE-2022-32793`: AI 巡检补盲：补齐 Apple GPU Drivers 影响版本与 CISA KEV 核验
-• `CVE-2026-127507`: 出现公开 PoC / Exploit；状态变更: NEW → POC_PUBLIC；Oracle24Shell（CVE-2026-127507）技术原理与利用演示公开
-• `CVE-2026-142748`: 威胁态势升级：监测到 NemesIIS 自传播蠕虫投放“Sorry”勒索软件
-• `CVE-2026-105519`: 威胁态势升级：与 NemesIIS 组合用于自动化蠕虫与勒索投递
-• `CVE-2026-58115`: AI 巡检补盲：补齐 SIMATIC IoT2050 厂商/产品与工控隔离措施
-• `CVE-2026-151754`: AI 巡检补盲：完成 Barracuda ESG 未认证 RCE 排查与隔离基线梳理
-• `CVE-2026-145683`: 状态变更: NEW → PATCHED；PgBouncer 发布 1.26.2 修复高危连接串号与认证绕过漏洞群
-• `CVE-2026-145679`: 状态变更: NEW → PATCHED；PgBouncer 1.26.2 修复复制连接 LDAP HBA 认证绕过漏洞
-• `CVE-2026-145680`: 状态变更: NEW → PATCHED；PgBouncer 1.26.2 修复 SCRAM 空密码认证绕过漏洞
-• `CVE-2026-145678`: 状态变更: NEW → PATCHED；PgBouncer 1.26.2 修复 auth_query NULL 密码绕过漏洞
-• `CVE-2026-154632`: AI 巡检补盲：补齐 Red Hat 3scale Operator 跨命名空间风险研判
-• `CVE-2025-55182`: AI 巡检补盲：完成 React Server Components 预认证 RCE 梳理
-• `CVE-2025-57819`: AI 巡检补盲：完成 FreePBX CVSS 10.0 公开 PoC 风险梳理
-• `CVE-2026-154143`: AI 巡检补盲：修正 HestiaCP 受影响版本上限至 1.10.5（修复于 1.10.6）
-• `CVE-2026-154146`: AI 巡检补盲：修正 HestiaCP 受影响版本上限至 1.10.5（修复于 1.10.6）
-• `CVE-2026-150649`: AI 巡检补盲：完成 Letta 默认数据库凭据暴露排查基线
-• `CVE-2026-132165`: AI 巡检补盲：补齐 Drupal Core 厂商/产品与 install.php 阻断缓解措施
-• `CVE-2025-64164`: AI 巡检补盲：补齐 DataEase 厂商/产品与 JDBC 出向阻断建议
-• `CVE-2025-24799`: AI 巡检补盲：完成 GLPI Inventory SQL 注入补齐（修复于 10.0.18）
-• `CVE-2026-147496`: AI 巡检补盲：完成 Wazuh RBAC 绕过影响版本（< 4.14.10）梳理
-• `CVE-2026-127222`: AI 巡检补盲：完成 SGLang 推理接口未授权加载排查基线
-• `CVE-2026-151515`: AI 巡检补盲：完成 Axios 服务端 DoS（< 0.35.0 / 1.21.0）排查基线
-• `CVE-2026-154484`: AI 巡检补盲：完成 SigNoz ClickHouse SQLi（< 0.154.1）排查基线
-• `CVE-2026-25253`: AI 巡检补盲：补齐 OpenClaw 厂商/产品与 CSWSH 排查基线
-• `CVE-2026-137554`: AI 巡检补盲：完成 Red Hat 389-ds-base 未授权信任库篡改研判
-• `CVE-2026-121878`: AI 巡检补盲：完成 Siemens SICAM FSI Manager（< V1.5.0）梳理
-• `CVE-2026-149931`: Amazon KiroCrew 发布 0.8.0 修复沙箱逃逸 RCE 漏洞
-• `CVE-2026-149818`: gRPC Python (grpcio) 发布 1.84.5 / 1.85.5 / 1.86.1 修复 AsyncIO RCE
-• `CVE-2026-122002`: 状态变更: NEW → PATCHED；Kong Mesh 发布安全更新修复 KDS 管理员 Token 签发越权漏洞
-• `CVE-2026-122034`: 状态变更: NEW → PATCHED；Kong Mesh 修复 Envoy 管理检查 SSRF 漏洞（含 3.0.1）
-• `CVE-2026-150681`: Incus 7.7.0 修复 Profile 重命名竞态条件项目限制绕过漏洞
-• `CVE-2026-93834`: AI 巡检补盲：完成 QEMU-KVM 9pfs 逃逸公开 PoC 研判
-• `CVE-2026-149647`: Symfony 发布安全更新修复 PSR-7 Bridge UriSigner 绕过与缓存投毒
-• `CVE-2026-149052`: Apache Airflow Google Provider 发布 23.1.0 修复 Jinja 注入 RCE
-• `CVE-2021-42013`: AI 巡检补盲：补齐 Apache 2.4.49/2.4.50 厂商元数据与排查基线
-• `CVE-2021-45046`: AI 巡检补盲：补齐 Apache Log4j2 元数据与三段式排查基线
-• `CVE-2023-3533`: AI 巡检补盲：补齐 Chamilo LMS 元数据与 Web 服务阻断策略
-• `CVE-2026-73689`: AI 巡检补盲：完成 ICTBroadcast（< 7.3.01）未认证 SQLi 梳理
-• `CVE-2026-73690`: AI 巡检补盲：完成 ICTBroadcast node.php/trunk.php PHP 代码注入梳理
-• `CVE-2026-73691`: AI 巡检补盲：完成 ICTBroadcast log.php OS 命令注入梳理
-• `CVE-2026-150516`: AI 巡检补盲：完成 Hacdias WebDAV 授权绕过（< 5.15.1）梳理
-• `CVE-2026-152628`: AI 巡检补盲：完成 Pangolin SSRF（< 1.27.2）排查与令牌轮换提示
-• `CVE-2026-149782`: AI 巡检补盲：完成 APScheduler pickle 反序列化 RCE 排查基线
-• `CVE-2026-85275`: AI 巡检补盲：完成 Hashview < 0.8.3 命令注入排查基线
-• `CVE-2026-148901`: AI 巡检补盲：完成 OpenEMR REST Document API 越权排查基线
-• `CVE-2026-150650`: AI 巡检补盲：完成 openIMIS reportbro 路径遍历排查基线
-• `CVE-2026-150705`: AI 巡检补盲：完成 goshs ?bulk 授权绕过排查基线
-• `CVE-2026-151919`: AI 巡检补盲：完成 BaaRai ARTEX < 0.7.1 Shell 注入排查基线
-• `CVE-2026-151885`: AI 巡检补盲：完成 BaaRai ARTEX < 0.7.2 凭据索引泄露排查基线
-• `CVE-2026-151898`: AI 巡检补盲：完成 BaaRai ARTEX Norma Monitor 沙箱逃逸排查基线
-• `CVE-2026-151894`: AI 巡检补盲：完成 BaaRai ARTEX ChatBridge 信息泄露排查基线
-• `CVE-2026-151907`: AI 巡检补盲：完成 BaaRai ARTEX Markdown CSP 泄露排查基线
-• `CVE-2026-126380`: AI 巡检补盲：补齐 Vvveb CMS 厂商/产品与上传目录脚本禁用措施
-• `CVE-2026-101892`: AI 巡检补盲：补齐 LibreOffice ODF 表单控件 RCE 厂商与排查基线
-• `CVE-2026-154158`: DirectAdmin 发布 1.715 修复 TLS System 命令注入漏洞
-• `CVE-2026-142108`: 状态变更: NEW → PATCHED；M-Files Server 发布多分支 SR 安全更新修复 LDAP 证书校验缺陷
-• `CVE-2026-133968`: MONAILabel 发布 0.8.6 修复 datastore 上传路径遍历漏洞
-
-*📰 THN 线索研判增补*
-• `CVE-2026-145930` (公开PoC/提权与逃逸) Linux Kernel kTLS Dirty Wrap 漏洞
-• `MISA-2026-0015` (在野利用/无永久补丁) Mitel MiCollab / MiVB SVI 紧急硬化预警
-• `CVE-2026-141110`: 状态修正: NEW → EXPLOITED；确认自动化在野利用
+• `CVE-2026-154269`: 列入 CISA KEV 目录并发布 SA-CORE-2026-020 紧急补丁
+• `CVE-2026-151754`: 列入 CISA KEV 目录并披露在野清除日志与持久化植入态势
+• `CVE-2026-133146`: 列入 CISA KEV 目录（SECADV202609）
+• `CVE-2026-143945`: 状态变更: NEW → PATCHED；Node.js 发布 26.15.1 修复 JSON.parse() 释放后重用 RCE 漏洞
+• `CVE-2026-151113`: 状态变更: NEW → PATCHED；PHP 发布 8.2.37 等 5 个分支安全更新修复 mod_php 严重 UAF 漏洞
+• `CVE-2026-150630`: 状态变更: NEW → PATCHED；PHP 发布安全更新修复 mod_php virtual() 脚本中止内存损坏漏洞
+• `CVE-2026-128988`: 状态变更: NEW → PATCHED；PHP 发布安全更新修复传统多字节编码 Shell 转义绕过命令注入漏洞
+• `CVE-2026-151070`: 状态变更: NEW → PATCHED；PHP 发布安全更新修复 mysqlnd gb18030 字符集 SQL 注入漏洞
+• `CVE-2026-150691`: 状态变更: NEW → PATCHED
+• `CVE-2022-51036`: 状态变更: POC_PUBLIC → EXPLOITED
+• `CVE-2026-149344`: 状态变更: NEW → EXPLOITED
+• `CVE-2026-138442`: 状态变更: NEW → EXPLOITED；ServiceNow 披露 KB3241765 并确认修补前存在有限在野利用
+• `CVE-2026-150543`: 状态变更: NEW → PATCHED
+• `CVE-2026-150577`: 状态变更: NEW → PATCHED
+• `CVE-2026-116373`: 状态变更: NEW → PATCHED
+• `CVE-2026-119314`: 状态变更: NEW → PATCHED
+• `CVE-2026-131888`: 状态变更: NEW → PATCHED
+• `CVE-2026-154142`: 状态变更: NEW → PATCHED
+• `CVE-2026-138352`: 状态变更: NEW → PATCHED
+• `CVE-2026-152656`: 状态变更: NEW → PATCHED
+• `CVE-2026-149288`: 状态变更: NEW → PATCHED
+• `CVE-2026-155242`: 状态变更: NEW → PATCHED
+• `CVE-2026-125148`: 状态变更: NEW → PATCHED
+• `CVE-2026-124115`: 状态变更: POC_PUBLIC → PATCHED
+• `CVE-2026-124132`: 状态变更: POC_PUBLIC → PATCHED
+• `CVE-2026-149556`: 状态变更: NEW → PATCHED；Broadcom 发布 VMSA-2026-0012 修复 ESXi / Workstation SVGA 虚拟机逃逸漏洞
+• `CVE-2026-149557`: 状态变更: NEW → PATCHED
+• `CVE-2026-149558`: 状态变更: NEW → PATCHED
+• `CVE-2026-149857`: 状态变更: NEW → PATCHED
+• `CVE-2026-138228`: 状态变更: NEW → PATCHED
+• `CVE-2026-146667`: 状态变更: NEW → PATCHED
+• `CVE-2026-132526`: 状态变更: NEW → PATCHED
+• `CVE-2026-132533`: 状态变更: NEW → PATCHED
+• `CVE-2026-132534`: 状态变更: NEW → PATCHED
+• `CVE-2026-132541`: 状态变更: NEW → PATCHED
+• `CVE-2026-132546`: 状态变更: NEW → PATCHED
+• `CVE-2026-132555`: 状态变更: NEW → PATCHED
+• `CVE-2026-145376`: 状态变更: NEW → PATCHED
+• `CVE-2026-145378`: 状态变更: NEW → PATCHED
+• `CVE-2026-145379`: 状态变更: NEW → PATCHED
+• `CVE-2026-145389`: 状态变更: NEW → PATCHED
+• `CVE-2026-145390`: 状态变更: NEW → PATCHED
+• `CVE-2026-145399`: 状态变更: NEW → PATCHED
+• `CVE-2026-145401`: 状态变更: NEW → PATCHED
+• `CVE-2026-145426`: 状态变更: NEW → PATCHED
+• `CVE-2026-145436`: 状态变更: NEW → PATCHED
+• `CVE-2026-146045`: 状态变更: NEW → PATCHED
+• `CVE-2026-103947`: 状态变更: NEW → PATCHED
+• `CVE-2026-131889`: 状态变更: NEW → PATCHED
+• `CVE-2026-131897`: 状态变更: NEW → PATCHED
+• `CVE-2026-132460`: 状态变更: NEW → PATCHED
+• `CVE-2026-132463`: 状态变更: NEW → PATCHED
+• `CVE-2026-132474`: 状态变更: NEW → PATCHED
+• `CVE-2026-132477`: 状态变更: NEW → PATCHED
+• `CVE-2026-142565`: 状态变更: NEW → PATCHED
+• `CVE-2026-145923`: 状态变更: NEW → PATCHED
+• `CVE-2026-145952`: 状态变更: NEW → PATCHED
+• `CVE-2026-145989`: 状态变更: NEW → PATCHED
+• `CVE-2026-146029`: 状态变更: NEW → PATCHED
+• `CVE-2026-146174`: 状态变更: NEW → PATCHED
+• `CVE-2026-147701`: 状态变更: NEW → PATCHED
+• `CVE-2026-149327`: 状态变更: NEW → PATCHED
+• `CVE-2026-149330`: 状态变更: NEW → PATCHED
+• `CVE-2026-149334`: 状态变更: NEW → PATCHED
+• `CVE-2026-149853`: 状态变更: NEW → PATCHED
+• `CVE-2026-149858`: 状态变更: NEW → PATCHED
+• `CVE-2026-149865`: 状态变更: NEW → PATCHED
+• `CVE-2026-150523`: 状态变更: NEW → PATCHED
+• `CVE-2026-150531`: 状态变更: NEW → PATCHED
+• `CVE-2026-150532`: 状态变更: NEW → PATCHED
+• `CVE-2026-150536`: 状态变更: NEW → PATCHED
+• `CVE-2026-150537`: 状态变更: NEW → PATCHED
+• `CVE-2026-150549`: 状态变更: NEW → PATCHED
+• `CVE-2026-154844`: 状态变更: NEW → PATCHED
+• `CVE-2026-146801`: 状态变更: NEW → PATCHED
+• `CVE-2026-113425`: 状态变更: NEW → PATCHED
+• `CVE-2026-121810`: 状态变更: NEW → PATCHED
+• `CVE-2026-123634`: 状态变更: NEW → PATCHED
