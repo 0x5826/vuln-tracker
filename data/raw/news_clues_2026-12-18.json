@@ -1,11 +1,100 @@
 {
-  "generated_at": "2026-12-18T07:03:32+08:00",
+  "generated_at": "2026-12-18T15:00:58+08:00",
   "window_days": 3,
   "sources": [
     "The Hacker News"
   ],
-  "count": 35,
+  "count": 40,
   "items": [
+    {
+      "source": "The Hacker News",
+      "title": "1Password Hack Began With a Fake Job Interview and Led to Customer Account Data Theft",
+      "url": "https://thehackernews.com/2026/12/1password-hack-began-with-fake-job.html",
+      "published_date": "2026-12-18",
+      "published_at": "Fri, 18 Dec 2026 11:34:58 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "An attacker used a stolen developer token to push unreviewed code to one of 1Password's production services and download customer account records before responders rolled the service back, the password manager said in two reports published yesterday.\nThe company found no evidence that encrypted vaults or the keys that protect them were accessed or downloaded.\nThe company disclosed the theft on"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Exploit Two More Acronis Backup Flaws in cPanel Privilege Escalation Attacks",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html",
+      "published_date": "2026-12-18",
+      "published_at": "Fri, 18 Dec 2026 11:30:54 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit",
+        "privilege escalation"
+      ],
+      "summary_excerpt": "Attackers have used two more flaws in the Acronis Backup plugin for cPanel & WHM in \"limited, targeted attacks,\" Acronis, the backup and data protection company, said this week.\nBoth are high-severity privilege escalation flaws, meaning an attacker who already holds a low-privileged account on an affected Linux hosting server could use them to gain more access. A fixed build, 1.9.3.1039, is"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution",
+      "url": "https://thehackernews.com/2026/12/critical-servicenow-ai-platform-bug.html",
+      "published_date": "2026-12-18",
+      "published_at": "Fri, 18 Dec 2026 10:51:43 +0530",
+      "cve_ids": [
+        "CVE-2026-138442"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-138442"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploited",
+        "cvss",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "ServiceNow has shipped updates to fix three security flaws in the ServiceNow AI Platform, including one critical-rated flaw that could allow arbitrary code execution on an affected instance.\nTracked as CVE-2026-138442 (CVSS score: 9.3), the vulnerability is a sandbox escape flaw that could enable an unauthenticated user to bypass script sandbox restrictions and execute arbitrary code.\n\""
+    },
+    {
+      "source": "The Hacker News",
+      "title": "SonicWall Warns of Suspected Exploitation Attempts Targeting Critical SMA 1000 Vulnerability",
+      "url": "https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html",
+      "published_date": "2026-12-18",
+      "published_at": "Fri, 18 Dec 2026 10:51:26 +0530",
+      "cve_ids": [
+        "CVE-2026-152654"
+      ],
+      "already_tracked_cves": [],
+      "untracked_cves": [
+        "CVE-2026-152654"
+      ],
+      "signal_keywords": [
+        "in the wild",
+        "cvss",
+        "vulnerability",
+        "authentication bypass"
+      ],
+      "summary_excerpt": "SonicWall has released security fixes to address a critical vulnerability impacting SMA 1000 Series appliances that's believed to have witnessed exploitation attempts in the wild.\nThe vulnerability, tracked as CVE-2026-152654 (CVSS score: 9.8), has been described as a case of authentication bypass in the management API.\n\"The management console REST API of SonicWall SMA 1000 Series appliances"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Four Critical VMware Flaws Could Enable VM Escape and Arbitrary Code Execution on Hosts",
+      "url": "https://thehackernews.com/2026/12/four-critical-vmware-flaws-could-enable.html",
+      "published_date": "2026-12-18",
+      "published_at": "Fri, 18 Dec 2026 10:48:19 +0530",
+      "cve_ids": [
+        "CVE-2026-149556"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-149556"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploited",
+        "cvss",
+        "vulnerability"
+      ],
+      "summary_excerpt": "Broadcom on Thursday released updates to address 13 security vulnerabilities impacting VMware ESX, vCenter, Workstation, Fusion, and Remote Console, including four critical issues that could be exploited to execute arbitrary code on the system.\nThe vulnerabilities are listed below -\n CVE-2026-149556 (CVSS score: 9.3) - A heap out-of-bounds memory access vulnerability in the SVGA device"
+    },
     {
       "source": "The Hacker News",
       "title": "Critical Node.js 26 JSON.parse Flaw Could Allow Unauthenticated Remote Code Execution",

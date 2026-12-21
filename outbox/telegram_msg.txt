@@ -1,82 +1,24 @@
-🛡️ *漏洞情报日报 (2026-12-18)*
-新增: 0 | 进展更新: 78
+🛡️ *漏洞情报日报 (2026-12-21)*
+新增: 11 | 进展更新: 7
+
+*🆕 新增收录（重点）*
+• `CVE-2025-37164` (CVSS 10.0 [KEV在野利用 / 公开PoC]) HPE OneView (5.20–10.20) 未认证远程代码执行漏洞（CISA KEV / Nuclei 公开检测模板）
+• `CVE-2026-156216` (CVSS 9.9 [公开PoC]) D-Link DAP-2310 Web 后端 ExeShell 操作系统命令注入漏洞（公开 PoC / 已停服）
+• `CVE-2026-156301` (CVSS 9.8) HeadlessX (< 2.2.0) Docker Compose 默认凭据与未授权数据库暴露漏洞
+• `CVE-2026-156316` (CVSS 9.8) Floci (1.5.10–2.7.0 前) CodeBuild privilegedMode Docker 宿主机接管漏洞
+• `CVE-2026-156317` (CVSS 9.8) Floci (1.5.8–2.7.0 前) Lambda 热重载 S3Key 路径控制宿主机文件系统访问漏洞
+• `CVE-2026-155382` (CVSS 9.8) Tapflow (<= 0.26.1) serveStatic 路径遍历任意文件读取与 JWT 密钥泄露漏洞
+• `CVE-2026-156302` (CVSS 9.3) Securo (0.15.0–0.19.0 前) 附件上传 Content-Type 信任缺陷存储型 XSS 漏洞
+• `CVE-2026-18088` (CVSS 9.3) IBM Financial Transaction Manager (FTM) 跨站脚本漏洞
+• `CVE-2026-22765` (CVSS 8.8 [公开PoC]) Dell Wyse Management Suite (< 5.5) 授权缺失权限提升漏洞（Nuclei 公开检测模板）
+• `CVE-2026-132121` (CVSS 8.6 [公开PoC]) Supergateway (2.4.0–4.2.2) stdioToWs 跨站 WebSocket 劫持漏洞（公开 PoC）
+• `CVE-2026-114461` (CVSS 8.1 [公开PoC]) Keycloak WebAuthn 无密码认证器身份切换绕过账户接管漏洞（公开 PoC）
 
 *🔄 已有漏洞新进展*
-• `CVE-2026-154269`: 列入 CISA KEV 目录并发布 SA-CORE-2026-020 紧急补丁
-• `CVE-2026-151754`: 列入 CISA KEV 目录并披露在野清除日志与持久化植入态势
-• `CVE-2026-133146`: 列入 CISA KEV 目录（SECADV202609）
-• `CVE-2026-143945`: 状态变更: NEW → PATCHED；Node.js 发布 26.15.1 修复 JSON.parse() 释放后重用 RCE 漏洞
-• `CVE-2026-151113`: 状态变更: NEW → PATCHED；PHP 发布 8.2.37 等 5 个分支安全更新修复 mod_php 严重 UAF 漏洞
-• `CVE-2026-150630`: 状态变更: NEW → PATCHED；PHP 发布安全更新修复 mod_php virtual() 脚本中止内存损坏漏洞
-• `CVE-2026-128988`: 状态变更: NEW → PATCHED；PHP 发布安全更新修复传统多字节编码 Shell 转义绕过命令注入漏洞
-• `CVE-2026-151070`: 状态变更: NEW → PATCHED；PHP 发布安全更新修复 mysqlnd gb18030 字符集 SQL 注入漏洞
-• `CVE-2026-150691`: 状态变更: NEW → PATCHED
-• `CVE-2022-51036`: 状态变更: POC_PUBLIC → EXPLOITED
-• `CVE-2026-149344`: 状态变更: NEW → EXPLOITED
-• `CVE-2026-138442`: 状态变更: NEW → EXPLOITED；ServiceNow 披露 KB3241765 并确认修补前存在有限在野利用
-• `CVE-2026-150543`: 状态变更: NEW → PATCHED
-• `CVE-2026-150577`: 状态变更: NEW → PATCHED
-• `CVE-2026-116373`: 状态变更: NEW → PATCHED
-• `CVE-2026-119314`: 状态变更: NEW → PATCHED
-• `CVE-2026-131888`: 状态变更: NEW → PATCHED
-• `CVE-2026-154142`: 状态变更: NEW → PATCHED
-• `CVE-2026-138352`: 状态变更: NEW → PATCHED
-• `CVE-2026-152656`: 状态变更: NEW → PATCHED
-• `CVE-2026-149288`: 状态变更: NEW → PATCHED
-• `CVE-2026-155242`: 状态变更: NEW → PATCHED
-• `CVE-2026-125148`: 状态变更: NEW → PATCHED
-• `CVE-2026-124115`: 状态变更: POC_PUBLIC → PATCHED
-• `CVE-2026-124132`: 状态变更: POC_PUBLIC → PATCHED
-• `CVE-2026-149556`: 状态变更: NEW → PATCHED；Broadcom 发布 VMSA-2026-0012 修复 ESXi / Workstation SVGA 虚拟机逃逸漏洞
-• `CVE-2026-149557`: 状态变更: NEW → PATCHED
-• `CVE-2026-149558`: 状态变更: NEW → PATCHED
-• `CVE-2026-149857`: 状态变更: NEW → PATCHED
-• `CVE-2026-138228`: 状态变更: NEW → PATCHED
-• `CVE-2026-146667`: 状态变更: NEW → PATCHED
-• `CVE-2026-132526`: 状态变更: NEW → PATCHED
-• `CVE-2026-132533`: 状态变更: NEW → PATCHED
-• `CVE-2026-132534`: 状态变更: NEW → PATCHED
-• `CVE-2026-132541`: 状态变更: NEW → PATCHED
-• `CVE-2026-132546`: 状态变更: NEW → PATCHED
-• `CVE-2026-132555`: 状态变更: NEW → PATCHED
-• `CVE-2026-145376`: 状态变更: NEW → PATCHED
-• `CVE-2026-145378`: 状态变更: NEW → PATCHED
-• `CVE-2026-145379`: 状态变更: NEW → PATCHED
-• `CVE-2026-145389`: 状态变更: NEW → PATCHED
-• `CVE-2026-145390`: 状态变更: NEW → PATCHED
-• `CVE-2026-145399`: 状态变更: NEW → PATCHED
-• `CVE-2026-145401`: 状态变更: NEW → PATCHED
-• `CVE-2026-145426`: 状态变更: NEW → PATCHED
-• `CVE-2026-145436`: 状态变更: NEW → PATCHED
-• `CVE-2026-146045`: 状态变更: NEW → PATCHED
-• `CVE-2026-103947`: 状态变更: NEW → PATCHED
-• `CVE-2026-131889`: 状态变更: NEW → PATCHED
-• `CVE-2026-131897`: 状态变更: NEW → PATCHED
-• `CVE-2026-132460`: 状态变更: NEW → PATCHED
-• `CVE-2026-132463`: 状态变更: NEW → PATCHED
-• `CVE-2026-132474`: 状态变更: NEW → PATCHED
-• `CVE-2026-132477`: 状态变更: NEW → PATCHED
-• `CVE-2026-142565`: 状态变更: NEW → PATCHED
-• `CVE-2026-145923`: 状态变更: NEW → PATCHED
-• `CVE-2026-145952`: 状态变更: NEW → PATCHED
-• `CVE-2026-145989`: 状态变更: NEW → PATCHED
-• `CVE-2026-146029`: 状态变更: NEW → PATCHED
-• `CVE-2026-146174`: 状态变更: NEW → PATCHED
-• `CVE-2026-147701`: 状态变更: NEW → PATCHED
-• `CVE-2026-149327`: 状态变更: NEW → PATCHED
-• `CVE-2026-149330`: 状态变更: NEW → PATCHED
-• `CVE-2026-149334`: 状态变更: NEW → PATCHED
-• `CVE-2026-149853`: 状态变更: NEW → PATCHED
-• `CVE-2026-149858`: 状态变更: NEW → PATCHED
-• `CVE-2026-149865`: 状态变更: NEW → PATCHED
-• `CVE-2026-150523`: 状态变更: NEW → PATCHED
-• `CVE-2026-150531`: 状态变更: NEW → PATCHED
-• `CVE-2026-150532`: 状态变更: NEW → PATCHED
-• `CVE-2026-150536`: 状态变更: NEW → PATCHED
-• `CVE-2026-150537`: 状态变更: NEW → PATCHED
-• `CVE-2026-150549`: 状态变更: NEW → PATCHED
-• `CVE-2026-154844`: 状态变更: NEW → PATCHED
-• `CVE-2026-146801`: 状态变更: NEW → PATCHED
-• `CVE-2026-113425`: 状态变更: NEW → PATCHED
-• `CVE-2026-121810`: 状态变更: NEW → PATCHED
-• `CVE-2026-123634`: 状态变更: NEW → PATCHED
+• `CVE-2026-120017`: GitHub 出现公开防御/利用相关仓库（SAP NetWeaver AS ABAP SAML 绕过）
+• `CVE-2026-123007`: GitHub 出现公开 PoC 利用代码（NGINX ngx_http_v2_module RCE）
+• `CVE-2025-29927`: GitHub 出现公开 PoC 利用代码（Vercel Next.js 中间件绕过）
+• `CVE-2026-136858`: GitHub 出现公开扫描与利用仓库（JetBrains TeamCity）
+• `CVE-2026-146633`: NVD 修订更新并标记 Exploit（SuperTokens supertokens-golang）
+• `CVE-2026-112445`: GitHub 出现公开 PoC 利用代码（Apple macOS root 提权）
+• `CVE-2026-131530`: GitHub 出现公开 PoC 利用代码（Cisco Secure Email Gateway RCE）

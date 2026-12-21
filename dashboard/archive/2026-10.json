@@ -1,7 +1,7 @@
 {
   "month": "2026-10",
-  "generated_at": "2026-12-18T09:35:43+08:00",
-  "count": 2,
+  "generated_at": "2026-12-21T08:49:43+08:00",
+  "count": 4,
   "vulnerabilities": [
     {
       "cve_id": "CVE-2026-113897",
@@ -48,6 +48,100 @@
           "title": "CVE.org (CNA) 公开披露（CVSS 10.0）",
           "detail": "远程攻击者可能利用该漏洞突破 Safari Web Content 沙箱限制。官方已通过移除受影响代码完成修复，修复版本包括 Safari 27.2、iOS 27.2、iPadOS 27.2、macOS Golden Gate 27.2 及 visionOS 27.2。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-113897"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-105086",
+      "title": "WWBN AVideo 视频标题双重编码存储型 XSS 漏洞（公开 PoC）",
+      "vendor": "WWBN",
+      "product": "AVideo",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "epss": 0.0029,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "AVideo >= 12.4, < 29.3.0",
+      "summary": "WWBN AVideo 12.4 至 29.3.0 之前版本存在存储型 XSS 漏洞（CVSS 9.3），具备上传权限的用户可通过提交双重编码 HTML 实体注入恶意脚本。",
+      "remediation": "立即升级 WWBN AVideo 至 29.3.0 或更高版本。",
+      "published_date": "2026-10-04",
+      "first_seen_at": "2026-12-19T08:22:38+08:00",
+      "last_updated_at": "2026-12-19T08:22:38+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-105086",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-q62w-927x-vhhf",
+        "https://github.com/WWBN/AVideo/commit/c4b6ca95a0ae3efa09919a98879870086cff150e",
+        "https://www.vulncheck.com/advisories/wwbn-avideo-12.4-through-29.2.0-stored-xss-via-double-encoded-video-title"
+      ],
+      "poc_urls": [],
+      "asset_key": "wwbn--avideo",
+      "asset_vendor": "WWBN",
+      "asset_product": "AVideo",
+      "asset_label": "WWBN · AVideo",
+      "timeline": [
+        {
+          "event_date": "2026-10-04",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.3 · 含 Exploit 标记）",
+          "detail": "CVE.org (CNA) 同步披露技术细节：WWBN AVideo 12.4 至 29.3.0 之前版本存在存储型 XSS 漏洞（CVSS 9.3），具备上传权限的用户可通过提交双重编码 HTML 实体注入恶意脚本。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-105086"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-105089",
+      "title": "WWBN AVideo YouPHPFlix2 模板 trailer1 存储型 XSS 漏洞（公开 PoC）",
+      "vendor": "WWBN",
+      "product": "AVideo",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "epss": 0.0029,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "AVideo < 29.3.0",
+      "summary": "WWBN AVideo 29.3.0 之前版本存在存储型 XSS 漏洞（CVSS 9.3），具备上传权限的用户可通过设置恶意 `trailer1` 链接在 YouPHPFlix2 模板中注入脚本。",
+      "remediation": "立即升级 WWBN AVideo 至 29.3.0 或更高版本。",
+      "published_date": "2026-10-04",
+      "first_seen_at": "2026-12-19T08:22:38+08:00",
+      "last_updated_at": "2026-12-19T08:22:38+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-105089",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-6wfr-c7fw-4xvw",
+        "https://github.com/WWBN/AVideo/commit/c4adfde13d1f18e3a415722471efdcd8ab480035",
+        "https://www.vulncheck.com/advisories/wwbn-avideo-through-29.2.0-stored-xss-via-trailer1-in-youphpflix2-templates"
+      ],
+      "poc_urls": [],
+      "asset_key": "wwbn--avideo",
+      "asset_vendor": "WWBN",
+      "asset_product": "AVideo",
+      "asset_label": "WWBN · AVideo",
+      "timeline": [
+        {
+          "event_date": "2026-10-04",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.3 · 含 Exploit 标记）",
+          "detail": "CVE.org (CNA) 同步披露技术细节：WWBN AVideo 29.3.0 之前版本存在存储型 XSS 漏洞（CVSS 9.3），具备上传权限的用户可通过设置恶意 `trailer1` 链接在 YouPHPFlix2 模板中注入脚本。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-105089"
         }
       ]
     },

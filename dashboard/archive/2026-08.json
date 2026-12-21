@@ -1,7 +1,7 @@
 {
   "month": "2026-08",
-  "generated_at": "2026-12-18T09:35:43+08:00",
-  "count": 2,
+  "generated_at": "2026-12-21T08:49:43+08:00",
+  "count": 4,
   "vulnerabilities": [
     {
       "cve_id": "CVE-2026-80725",
@@ -56,6 +56,98 @@
       ]
     },
     {
+      "cve_id": "CVE-2026-59808",
+      "title": "WWBN AVideo 无校验视频哈希泄露认证绕过漏洞（公开 PoC）",
+      "vendor": "WWBN",
+      "product": "AVideo",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "epss": 0.00413,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "AVideo < 29.1.0",
+      "summary": "WWBN AVideo 29.1.0 之前版本的 `deduplicateByEncoderQueueId()` 会向未认证请求直接返回任意视频的 `video_id_hash` 凭据（CVSS 8.8）。",
+      "remediation": "立即升级 WWBN AVideo 至 29.1.0 或更高版本。",
+      "published_date": "2026-08-22",
+      "first_seen_at": "2026-12-19T08:22:38+08:00",
+      "last_updated_at": "2026-12-19T08:22:38+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-59808",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-q32p-rw3q-8x3r",
+        "https://www.vulncheck.com/advisories/avideo-authentication-bypass-via-unkeyed-video-hash-disclosure"
+      ],
+      "poc_urls": [],
+      "asset_key": "wwbn--avideo",
+      "asset_vendor": "WWBN",
+      "asset_product": "AVideo",
+      "asset_label": "WWBN · AVideo",
+      "timeline": [
+        {
+          "event_date": "2026-08-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
+          "detail": "CVE.org (CNA) 同步披露技术细节：WWBN AVideo 29.1.0 之前版本的 `deduplicateByEncoderQueueId()` 会向未认证请求直接返回任意视频的 `video_id_hash` 凭据（CVSS 8.8）。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-59808"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-59256",
+      "title": "WWBN AVideo Gallery 未绑定身份令牌授权绕过漏洞（公开 PoC）",
+      "vendor": "WWBN",
+      "product": "AVideo",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00342,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "AVideo < 29.1.0",
+      "summary": "WWBN AVideo 29.1.0 之前版本的 `getToken()` 生成的令牌未绑定用户身份与用途，Gallery 界面直接放行任意有效令牌导致授权绕过（CVSS 8.7）。",
+      "remediation": "立即升级 WWBN AVideo 至 29.1.0 或更高版本。",
+      "published_date": "2026-08-22",
+      "first_seen_at": "2026-12-19T08:22:38+08:00",
+      "last_updated_at": "2026-12-19T08:22:38+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-59256",
+      "detection_and_hunting": "",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-wq57-wxcr-rx6v",
+        "https://www.vulncheck.com/advisories/wwbn-avideo-unbound-token-authorization-bypass-via-gallery"
+      ],
+      "poc_urls": [],
+      "asset_key": "wwbn--avideo",
+      "asset_vendor": "WWBN",
+      "asset_product": "AVideo",
+      "asset_label": "WWBN · AVideo",
+      "timeline": [
+        {
+          "event_date": "2026-08-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "CVE.org (CNA) 同步披露技术细节：WWBN AVideo 29.1.0 之前版本的 `getToken()` 生成的令牌未绑定用户身份与用途，Gallery 界面直接放行任意有效令牌导致授权绕过（CVSS 8.7）。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-59256"
+        }
+      ]
+    },
+    {
       "cve_id": "CVE-2026-63361",
       "title": "LimeSurvey Community Edition (7.0.5) HTML 编辑器弹窗反射型 XSS 漏洞（公开 PoC）",
       "vendor": "LimeSurvey",
@@ -67,7 +159,7 @@
       "is_kev": false,
       "kev_date": "",
       "poc_available": true,
-      "affected_versions": "LimeSurvey Community Edition <= 7.0.5",
+      "affected_versions": "LimeSurvey Community Edition 7.0.5",
       "summary": "LimeSurvey Community Edition 7.0.5 的 HTML 编辑器弹窗端点仅对 `text` 与 `name` 查询参数执行黑名单过滤且未进行上下文输出编码（CVSS 8.5），可触发已认证反射型 XSS 攻击（公开 PoC 细节已披露）。",
       "remediation": "及时升级 LimeSurvey 至合入修复提交 `a8993bfd05c4a11255b8400ed9c41a2c22e93aa4` 的最新版本。",
       "published_date": "2026-08-14",
@@ -75,7 +167,7 @@
       "last_updated_at": "2026-12-18T07:03:31+08:00",
       "has_recent_update": false,
       "exploit_conditions": "1. 部署 LimeSurvey Community Edition 7.0.5 及受影响版本；\n2. 攻击者诱导已登录用户在后台访问包含恶意 `text` 或 `name` 查询参数的 HTML 编辑器弹窗链接。",
-      "official_url": "https://github.com/LimeSurvey/LimeSurvey/commit/a8993bfd05c4a11255b8400ed9c41a2c22e93aa4",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-63361",
       "detection_and_hunting": "1. 受影响资产排查：核查部署的 LimeSurvey Community Edition 版本号；\n2. 互联网暴露面核查：核查 LimeSurvey 管理后台暴露情况；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中针对 HTML 编辑器弹窗端点携带恶意 HTML/JS 脚本参数的请求。",
       "cpe_purl": "",
       "agent_prompt": "",

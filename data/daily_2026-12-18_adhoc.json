@@ -1,0 +1,631 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-152654",
+      "title": "SonicWall SMA 1000 管理控制台 REST API 认证绕过漏洞（疑似在野利用）",
+      "vendor": "SonicWall",
+      "product": "SMA 1000",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": true,
+      "affected_versions": "SonicWall SMA 1000 (6210 / 7210 / 8200v) <= 12.4.3-03670 (platform-hotfix)（修复于 12.4.3-04052；12.5.x 及 SMA 100 系列不受影响）",
+      "cpe_purl": "cpe:2.3:o:sonicwall:sma_1000_firmware:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 部署受影响版本的 SonicWall SMA 1000（6210 / 7210 / 8200v，固件 12.4.x <= 12.4.3-03670）；\n2. 管理控制台 REST API（TCP 8443）对攻击者网络可达；若同时开启 SSH 可进一步升级为完整操作系统控制。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 SonicWall SMA 1000 设备型号（6210/7210/8200v）与固件版本，确认是否低于 12.4.3-04052（SMA 100 与防火墙 SSL VPN 不受影响）；\n2. 互联网暴露面核查：核查 SMA 1000 管理控制台（TCP 8443）与 SSH（TCP 22）端口是否直接暴露于公网或非运维网段；\n3. 入侵日志与 IOC 排查：审计管理 API 来自非管理网段且无对应管理员登录却返回成功响应的请求、非预期配置导出、SSH 允许主机列表及配置篡改记录；若确认失陷需重刷镜像并全局轮换用户密码与 TOTP MFA 令牌。",
+      "summary": "SonicWall SMA 1000 系列（6210、7210、8200v）12.4.x 固件的管理控制台 REST API 存在认证绕过漏洞（CWE-288，CVSS 9.8，SNWLID-2026-0024）。未认证远程攻击者可读取设备配置并篡改安全设置，配合 SSH 可达时可接管底层操作系统。SonicWall 已收到在野疑似利用尝试报告。",
+      "remediation": "立即通过 MySonicWall 门户下载并升级至 SMA 1000 12.4.3-04052 (platform-hotfix) 或更高安全版本。",
+      "mitigation": "暂无法立即升级时：\n1. 立即切断 SMA 1000 管理接口（TCP 8443）对互联网的直接暴露，通过上游 ACL 严格限制仅允许授权内网管理网段或 VPN 访问；\n2. 限制设备 SSH（TCP 22）仅允许指定可信管理员 IP 连接。",
+      "official_url": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024",
+      "references": [
+        "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024",
+        "https://www.cve.org/CVERecord?id=CVE-2026-152654",
+        "https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html"
+      ],
+      "published_date": "2026-12-18",
+      "timeline": [
+        {
+          "event_date": "2026-12-18",
+          "event_type": "EXPLOITED",
+          "title": "SonicWall 发布 SNWLID-2026-0024 预警在野疑似利用并推送 12.4.3-04052 热补丁",
+          "detail": "披露 SMA 1000 管理 REST API 认证绕过漏洞（CVSS 9.8），已观测到在野疑似利用尝试，建议立即升级至 12.4.3-04052 并开展失陷排查。",
+          "source_url": "https://thehackernews.com/2026/12/sonicwall-warns-of-suspected.html"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-146868",
+      "title": "Mitel MiCollab Client Service 任意文件上传远程代码执行漏洞（MISA-2026-0015 / 在野利用）",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": true,
+      "affected_versions": "Mitel MiCollab <= 10.3.0.18（修复于 MiCollab 10.3 HF1 / 10.3.0.105）",
+      "exploit_conditions": "1. 部署受影响版本的 Mitel MiCollab（10.3 HF1 / 10.3.0.105 之前版本）；\n2. 攻击者通过网络向存在文件类型校验缺失的 MiCollab Client Service 上传恶意构造文件。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Mitel MiCollab 版本是否低于 10.3.0.105（10.3 HF1）及 KB000129466 硬化脚本应用状态；\n2. 互联网暴露面核查：检查暴露于互联网的 MiCollab Client Service、AWV 会议门户及 Border Gateway 代理映射端口；\n3. 入侵日志与 IOC 排查：审计 Web 目录与系统临时路径下异常新增的可执行文件/WebShell、异常持久化进程及外部边界代理异常访问日志。",
+      "summary": "Mitel MiCollab 的 MiCollab Client Service 组件存在任意文件上传漏洞（CVSS 9.9），攻击者可上传恶意文件并以 Web 服务权限执行任意代码。Mitel 确认该漏洞及其伴随缺陷（MISA-2026-0015）已在野遭到积极利用，官方现已发布 MiCollab 10.3 HF1（10.3.0.105）永久补丁。",
+      "remediation": "立即升级至官方最新安全版本 MiCollab 10.3 HF1（10.3.0.105）或更高版本，并全面核查历史入侵痕迹。",
+      "mitigation": "暂无法升级时：\n1. 立即执行 Mitel 知识库 KB000129466（2026-12-10 修订版）提供的官方硬化脚本（注意评估部分功能受限影响）；\n2. 立即收回 MiCollab 对互联网的直接暴露，仅允许经受信任 VPN 访问。",
+      "official_url": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+      "references": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015"
+      ],
+      "published_date": "2026-12-18",
+      "timeline": [
+        {
+          "event_date": "2026-12-18",
+          "event_type": "PATCH_RELEASED",
+          "title": "Mitel 披露 CVE-2026-146868 (CVSS 9.9) 并发布 MiCollab 10.3 HF1 永久补丁",
+          "detail": "确认 MiCollab Client Service 任意文件上传在野利用漏洞并发布 MiCollab 10.3 HF1 (10.3.0.105) 永久修复版本。",
+          "source_url": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-155112",
+      "title": "Mitel MiCollab AWV 组件命令注入远程代码执行漏洞（MISA-2026-0015）",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": true,
+      "affected_versions": "Mitel MiCollab < 10.3.0.105（修复于 MiCollab 10.3 HF1 / 10.3.0.105）",
+      "exploit_conditions": "1. 部署 MiCollab 10.3.0.105 之前版本并启用了 Audio, Web and Video Conferencing（AWV）组件；\n2. 已认证攻击者向 AWV 接口注入恶意命令参数。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Mitel MiCollab 版本号是否已升级至 10.3.0.105（10.3 HF1）；\n2. 互联网暴露面核查：检查对外开放的 AWV 会议组件端口及 Border Gateway 暴露策略；\n3. 入侵日志与 IOC 排查：审计 AWV 服务日志与 `/awcuser/cgi-bin/` 路径异常请求以及服务进程异常子命令。",
+      "summary": "Mitel MiCollab 的 AWV（Audio, Web and Video Conferencing）组件存在命令注入漏洞（CVSS 8.8，MISA-2026-0015），已认证攻击者可借此实现远程代码执行。Mitel 已在 MiCollab 10.3 HF1（10.3.0.105）中修复该漏洞。",
+      "remediation": "立即升级至 MiCollab 10.3 HF1（10.3.0.105）或更高安全版本。",
+      "mitigation": "暂无法升级时，严格按 KB000129466 执行官方硬化脚本并限制 AWV 会议门户仅对可信内网或 VPN 开放。",
+      "official_url": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+      "references": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015"
+      ],
+      "published_date": "2026-12-18",
+      "timeline": [
+        {
+          "event_date": "2026-12-18",
+          "event_type": "PATCH_RELEASED",
+          "title": "Mitel 发布 MiCollab 10.3 HF1 (10.3.0.105) 修复 AWV 命令注入漏洞",
+          "detail": "MISA-2026-0015 关联的 AWV 命令注入漏洞（CVSS 8.8）已在 MiCollab 10.3.0.105 中完成修复。",
+          "source_url": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015"
+        }
+      ]
+    },
+    {
+      "cve_id": "MISA-2026-0015",
+      "title": "Mitel MiCollab / MiVB SVI 严重漏洞在野利用预警（已发布永久补丁 10.3.0.105 / R2.1.0.9-06）",
+      "vendor": "Mitel",
+      "product": "MiCollab / MiVB SVI",
+      "severity": "CRITICAL",
+      "cvss": null,
+      "attack_vector": "NETWORK",
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": true,
+      "affected_versions": "Mitel MiCollab < 10.3.0.105（修复于 MiCollab 10.3 HF1 / 10.3.0.105）\nMitel MiVoice Business Solution Virtual Instance (MiVB SVI) < R2.1.0.9-06（修复于 R2.1.0.9-06）",
+      "remediation": "立即升级至官方最新永久修复版本：MiCollab 10.3 HF1（10.3.0.105）及 MiVB SVI R2.1.0.9-06，升级前后务必核查历史入侵与 WebShell 植入痕迹。",
+      "timeline": [
+        {
+          "event_date": "2026-12-18",
+          "event_type": "PATCH_RELEASED",
+          "title": "Mitel 发布 MISA-2026-0015 永久修复版本 10.3.0.105 与 R2.1.0.9-06",
+          "detail": "官方针对在野利用的 MISA-2026-0015 漏洞群（关联 CVE-2026-146868、CVE-2026-155112 等）发布 MiCollab 10.3 HF1 (10.3.0.105) 与 MiVB SVI R2.1.0.9-06 永久修复。",
+          "source_url": "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-152079",
+      "title": "Acronis Backup for cPanel & WHM 插件 (< 1.9.3.1039) 操作系统命令注入本地提权漏洞（在野利用）",
+      "vendor": "Acronis",
+      "product": "Acronis Backup plugin for cPanel & WHM",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "LOCAL",
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": true,
+      "affected_versions": "Acronis Backup plugin for cPanel & WHM (Linux) < 1.9.3.1039（1.9.4 分支用户建议通过 RPM 回退至 1.9.3.1039 修复版本）",
+      "exploit_conditions": "1. Linux cPanel/WHM 托管服务器安装了 1.9.3.1039 之前版本的 Acronis Backup 插件；\n2. 攻击者已获取主机上的低权限本地账号（如共享主机租户账号）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Linux cPanel & WHM 节点上的 Acronis Backup 插件构建版本号（是否低于 1.9.3.1039 或处于 1.9.4 分支）；\n2. 互联网暴露面核查：核查运行共享主机环境或开放多租户 cPanel/SSH 账户的服务器；\n3. 入侵日志与 IOC 排查：审计服务器备份保护计划是否被异常修改、是否存在未知备份前后置执行命令（pre/post-commands）以及本地提权与 API 客户端凭据滥用迹象。",
+      "summary": "Acronis Backup for cPanel & WHM（Linux）1.9.3.1039 之前版本存在操作系统命令注入漏洞（SEC-12778，CVSS 8.8）。主机上的低权限本地攻击者可利用该漏洞提权至高权限（如 root）。Acronis 已确认该漏洞遭到有限的定向在野利用。",
+      "remediation": "1. 1.9.3 分支立即升级至构建版本 1.9.3.1039（1.9.3 HF5）或更高；\n2. 若当前运行 1.9.4 分支且原生补丁尚未发布，参照 Acronis 指引通过 RPM 降级回退至已修补的 1.9.3.1039 版本；\n3. 若怀疑曾遭利用，删除旧本地 API 客户端并重新注册主机面板 API 凭据。",
+      "mitigation": "暂无法变更版本时，严格隔离共享主机本地租户权限并持续监控备份配置与 root 级异常进程拉起。",
+      "official_url": "https://security-advisory.acronis.com/advisories/SEC-12778",
+      "references": [
+        "https://security-advisory.acronis.com/advisories/SEC-12778",
+        "https://www.cve.org/CVERecord?id=CVE-2026-152079",
+        "https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html"
+      ],
+      "published_date": "2026-12-18",
+      "timeline": [
+        {
+          "event_date": "2026-12-18",
+          "event_type": "EXPLOITED",
+          "title": "Acronis 披露 cPanel 插件提权漏洞遭定向在野利用并发布 1.9.3.1039 修复",
+          "detail": "确认 CVE-2026-152079 (SEC-12778, CVSS 8.8) 在 Linux cPanel/WHM 环境中遭到有限定向利用，发布 1.9.3.1039 修复版本。",
+          "source_url": "https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-152070",
+      "title": "Acronis Backup for cPanel & WHM 插件 (< 1.9.3.1039) 系统日志收集授权不当本地提权漏洞（在野利用）",
+      "vendor": "Acronis",
+      "product": "Acronis Backup plugin for cPanel & WHM",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "LOCAL",
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": true,
+      "affected_versions": "Acronis Backup plugin for cPanel & WHM (Linux) < 1.9.3.1039（1.9.4 分支用户建议通过 RPM 回退至 1.9.3.1039 修复版本）",
+      "exploit_conditions": "1. Linux cPanel/WHM 服务器运行 1.9.3.1039 之前版本的 Acronis Backup 插件；\n2. 攻击者具备低权限本地用户访问权限。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 Linux cPanel/WHM 服务器上的 Acronis Backup 插件版本号；\n2. 互联网暴露面核查：核查多租户主机环境低权限本地账户控制策略；\n3. 入侵日志与 IOC 排查：审计系统日志收集触发记录、备份计划前后置命令变更及异常 root 权限操作。",
+      "summary": "Acronis Backup for cPanel & WHM（Linux）1.9.3.1039 之前版本的系统日志收集功能存在授权不当缺陷（SEC-12765，CVSS 8.8），允许主机低权限本地用户提升权限。Acronis 确认其已在有限定向攻击中与同类漏洞组合遭到在野利用。",
+      "remediation": "立即将 1.9.3 分支更新至 1.9.3.1039 或更高版本（1.9.4 分支通过 RPM 回退至已修补的 1.9.3.1039），并轮换本地 API 客户端凭据。",
+      "mitigation": "暂无法变更版本前，严控主机本地 Shell 与低权限账号范围并审计备份策略完整性。",
+      "official_url": "https://security-advisory.acronis.com/advisories/SEC-12765",
+      "references": [
+        "https://security-advisory.acronis.com/advisories/SEC-12765",
+        "https://www.cve.org/CVERecord?id=CVE-2026-152070",
+        "https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html"
+      ],
+      "published_date": "2026-12-18",
+      "timeline": [
+        {
+          "event_date": "2026-12-18",
+          "event_type": "EXPLOITED",
+          "title": "Acronis 披露系统日志收集提权漏洞遭在野利用并发布 1.9.3.1039 修复",
+          "detail": "确认 CVE-2026-152070 (SEC-12765, CVSS 8.8) 在 cPanel/WHM 主机中遭到定向在野利用，发布 1.9.3.1039 修复。",
+          "source_url": "https://thehackernews.com/2026/12/hackers-exploit-two-more-acronis-backup.html"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-76904",
+      "title": "GeoServer / GeoTools jsonArrayContains CQL 过滤器未认证 SQL 注入漏洞（公开 PoC）",
+      "vendor": "OSGeo",
+      "product": "GeoServer",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "GeoServer < 2.27.6（修复于 2.27.6）\nGeoServer >= 2.28.0, < 2.28.5（修复于 2.28.5）\nGeoServer >= 3.0.0, < 3.0.1（修复于 3.0.1）",
+      "exploit_conditions": "1. GeoServer 使用 PostGIS 12+ 数据存储且图层包含 Text、String 或 JSON 列；\n2. 公开地图或 OGC 查询接口接受含 `jsonArrayContains` CQL 过滤器的未认证请求。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 GeoServer 版本号及所连接的 PostGIS 数据存储版本；\n2. 互联网暴露面核查：核查对外暴露的 GeoServer WFS/WMS/OGC 查询端点；\n3. 入侵日志与 IOC 排查：审计 GeoServer 请求日志与 PostgreSQL 日志中携带 `jsonArrayContains` 与单引号注入载荷的查询请求。",
+      "summary": "GeoServer 底层 GeoTools（`FilterToSqlHelper.constructEquality`）在处理 `jsonArrayContains` CQL 过滤器函数时未对参数做安全转义即原样拼入 SQL 字符串（CVSS 9.8）。配合 PostGIS 12+ 数据存储时，未认证远程攻击者可通过公开查询端点实施 SQL 注入并进一步危害数据库或主机。Nuclei 检测模板已公开。",
+      "remediation": "立即升级至 GeoServer 2.27.6、2.28.5 或 3.0.1 及以上安全版本。",
+      "mitigation": "暂无法升级时，在 WAF 或前置反向代理层拦截查询参数中包含 `jsonArrayContains` 的外部请求。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-76904",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-76904",
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-76904.yaml"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-61689",
+      "title": "XWiki Platform REST 查询接口未认证 HQL 注入漏洞（公开 PoC）",
+      "vendor": "XWiki",
+      "product": "XWiki Platform",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "XWiki Platform >= 4.3-milestone-1, < 16.10.18（修复于 16.10.18）\nXWiki Platform >= 17.0.0-rc-1, < 17.10.5（修复于 17.10.5）\nXWiki Platform >= 18.0.0-rc-1, < 18.2.0（修复于 18.2.0）",
+      "exploit_conditions": "1. 部署受影响版本的 XWiki Platform；\n2. 未认证攻击者可访问 `/rest/wikis/{wikiName}/query` REST 端点。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 XWiki Platform 版本号是否低于 16.10.18 / 17.10.5 / 18.2.0；\n2. 互联网暴露面核查：核查 XWiki 服务暴露面及 `/rest/wikis/*/query` 接口访问控制；\n3. 入侵日志与 IOC 排查：审计 Web 与数据库日志中针对 `/rest/wikis/` 查询端点包含异常 HQL/XWQL 盲注语法的请求。",
+      "summary": "XWiki Platform 存在未认证 HQL 注入漏洞（GHSA-jmmc-wjpc-pg34，CVSS 8.8），恶意输入经由 `/rest/wikis/{wikiName}/query` 进入 HQL 查询构造流程，未认证攻击者可借此盲注提取数据库敏感数据（含密码哈希）。Nuclei 检测模板已公开。",
+      "remediation": "立即升级至 XWiki Platform 16.10.18、17.10.5 或 18.2.0 及以上安全版本（官方补丁默认禁用了 HQL 与 XWQL REST 查询）。",
+      "mitigation": "暂无法升级时，在反向代理或 WAF 层封禁外部对 `/rest/wikis/*/query` 路径中 `type=hql` 或 `type=xwql` 的未认证请求。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-61689",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-61689",
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2026/CVE-2026-61689.yaml"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2025-30156",
+      "title": "Ceph CephX 认证协议 AES-128-CBC 固定 IV 未鉴权票据伪造漏洞（公开 PoC）",
+      "vendor": "Ceph",
+      "product": "Ceph",
+      "severity": "HIGH",
+      "cvss": 8.9,
+      "attack_vector": "ADJACENT",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "Ceph < 19.2.6（修复于 19.2.6）\nCeph >= 20.0.0, < 20.2.4（修复于 20.2.4）",
+      "exploit_conditions": "1. 存储集群运行 Ceph 19.2.6 或 20.2.4 之前版本并启用 CephX 认证；\n2. 处于邻近/集群网络位置的攻击者截获并重放或篡改 CephX 认证票据。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 Ceph / Rook-Ceph 集群版本号（`ceph version`）；\n2. 互联网暴露面核查：核查 Ceph Monitor 与 OSD 网络平面是否严格隔离于专用内网；\n3. 入侵日志与 IOC 排查：审计 Ceph Monitor 认证日志中异常节点加入、非预期客户端票据验证失败或越权存储池访问。",
+      "summary": "Ceph 19.2.6 与 20.2.4 之前版本的 CephX 认证协议使用固定初始化向量（IV）且无消息完整性校验的 AES-128-CBC 模式加密票据（CVSS 8.9），邻近网络攻击者可借此篡改或伪造票据绕过集群认证。GitHub 已出现公开验证项目（rookguard）。",
+      "remediation": "立即升级至 Ceph 19.2.6 或 20.2.4 及以上安全版本。",
+      "mitigation": "暂无法升级时，严格实施 Ceph 公共/集群网络的二层/三层隔离，并启用传输层加密（msgr v2 secure mode）。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2025-30156",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-30156",
+        "https://github.com/gengwg/rookguard"
+      ],
+      "published_date": "2026-08-28"
+    },
+    {
+      "cve_id": "CVE-2026-155178",
+      "title": "DrayTek Vigor2960 (1.5.1.6) mainfunction.cgi app_guest_export 堆缓冲区溢出漏洞（公开 PoC）",
+      "vendor": "DrayTek",
+      "product": "Vigor2960",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "DrayTek Vigor2960 1.5.1.6（修复于 1.5.1.7）",
+      "exploit_conditions": "1. 边界路由器运行 DrayTek Vigor2960 固件 1.5.1.6；\n2. 攻击者通过网络向 `/cgi-bin/mainfunction.cgi` 的 `app_guest_export` 功能提交超长恶意 `filename` 参数。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 DrayTek Vigor2960 路由器固件版本号；\n2. 互联网暴露面核查：检查设备 Web 管理页面（HTTP/HTTPS）是否直接暴露于 WAN 公网口；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中针对 `/cgi-bin/mainfunction.cgi` 包含超长 `filename` 参数的异常请求及设备异常重启。",
+      "summary": "DrayTek Vigor2960 1.5.1.6 固件 `/cgi-bin/mainfunction.cgi` 的 `app_guest_export` 函数对 `filename` 参数缺乏边界校验，远程攻击者可利用已公开 PoC 触发堆缓冲区溢出并导致服务崩溃或代码执行（CVSS 9.9）。",
+      "remediation": "立即升级至 DrayTek Vigor2960 固件 1.5.1.7 或更高官方版本。",
+      "mitigation": "暂无法升级时，立即禁用路由器的 WAN 侧远程 Web 管理访问，仅允许内网管理网段或 VPN 接入。",
+      "official_url": "https://fw.draytek.com.tw/Vigor2960/Firmware/v1.5.1.7/",
+      "references": [
+        "https://fw.draytek.com.tw/Vigor2960/Firmware/v1.5.1.7/",
+        "https://www.cve.org/CVERecord?id=CVE-2026-155178"
+      ],
+      "published_date": "2026-12-17"
+    },
+    {
+      "cve_id": "CVE-2026-155181",
+      "title": "DrayTek Vigor2960 (1.5.1.6) mainfunction.cgi doAPMUpload 命令注入漏洞（公开 PoC）",
+      "vendor": "DrayTek",
+      "product": "Vigor2960",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "DrayTek Vigor2960 1.5.1.6（修复于 1.5.1.7）",
+      "exploit_conditions": "1. 运行 DrayTek Vigor2960 固件 1.5.1.6；\n2. 攻击者具备访问管理 CGI 接口并调用 `apmupload` Handler 的权限。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 DrayTek Vigor2960 固件版本是否低于 1.5.1.7；\n2. 互联网暴露面核查：排查设备 Web 管理接口的公网暴露状态；\n3. 入侵日志与 IOC 排查：审计 `/cgi-bin/mainfunction.cgi` `doAPMUpload` 请求携带 Shell 元字符的异常文件名记录。",
+      "summary": "DrayTek Vigor2960 1.5.1.6 固件 `mainfunction.cgi` 的 `doAPMUpload` 函数存在操作系统命令注入漏洞（CVSS 9.9），远程攻击者可通过恶意上传文件名注入系统命令（公开 PoC 已披露）。",
+      "remediation": "立即升级至 DrayTek Vigor2960 固件 1.5.1.7 或更高安全版本。",
+      "mitigation": "暂无法升级时，彻底关闭 WAN 侧管理界面并严格限定内网访问源 IP。",
+      "official_url": "https://fw.draytek.com.tw/Vigor2960/Firmware/v1.5.1.7/",
+      "references": [
+        "https://fw.draytek.com.tw/Vigor2960/Firmware/v1.5.1.7/",
+        "https://www.cve.org/CVERecord?id=CVE-2026-155181"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-155182",
+      "title": "DrayTek Vigor2960 (1.5.1.6) mainfunction.cgi cvmupload 操作系统命令注入漏洞（公开 PoC）",
+      "vendor": "DrayTek",
+      "product": "Vigor2960",
+      "severity": "CRITICAL",
+      "cvss": 9.9,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "DrayTek Vigor2960 1.5.1.6（修复于 1.5.1.7）",
+      "exploit_conditions": "1. 运行 DrayTek Vigor2960 固件 1.5.1.6；\n2. 攻击者可向 `mainfunction.cgi` 的 `cvmupload` 组件提交含恶意文件名的请求。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 Vigor2960 设备固件版本是否低于 1.5.1.7；\n2. 互联网暴露面核查：核查路由器 Web 管理端口暴露面；\n3. 入侵日志与 IOC 排查：审计 `cvmupload` 上传请求中携带命令注入字符的日志与异常固件/配置变更。",
+      "summary": "DrayTek Vigor2960 1.5.1.6 固件 `mainfunction.cgi` 的 `cvmupload` 组件存在操作系统命令注入漏洞（CVSS 9.9），远程攻击者可借此在路由器上执行任意系统命令（公开 PoC 已披露）。",
+      "remediation": "立即升级至 DrayTek Vigor2960 固件 1.5.1.7 或更高安全版本。",
+      "mitigation": "暂无法升级时，立即禁用 WAN 侧远程管理并限制仅允许指定管理主机访问。",
+      "official_url": "https://fw.draytek.com.tw/Vigor2960/Firmware/v1.5.1.7/",
+      "references": [
+        "https://fw.draytek.com.tw/Vigor2960/Firmware/v1.5.1.7/",
+        "https://www.cve.org/CVERecord?id=CVE-2026-155182"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-155183",
+      "title": "DrayTek Vigor2960 (1.5.1.0–1.5.1.6) mainfunction.cgi mac_addr 命令注入漏洞（公开 PoC）",
+      "vendor": "DrayTek",
+      "product": "Vigor2960",
+      "severity": "CRITICAL",
+      "cvss": 9.4,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "DrayTek Vigor2960 1.5.x（1.5.1.0–1.5.1.6 共 7 个版本，修复于 1.5.1.7）",
+      "exploit_conditions": "1. 运行 DrayTek Vigor2960 1.5.1.0 至 1.5.1.6 固件；\n2. 攻击者通过 `/cgi-bin/mainfunction.cgi` 提交含恶意构造 `mac_addr` 参数的请求。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 DrayTek Vigor2960 固件版本是否处于 1.5.1.0–1.5.1.6；\n2. 互联网暴露面核查：确保设备管理页面不对公网开放；\n3. 入侵日志与 IOC 排查：审计 `/cgi-bin/mainfunction.cgi` 请求中 `mac_addr` 参数的异常字符与命令执行记录。",
+      "summary": "DrayTek Vigor2960 1.5.1.0 至 1.5.1.6 固件 `/cgi-bin/mainfunction.cgi` 的 `sub_14914` 函数未对 `mac_addr` 参数进行有效过滤即触发命令执行（CVSS 9.4），公开 PoC 细节已披露。",
+      "remediation": "立即升级至 DrayTek Vigor2960 固件 1.5.1.7 或更高安全版本。",
+      "mitigation": "暂无法升级时，禁用 WAN 侧 Web 管理并在防火墙阻断非管理终端访问。",
+      "official_url": "https://fw.draytek.com.tw/Vigor2960/Firmware/v1.5.1.7/",
+      "references": [
+        "https://fw.draytek.com.tw/Vigor2960/Firmware/v1.5.1.7/",
+        "https://www.cve.org/CVERecord?id=CVE-2026-155183"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-149932",
+      "title": "Tycon Systems TPDIN-SC48-20 V3 (< 3.2.0) 管理功能认证缺失漏洞（ICSA-26-351-09）",
+      "vendor": "Tycon Systems",
+      "product": "TPDIN-SC48-20 V3 (switch board firmware)",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "affected_versions": "TPDIN-SC48-20 V3 (switch board firmware) < 3.2.0（修复于 3.2.0）",
+      "exploit_conditions": "1. 部署固件低于 3.2.0 的 Tycon Systems TPDIN-SC48-20 V3 设备；\n2. 设备的 Web/网络管理接口对攻击者网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网远程供电与监控设备中 TPDIN-SC48-20 V3 开关板固件版本；\n2. 互联网暴露面核查：核查设备是否暴露于互联网或非管理网段；\n3. 入侵日志与 IOC 排查：审计非预期物理继电器切换、设备异常重启及配置读取记录。",
+      "summary": "CISA 通告 ICSA-26-351-09 披露 Tycon Systems TPDIN-SC48-20 V3 开关板固件 3.2.0 之前版本存在关键管理功能认证缺失漏洞（CVSS 10.0）。未认证网络攻击者可直接控制物理继电器、重启/重置设备及读取含凭据在内的存储配置。",
+      "remediation": "立即升级至 Tycon Systems TPDIN-SC48-20 V3 固件 3.2.0 或更高安全版本。",
+      "mitigation": "暂无法升级时，立即隔离设备至专用 OT 管理 VLAN，严禁暴露于互联网，仅限受信任运维终端经 VPN 访问。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09",
+        "https://www.tyconsystems.com/tpdin-sc48-20-v3-firmware"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-149933",
+      "title": "Tycon Systems TPDIN-SC48-20 V3 (< 3.2.0) 固件更新密码学签名校验缺失漏洞（ICSA-26-351-09）",
+      "vendor": "Tycon Systems",
+      "product": "TPDIN-SC48-20 V3 (switch board firmware)",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "affected_versions": "TPDIN-SC48-20 V3 (switch board firmware) < 3.2.0（修复于 3.2.0）",
+      "exploit_conditions": "1. 设备运行 TPDIN-SC48-20 V3 开关板固件 3.2.0 之前版本；\n2. 攻击者能够访问设备固件更新接口。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 TPDIN-SC48-20 V3 固件版本与校验和基线；\n2. 互联网暴露面核查：核查设备管理与更新端口网络隔离策略；\n3. 入侵日志与 IOC 排查：审计非授权固件刷写事件与设备异常运行状态。",
+      "summary": "Tycon Systems TPDIN-SC48-20 V3 开关板固件 3.2.0 之前版本仅依赖校验和与哈希值验证固件更新（ICSA-26-351-09，CVSS 10.0），缺乏密码学数字签名校验，攻击者可刷入被篡改的恶意固件完全接管设备。",
+      "remediation": "立即升级至 TPDIN-SC48-20 V3 固件 3.2.0 或更高版本。",
+      "mitigation": "暂无法升级时，将设备管理与更新平面严格隔离于防火墙之后，仅通过可信内网运维通道执行更新。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09",
+        "https://www.tyconsystems.com/tpdin-sc48-20-v3-firmware"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-149934",
+      "title": "Tycon Systems TPDIN-SC48-20 V3 (< 3.2.0) Telnet 与 SNMP 硬编码凭据漏洞（ICSA-26-351-09）",
+      "vendor": "Tycon Systems",
+      "product": "TPDIN-SC48-20 V3 (switch board firmware)",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "affected_versions": "TPDIN-SC48-20 V3 (switch board firmware) < 3.2.0（修复于 3.2.0）",
+      "exploit_conditions": "1. 设备运行 TPDIN-SC48-20 V3 固件 3.2.0 之前版本（默认启用 Telnet 且无法禁用 SNMP）；\n2. Telnet/SNMP 端口对攻击者可达。",
+      "detection_and_hunting": "1. 受影响资产排查：核查设备固件版本及 Telnet/SNMP 端口开放状态；\n2. 互联网暴露面核查：确保 TCP 23（Telnet）与 UDP 161（SNMP）未暴露至公网或办公网；\n3. 入侵日志与 IOC 排查：审计通过默认/硬编码凭据发起的异常 Telnet 登录与 SNMP 写操作。",
+      "summary": "Tycon Systems TPDIN-SC48-20 V3 固件 3.2.0 之前版本在 Telnet 与 SNMP 服务中使用硬编码凭据且出厂重置后会自动恢复默认值（ICSA-26-351-09，CVSS 10.0），具备网络可达性的攻击者可直接利用已知凭据登录接管设备。",
+      "remediation": "立即升级至 TPDIN-SC48-20 V3 固件 3.2.0 或更高版本并修改全部管理凭据。",
+      "mitigation": "暂无法升级时，在边界与内网防火墙上彻底封禁非管理主机对设备 Telnet 与 SNMP 端口的访问。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09",
+        "https://www.tyconsystems.com/tpdin-sc48-20-v3-firmware"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-149935",
+      "title": "Tycon Systems TPDIN-SC48-20 V3 (< 3.2.0) 管理接口跨站请求伪造漏洞（ICSA-26-351-09）",
+      "vendor": "Tycon Systems",
+      "product": "TPDIN-SC48-20 V3 (switch board firmware)",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "TPDIN-SC48-20 V3 (switch board firmware) < 3.2.0（修复于 3.2.0）",
+      "summary": "Tycon Systems TPDIN-SC48-20 V3 固件 3.2.0 之前版本在执行状态变更管理操作时未校验请求来源，攻击者可诱导已登录管理员的浏览器通过 CSRF 执行设备重置、重启、继电器切换或清除日志操作。",
+      "remediation": "立即升级至 TPDIN-SC48-20 V3 固件 3.2.0 或更高安全版本。",
+      "mitigation": "运维人员管理设备时使用独立浏览器会话并在操作结束后及时退出，勿在同浏览器访问外部不可信网站。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-149936",
+      "title": "Tycon Systems TPDIN-SC48-20 V3 (< 3.2.0) SNMP 空写团体名认证绕过漏洞（ICSA-26-351-09）",
+      "vendor": "Tycon Systems",
+      "product": "TPDIN-SC48-20 V3 (switch board firmware)",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "TPDIN-SC48-20 V3 (switch board firmware) < 3.2.0（修复于 3.2.0）",
+      "summary": "Tycon Systems TPDIN-SC48-20 V3 固件 3.2.0 之前版本在未设置 SNMP write-community 槽位时会接受空字符串作为具备写权限的 SNMP 团体名（且即使配置非空团体名也无法消除空槽位风险、亦无法禁用 SNMP），未认证网络攻击者可借此控制端口电源等写操作。",
+      "remediation": "立即升级至 TPDIN-SC48-20 V3 固件 3.2.0 或更高安全版本。",
+      "mitigation": "在网络 ACL 层严格阻断非授权主机向设备 UDP 161 端口发起的任何 SNMP 流量。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-09"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-134911",
+      "title": "DPS Telecom NetGuardian832-G5 源 IP 绑定 Web 管理授权欺骗绕过漏洞（ICSA-26-351-02）",
+      "vendor": "DPS Telecom",
+      "product": "NetGuardian832-G5",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "is_kev": false,
+      "poc_available": false,
+      "affected_versions": "DPS Telecom NetGuardian832-G5 >= v5.0B, <= v5.6I.0093",
+      "exploit_conditions": "1. 部署固件处于 v5.0B 至 v5.6I.0093 的 DPS Telecom NetGuardian 832A G5；\n2. 攻击者与已登录管理员共享同一代理/NAT 地址或处于可伪造源 IP 的网络环境。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网机房动环/远程监控设备 NetGuardian 832A G5 固件版本号；\n2. 互联网暴露面核查：核查设备 Web 管理页面是否经 NAT/反向代理发布或暴露于共享办公网段；\n3. 入侵日志与 IOC 排查：审计管理员登录期间来自同源 NAT/代理地址的异常并发管理操作与设备配置篡改。",
+      "summary": "CISA 通告 ICSA-26-351-02 披露 DPS Telecom NetGuardian 832A G5（v5.0B–v5.6I.0093）将 Web 管理授权绑定至表观源网络地址而非唯一认证会话（CVSS 9.8），共享代理或同源地址下的其他客户端可借此冒充已登录管理员获取管理控制权。",
+      "remediation": "联系 DPS Telecom 官方技术支持获取修复该会话绑定缺陷的固件更新。",
+      "mitigation": "严禁通过 NAT 或共享代理访问设备 Web 管理口，将设备管理口隔离至一对一独立运维管理通道且操作后及时退出。",
+      "official_url": "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-02",
+      "references": [
+        "https://www.cisa.gov/news-events/ics-advisories/icsa-26-351-02",
+        "https://www.cve.org/CVERecord?id=CVE-2026-134911"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-123633",
+      "title": "NGINX ngx_http_v2_module HTTP/2 远程代码执行漏洞（公开 PoC / 含 Cisco 受影响通告）",
+      "vendor": "F5 / Cisco / NGINX",
+      "product": "NGINX",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "NGINX >= 1.9.5, <= 1.31.8（修复于 1.31.9 主线版 / 1.30.7 稳定版；Cisco 受影响产品矩阵详见 cisco-sa-nginx-nov-2026-e8jska2s）",
+      "exploit_conditions": "1. 运行受影响版本的 NGINX（1.9.5–1.31.8）或集成受影响 NGINX 的 Cisco 产品并启用 HTTP/2 模块；\n2. 攻击者向 HTTP/2 端口发送恶意构造请求报文。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 NGINX 网关及 Cisco 安全通告 cisco-sa-nginx-nov-2026-e8jska2s 覆盖产品版本号；\n2. 互联网暴露面核查：核查对外开启 `http2` 监听的 443 端口边缘网关；\n3. 入侵日志与 IOC 排查：审计 NGINX error.log 中 worker process 异常崩溃重启（signal 11）与异常 HTTP/2 流复位记录。",
+      "summary": "NGINX 1.9.5 至 1.31.8 版本的 `ngx_http_v2_module` 存在严重内存/处理缺陷（CVSS 9.2），可导致工作进程崩溃或远程代码执行，且已存在公开利用细节。Cisco PSIRT 已发布联合通告排查旗下嵌入式产品线。",
+      "remediation": "将独立部署的 NGINX 升级至 1.31.9（主线）或 1.30.7（稳定）及以上安全版本；Cisco 产品参照 `cisco-sa-nginx-nov-2026-e8jska2s` 应用对应升级。",
+      "mitigation": "暂无法升级时，若业务允许可在受影响节点临时关闭 HTTP/2 监听或由前端已打补丁的负载均衡器终结 HTTP/2。",
+      "official_url": "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-nginx-nov-2026-e8jska2s",
+      "references": [
+        "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-nginx-nov-2026-e8jska2s",
+        "https://www.cve.org/CVERecord?id=CVE-2026-123633"
+      ],
+      "published_date": "2026-12-17"
+    },
+    {
+      "cve_id": "CVE-2026-121824",
+      "title": "LY Corporation Armeria (< 1.43.0) 畸形 Thrift 消息内存过度分配拒绝服务漏洞（公开 PoC）",
+      "vendor": "LY Corporation",
+      "product": "Armeria",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "affected_versions": "Armeria < 1.43.0（修复于 1.43.0）",
+      "exploit_conditions": "1. Java 微服务使用 Armeria 1.43.0 之前版本且启用 Thrift 协议支持；\n2. 远程客户端向服务端发送恶意构造的 Thrift 消息。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Java 服务依赖中 `com.linecorp.armeria` 版本是否低于 1.43.0；\n2. 互联网暴露面核查：核查对外开放 Thrift RPC 接口的服务端口；\n3. 入侵日志与 IOC 排查：监控 JVM 堆内存突发飙升与 OutOfMemoryError 服务中断日志。",
+      "summary": "LY Corporation Armeria 1.43.0 之前版本在解析畸形 Thrift 消息时存在内存过度分配缺陷（CVSS 8.7），远程攻击者可借此耗尽服务内存引发拒绝服务（GHSA-2pfv-5p52-crjm，已关联公开验证代码）。",
+      "remediation": "立即升级 Armeria 至 1.43.0 或更高安全版本。",
+      "mitigation": "暂无法升级时，限制 Thrift 端点仅限受信任内网服务调用并收紧单请求最大报文长度配置。",
+      "official_url": "https://github.com/line/armeria/security/advisories/GHSA-2pfv-5p52-crjm",
+      "references": [
+        "https://github.com/line/armeria/security/advisories/GHSA-2pfv-5p52-crjm",
+        "https://www.cve.org/CVERecord?id=CVE-2026-121824"
+      ],
+      "published_date": "2026-11-06"
+    },
+    {
+      "cve_id": "CVE-2026-97392",
+      "title": "Prism Coder (< 19.2.5) HTTP Bridge 未认证暴露 MCP 工具与会话记忆篡改漏洞",
+      "vendor": "dcostenco",
+      "product": "prism-coder",
+      "severity": "CRITICAL",
+      "cvss": 9.4,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "prism-coder < 19.2.5（修复于 19.2.5）",
+      "summary": "AI 编码代理持久记忆工具 Prism Coder 19.2.5 之前版本的 HTTP Bridge 在未做身份认证的情况下将网络请求直接转发至内部 MCP 网关（GHSA-g3wf-5xg2-c4vh，CVSS 9.4）。可达该桥接端口的远程调用者可读取持久化项目上下文并篡改后续 AI 会话使用的项目记忆。",
+      "remediation": "立即升级 Prism Coder 至 19.2.5 或更高安全版本。",
+      "mitigation": "暂无法升级时，确保 HTTP Bridge 仅绑定 `127.0.0.1` 本地回环接口，严禁暴露至局域网或公网。",
+      "official_url": "https://github.com/dcostenco/prism-coder/security/advisories/GHSA-g3wf-5xg2-c4vh",
+      "references": [
+        "https://github.com/dcostenco/prism-coder/security/advisories/GHSA-g3wf-5xg2-c4vh"
+      ],
+      "published_date": "2026-12-18"
+    },
+    {
+      "cve_id": "CVE-2026-93417",
+      "title": "Kata Containers (3.x < 4.0.0) Dragonball virtio-blk 长度校验缺失虚拟机逃逸漏洞",
+      "vendor": "Kata Containers",
+      "product": "kata-containers",
+      "severity": "CRITICAL",
+      "cvss": 9.0,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "kata-containers >= 3.0.0, < 4.0.0（修复于 4.0.0）",
+      "summary": "Kata Containers 3.x 分支使用 Dragonball 虚拟化运行时的 `virtio-blk` 模拟组件未校验客户机传入缓冲区长度是否位于映射客户机内存范围内（GHSA-fgm4-mv68-h344，CVSS 9.0）。控制客户机内核的攻击者可借此在具备 root 权限的宿主机 shim 中触发越界读写，实现客户机到宿主机逃逸并执行 root 代码。",
+      "remediation": "立即升级 Kata Containers 至 4.0.0 或更高安全版本。",
+      "mitigation": "暂无法升级时，避免在多租户或运行不可信负载的集群节点使用 Dragonball VMM 后端，可临时切换为其他受评估的 VMM 配置。",
+      "official_url": "https://github.com/kata-containers/kata-containers/security/advisories/GHSA-fgm4-mv68-h344",
+      "references": [
+        "https://github.com/kata-containers/kata-containers/security/advisories/GHSA-fgm4-mv68-h344"
+      ],
+      "published_date": "2026-12-17"
+    },
+    {
+      "cve_id": "CVE-2023-54357",
+      "title": "Joomla com_booking (<= 2.4.9) getUserData 未认证用户账号枚举漏洞（公开 PoC）",
+      "vendor": "Joomla Extension",
+      "product": "com_booking",
+      "severity": "HIGH",
+      "cvss": 7.5,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "affected_versions": "Joomla com_booking <= 2.4.9",
+      "summary": "Joomla `com_booking` 扩展 2.4.9 及更早版本的 `customer` 控制器 `getUserData` 函数缺乏访问控制校验，未认证攻击者可通过批量 GET 请求枚举站点用户账号信息，Nuclei 检测模板已公开。",
+      "remediation": "升级 `com_booking` 扩展至官方最新安全版本或联系插件作者获取权限修复补丁。",
+      "mitigation": "暂无法升级时，在 WAF 或网关层限制未认证用户访问 `com_booking` 的 `getUserData` 任务路由。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2023-54357",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2023-54357",
+        "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/2023/CVE-2023-54357.yaml"
+      ],
+      "published_date": "2023-12-31"
+    },
+    {
+      "cve_id": "CVE-2025-55182",
+      "title": "React Server Components 服务端函数载荷不安全反序列化预认证 RCE 漏洞（公开 PoC）",
+      "vendor": "Meta",
+      "product": "React Server Components",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true
+    },
+    {
+      "cve_id": "CVE-2025-57870",
+      "title": "Esri ArcGIS Server (11.3–11.5) Feature Service 未认证 SQL 注入漏洞（公开 PoC）",
+      "vendor": "Esri",
+      "product": "ArcGIS Server",
+      "severity": "CRITICAL",
+      "cvss": 10.0,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "poc_available": true
+    }
+  ]
+}
