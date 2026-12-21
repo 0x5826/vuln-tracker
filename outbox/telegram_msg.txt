@@ -1,24 +1,39 @@
-🛡️ *漏洞情报日报 (2026-12-21)*
-新增: 11 | 进展更新: 7
+🛡️ *漏洞情报日报 (2026-12-22)*
+新增: 65 | 进展更新: 13
 
-*🆕 新增收录（重点）*
-• `CVE-2025-37164` (CVSS 10.0 [KEV在野利用 / 公开PoC]) HPE OneView (5.20–10.20) 未认证远程代码执行漏洞（CISA KEV / Nuclei 公开检测模板）
-• `CVE-2026-156216` (CVSS 9.9 [公开PoC]) D-Link DAP-2310 Web 后端 ExeShell 操作系统命令注入漏洞（公开 PoC / 已停服）
-• `CVE-2026-156301` (CVSS 9.8) HeadlessX (< 2.2.0) Docker Compose 默认凭据与未授权数据库暴露漏洞
-• `CVE-2026-156316` (CVSS 9.8) Floci (1.5.10–2.7.0 前) CodeBuild privilegedMode Docker 宿主机接管漏洞
-• `CVE-2026-156317` (CVSS 9.8) Floci (1.5.8–2.7.0 前) Lambda 热重载 S3Key 路径控制宿主机文件系统访问漏洞
-• `CVE-2026-155382` (CVSS 9.8) Tapflow (<= 0.26.1) serveStatic 路径遍历任意文件读取与 JWT 密钥泄露漏洞
-• `CVE-2026-156302` (CVSS 9.3) Securo (0.15.0–0.19.0 前) 附件上传 Content-Type 信任缺陷存储型 XSS 漏洞
-• `CVE-2026-18088` (CVSS 9.3) IBM Financial Transaction Manager (FTM) 跨站脚本漏洞
-• `CVE-2026-22765` (CVSS 8.8 [公开PoC]) Dell Wyse Management Suite (< 5.5) 授权缺失权限提升漏洞（Nuclei 公开检测模板）
-• `CVE-2026-132121` (CVSS 8.6 [公开PoC]) Supergateway (2.4.0–4.2.2) stdioToWs 跨站 WebSocket 劫持漏洞（公开 PoC）
-• `CVE-2026-114461` (CVSS 8.1 [公开PoC]) Keycloak WebAuthn 无密码认证器身份切换绕过账户接管漏洞（公开 PoC）
+*🆕 新增高危/在野重点（节选前 20 条，完整见日报）*
+• `CVE-2026-104935` (CVSS 8.6 [KEV在野利用]) Ivanti Connect Secure (ICS) 欺骗认证绕过远程命令执行漏洞（CISA KEV / 在野利用）
+• `CVE-2026-156441` (CVSS 9.1 [在野利用]) Quantum CatDV Server (< 10.8.1) 未授权创建管理员账户漏洞（在野利用）
+• `CVE-2019-1003029` (CVSS 9.9 [公开PoC]) Jenkins Script Security Plugin (<= 1.53) 脚本实例化沙箱绕过 RCE 漏洞（Nuclei 公开模板）
+• `CVE-2026-156530` (CVSS 9.9 [公开PoC]) OpenPanel (< 3.38.0) Webhook 模板 validate.ts 沙箱逃逸远程代码执行漏洞（公开 PoC）
+• `CVE-2026-155815` (CVSS 9.8 [公开PoC]) mcp-python-interpreter (1.2.4–1.2.5) HTTP 传输认证缺失未认证 RCE 漏洞（公开 PoC）
+• `CVE-2026-90436` (CVSS 9.8 [公开PoC]) Apache Axis (1.x <= 1.4) SOAP Fault 不安全反序列化远程代码执行漏洞（Nuclei 公开模板）
+• `CVE-2026-156537` (CVSS 9.3 [公开PoC]) Guard Core (< 3.13.0) Bearer/Basic 请求头认证绕过漏洞（公开 PoC）
+• `CVE-2026-77230` (CVSS 9.2 [公开PoC]) Camunda 8 Web 会话存储不安全 Java 反序列化 RCE 漏洞（公开 PoC）
+• `CVE-2026-155390` (CVSS 9.1 [公开PoC]) Fireshare (< 1.7.9) games 接口已认证 SSRF 漏洞（公开 PoC）
+• `CVE-2026-150277` (CVSS 9.0 [公开PoC]) Reitti (< 5.8.0) 共享地图样式名称存储型 XSS 接管管理员漏洞（公开 PoC）
+• `CVE-2026-152127` (CVSS 8.8 [公开PoC]) Wallos (< 5.8.2) 仅 SSO 登录策略服务端未强制执行认证绕过漏洞（公开 PoC）
+• `CVE-2026-156017` (CVSS 8.8 [公开PoC]) rConfig Core (8.2.4–8.3.6 前) 时区设置 API 环境文件 CRLF 注入接管管理员漏洞（公开 PoC）
+• `CVE-2026-156548` (CVSS 8.8 [公开PoC]) Nginx UI (< 2.9.0) X-Node-ID 代理集群节点二次认证绕过漏洞（公开 PoC）
+• `CVE-2026-91975` (CVSS 8.8 [公开PoC]) Xen Orchestra (< 0.53.0) XenStore 明文 xoa SSH 密码泄露接管虚拟化池漏洞（公开 PoC）
+• `CVE-2021-48030` (CVSS 8.7 [公开PoC]) http-server-spa (1.0.0–1.3.0) server.js 未认证路径遍历任意文件读取漏洞（公开 PoC）
+• `CVE-2026-155890` (CVSS 8.7 [公开PoC]) venomous-maker Grav (< 1.21.0) HashMap 哈希碰撞拒绝服务漏洞（公开 PoC）
+• `CVE-2026-156535` (CVSS 8.7 [公开PoC]) OpenPanel (< 3.0.0) 未签名 Cookie 公开分享链接认证绕过漏洞（公开 PoC）
+• `CVE-2026-120705` (CVSS 8.6 [公开PoC]) OSGeo GeoServer WFS 2.0 存储查询 XML 外部实体注入（XXE）漏洞（Nuclei 公开模板）
+• `CVE-2026-156777` (CVSS 8.6 [公开PoC]) Yiisoft db-pgsql (2.0.0–2.1.0 前) MultiRangeValueBuilder SQL 注入漏洞（公开 PoC）
+• `CVE-2026-75067` (CVSS 8.6 [公开PoC]) NASA-AMMOS MMGIS (< 5.5.5) 密码重置令牌生成越权接管超级管理员漏洞（公开 PoC）
 
 *🔄 已有漏洞新进展*
-• `CVE-2026-120017`: GitHub 出现公开防御/利用相关仓库（SAP NetWeaver AS ABAP SAML 绕过）
-• `CVE-2026-123007`: GitHub 出现公开 PoC 利用代码（NGINX ngx_http_v2_module RCE）
-• `CVE-2025-29927`: GitHub 出现公开 PoC 利用代码（Vercel Next.js 中间件绕过）
-• `CVE-2026-136858`: GitHub 出现公开扫描与利用仓库（JetBrains TeamCity）
-• `CVE-2026-146633`: NVD 修订更新并标记 Exploit（SuperTokens supertokens-golang）
-• `CVE-2026-112445`: GitHub 出现公开 PoC 利用代码（Apple macOS root 提权）
-• `CVE-2026-131530`: GitHub 出现公开 PoC 利用代码（Cisco Secure Email Gateway RCE）
+• `CVE-2026-123007` (CVSS 9.2 [公开PoC]): EPSS 利用概率飙升（48.84% → 90.65%）且 Cisco PSIRT 更新受影响通告 — NGINX ngx_http_v2_module 远程代码执行漏洞
+• `CVE-2026-105519` (CVSS 8.1 [KEV在野利用]): GitHub 新增公开 PoC 仓库（`leetnooblet/iis-oob-pdq` 等） — Microsoft IIS 路径等价访问限制绕过零日漏洞
+• `CVE-2025-55182` (CVSS 10.0 [公开PoC]): GitHub 新增公开 PoC/扫描器仓库（`mayank729/CVE-2025-55182-scanner` 等）并完善中文标题 — Meta React Server Components 反序列化未认证 RCE 漏洞
+• `CVE-2025-57801` (CVSS 9.1 [公开PoC]): GitHub 新增公开 PoC/加固仓库（`enessubass/hardened-j0-gnark-batch-plume`）并完善中文标题 — Consensys gnark (< 0.14.0) 签名延展性漏洞
+• `CVE-2026-123633` (CVSS 9.2 [公开PoC]): Cisco PSIRT 更新联合安全通告（`cisco-sa-nginx-nov-2026-e8jska2s`） — NGINX ngx_http_v2_module HTTP/2 远程代码执行漏洞
+• `CVE-2026-113425` (CVSS 9.2): Cisco PSIRT 更新通告并补齐利用条件与三段式排查基线 — NGINX ngx_mail_proxy_module 释放后重用 RCE 漏洞
+• `CVE-2026-121810` (CVSS 9.2): Cisco PSIRT 更新通告并补齐利用条件与三段式排查基线 — NGINX ngx_http_v3_module HTTP/3 QUIC 释放后重用 RCE 漏洞
+• `CVE-2026-123634` (CVSS 9.2): Cisco PSIRT 更新通告并补齐利用条件与三段式排查基线 — NGINX Resolver 代理子请求释放后重用 RCE 漏洞
+• `CVE-2026-155111` (CVSS 9.8 [KEV在野利用]): NVD 修订评估并将 CVSS 由 8.1 上调至 9.8 — Mitel MiCollab AWV 组件未认证代码执行漏洞
+• `CVE-2026-151898` (CVSS 9.3 [公开PoC]): NVD 与 CNA 修订确认 CVSS 由 8.7 上调至 9.3 并标注公开利用 — BaaRai ARTEX Norma Monitor 沙箱逃逸 RCE 漏洞
+• `CVE-2026-147383` (CVSS 9.8): Microsoft MSRC 同步发布/修订通告 — Wasmtime Cranelift 大函数栈帧 Spillslot 偏移回绕内存损坏漏洞
+• `CVE-2026-147386` (CVSS 9.8): Microsoft MSRC 同步发布/修订通告 — Wasmtime Cranelift 跳转偏移计算溢出内存损坏漏洞
+• `CVE-2026-151641` (CVSS 9.9): 状态由 NEW 更新为 PATCHED（4.0.11-lts 已发布修复） — ToolJet Database Join 查询与列默认值 SQL 注入漏洞
