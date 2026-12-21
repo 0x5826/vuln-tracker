@@ -10,6 +10,7 @@ from pathlib import Path
 
 from db import BASE_DIR, get_conn, load_watchlist, now_iso
 from deploy_cloudflare import DEFAULT_DOMAIN, deploy_standalone_dashboard
+from publish_daily_data import publish_daily_data
 
 DASHBOARD_DIR = BASE_DIR / "dashboard"
 DATA_JS_PATH = DASHBOARD_DIR / "data.js"
@@ -292,7 +293,8 @@ def build_dashboard() -> Path:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Rebuild dashboard/data.js and dashboard/index_standalone.html.")
     parser.add_argument("--publish", action="store_true", help="Publish standalone HTML to Cloudflare after build")
-    parser.add_argument("--dry-run", action="store_true", help="Validate Cloudflare publish without uploading")
+    parser.add_argument("--push-github", action="store_true", help="Validate QA gate and commit/push whitelisted data artifacts to GitHub")
+    parser.add_argument("--dry-run", action="store_true", help="Validate Cloudflare publish / GitHub push without uploading")
     args = parser.parse_args()
 
     out = build_dashboard()
@@ -303,10 +305,13 @@ def main() -> None:
         print(f"Recent vulnerabilities JSON exported to {RECENT_JSON_PATH}")
     if STANDALONE_HTML_PATH.exists():
         print(f"Standalone dashboard exported to {STANDALONE_HTML_PATH}")
-    if args.publish or args.dry_run:
+    if args.publish or (args.dry_run and not args.push_github):
         deploy_standalone_dashboard(html_path=STANDALONE_HTML_PATH, dry_run=args.dry_run)
         if not args.dry_run:
             print(f"Published standalone dashboard to https://{DEFAULT_DOMAIN}/")
+    if args.push_github:
+        res = publish_daily_data(dry_run=args.dry_run)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
