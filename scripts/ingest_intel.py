@@ -22,6 +22,7 @@ def ingest_file(
     source_label: str = "intel-ingest",
     publish: bool = False,
     push_github: bool = False,
+    reset_recent: bool = False,
 ) -> dict:
     with open(json_path, "r", encoding="utf-8") as f:
         payload = json.load(f)
@@ -30,8 +31,15 @@ def ingest_file(
     watchlist = load_watchlist()
     conn = get_conn()
 
-    # Reset previous recent flag before applying today's batch
-    conn.execute("UPDATE vulnerabilities SET has_recent_update = 0")
+    # Clear stale recent flags from prior days while preserving same-day batch updates
+    today_prefix = datetime.now().strftime("%Y-%m-%d")
+    if reset_recent:
+        conn.execute("UPDATE vulnerabilities SET has_recent_update = 0")
+    else:
+        conn.execute(
+            "UPDATE vulnerabilities SET has_recent_update = 0 WHERE has_recent_update = 1 AND substr(last_updated_at, 1, 10) < ?",
+            (today_prefix,),
+        )
 
     new_items = []
     updated_items = []
@@ -242,5 +250,12 @@ if __name__ == "__main__":
     parser.add_argument("source_label", nargs="?", default="manual-ingest", help="Source label recorded in daily_runs")
     parser.add_argument("--publish", action="store_true", help="Publish standalone HTML to Cloudflare after rebuild")
     parser.add_argument("--push-github", action="store_true", help="Validate QA gate and commit/push whitelisted data artifacts to GitHub")
+    parser.add_argument("--reset-recent", action="store_true", help="Force-clear all prior has_recent_update flags before ingesting")
     args = parser.parse_args()
-    ingest_file(args.json_path, args.source_label, publish=args.publish, push_github=args.push_github)
+    ingest_file(
+        args.json_path,
+        args.source_label,
+        publish=args.publish,
+        push_github=args.push_github,
+        reset_recent=args.reset_recent,
+    )
