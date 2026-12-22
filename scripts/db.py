@@ -96,6 +96,87 @@ def is_internal_timeline_noise(title: str) -> bool:
     return bool(_INTERNAL_TIMELINE_NOISE_RE.search(str(title or "").strip()))
 
 
+_ROLLING_DEDUP_TYPES = frozenset({"POC_PUBLIC", "PUBLISHED", "PATCH_RELEASED", "UPDATE"})
+_URL_IN_TEXT_RE = re.compile(r"https?://[^\s,)，;；\]\"'<>]+")
+
+
+def _insert_or_merge_timeline(
+    conn: sqlite3.Connection,
+    cve_id: str,
+    event_date: str,
+    event_type: str,
+    title: str,
+    detail: str,
+    source_url: str,
+    ts: str,
+) -> bool:
+    """
+    Insert a timeline event while preventing cross-date rolling duplicates
+    (e.g. PoC-in-GitHub / Cisco PSIRT / NVD revision re-bumps) and same-day text duplicates.
+    Returns True when a new row was inserted (i.e. genuine new progress).
+    """
+    ev_title = str(title or "进展更新").strip()
+    if is_internal_timeline_noise(ev_title):
+        return False
+    ev_type = str(event_type or "UPDATE").strip().upper()
+    ev_date = str(event_date or ts[:10]).strip()[:10] or ts[:10]
+    ev_detail = str(detail or "").strip()
+    ev_src = str(source_url or "").strip()
+
+    exact = conn.execute(
+        "SELECT id, detail, source_url FROM timeline WHERE cve_id = ? AND event_date = ? AND event_type = ? AND title = ?",
+        (cve_id, ev_date, ev_type, ev_title),
+    ).fetchone()
+    if exact is not None:
+        old_d = (exact["detail"] or "").strip()
+        old_s = (exact["source_url"] or "").strip()
+        if (not old_d and ev_detail) or (not old_s and ev_src):
+            conn.execute(
+                "UPDATE timeline SET detail = ?, source_url = ? WHERE id = ?",
+                (old_d or ev_detail, old_s or ev_src, exact["id"]),
+            )
+        return False
+
+    if ev_type in _ROLLING_DEDUP_TYPES:
+        same_title = conn.execute(
+            "SELECT id, event_date, detail, source_url FROM timeline WHERE cve_id = ? AND event_type = ? AND title = ? ORDER BY event_date ASC, id ASC LIMIT 1",
+            (cve_id, ev_type, ev_title),
+        ).fetchone()
+        if same_title is not None:
+            old_d = (same_title["detail"] or "").strip()
+            old_urls = set(_URL_IN_TEXT_RE.findall(old_d))
+            new_urls = [u for u in _URL_IN_TEXT_RE.findall(ev_detail) if u not in old_urls]
+            if new_urls and "PoC-in-GitHub" in ev_detail:
+                merged_d = f"{old_d}；新增仓库：{', '.join(new_urls[:2])}" if old_d else ev_detail
+                conn.execute(
+                    "UPDATE timeline SET detail = ? WHERE id = ?",
+                    (merged_d[:600], same_title["id"]),
+                )
+                return False
+            elif not old_d and ev_detail:
+                conn.execute(
+                    "UPDATE timeline SET detail = ? WHERE id = ?",
+                    (ev_detail, same_title["id"]),
+                )
+                return False
+            elif ev_type in ("POC_PUBLIC", "PUBLISHED") or not ev_detail or ev_detail == old_d or ev_detail in old_d:
+                return False
+
+    if ev_type == "PUBLISHED" and len(ev_detail) >= 25:
+        same_day_detail = conn.execute(
+            "SELECT id FROM timeline WHERE cve_id = ? AND event_date = ? AND event_type = 'PUBLISHED' AND trim(detail) = ?",
+            (cve_id, ev_date, ev_detail),
+        ).fetchone()
+        if same_day_detail is not None:
+            return False
+
+    cur = conn.execute(
+        "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (cve_id, ev_date, ev_type, ev_title, ev_detail, ev_src, ts),
+    )
+    return cur.rowcount > 0
+
+
 def normalize_affected_versions(text: str) -> str:
     """Split top-level semicolon-delimited version branches into clean newline-separated lines."""
     s = str(text or "").replace("\r\n", "\n").replace("\r", "\n").strip()
@@ -290,8 +371,8 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
         else:
             status = "NEW"
 
-    refs = item.get("references", [])
-    poc_urls = item.get("poc_urls", [])
+    refs = [u for u in (item.get("references") or []) if u]
+    poc_urls = [u for u in (item.get("poc_urls") or []) if u]
     changes = []
 
     if existing is None:
@@ -339,36 +420,26 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
         provided_events = [ev for ev in (item.get("timeline") or []) if not is_internal_timeline_noise(ev.get("title", ""))]
         if provided_events:
             for ev in provided_events:
-                conn.execute(
-                    """
-                    INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        cve_id,
-                        ev.get("event_date", today),
-                        ev.get("event_type", "UPDATE"),
-                        ev.get("title", "收录漏洞"),
-                        ev.get("detail", ""),
-                        ev.get("source_url", refs[0] if refs else ""),
-                        ts,
-                    ),
+                _insert_or_merge_timeline(
+                    conn,
+                    cve_id,
+                    ev.get("event_date", today),
+                    ev.get("event_type", "UPDATE"),
+                    ev.get("title", "收录漏洞"),
+                    ev.get("detail", ""),
+                    ev.get("source_url", refs[0] if refs else ""),
+                    ts,
                 )
         else:
-            conn.execute(
-                """
-                INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    cve_id,
-                    item.get("published_date", today),
-                    "KEV_ADDED" if is_kev else "DISCOVERED",
-                    "新增收录" + (" (CISA KEV 在野利用)" if is_kev else ""),
-                    item.get("summary", ""),
-                    refs[0] if refs else "",
-                    ts,
-                ),
+            _insert_or_merge_timeline(
+                conn,
+                cve_id,
+                item.get("published_date", today),
+                "KEV_ADDED" if is_kev else "DISCOVERED",
+                "新增收录" + (" (CISA KEV 在野利用)" if is_kev else ""),
+                item.get("summary", ""),
+                refs[0] if refs else "",
+                ts,
             )
         changes.append("首次收录")
         return "new", changes
@@ -387,16 +458,17 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
 
     if is_kev and not existing["is_kev"] and "KEV_ADDED" not in payload_types:
         changes.append("新增列入 CISA KEV（确认在野利用）")
-        conn.execute(
-            "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (cve_id, item.get("kev_date") or today, "KEV_ADDED", "列入 CISA KEV 目录", "确认存在在野利用活动。", refs[0] if refs else "", ts),
+        _insert_or_merge_timeline(
+            conn, cve_id, item.get("kev_date") or today, "KEV_ADDED",
+            "列入 CISA KEV 目录", "确认存在在野利用活动。", refs[0] if refs else "", ts,
         )
 
     if poc_available and not existing["poc_available"] and "POC_PUBLIC" not in payload_types:
         changes.append("出现公开 PoC / Exploit")
-        conn.execute(
-            "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (cve_id, today, "POC_PUBLIC", "公开 PoC / 利用代码曝光", "检测到公开可用的 PoC 或漏洞利用细节。", refs[0] if refs else "", ts),
+        poc_src = (poc_urls[0] if poc_urls else (refs[0] if refs else ""))
+        _insert_or_merge_timeline(
+            conn, cve_id, today, "POC_PUBLIC",
+            "公开 PoC / 利用代码曝光", "检测到公开可用的 PoC 或漏洞利用细节。", poc_src, ts,
         )
 
     # Never downgrade curated/progressed status back to NEW or overwrite IGNORED/EXPLOITED from automated feeds
@@ -415,39 +487,36 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
             or (status == "PATCHED" and "PATCH_RELEASED" in payload_types)
         )
         if not skip_redundant_status:
-            conn.execute(
-                "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (cve_id, today, "STATUS_CHANGE", f"状态更新为 {status}", f"由 {existing['status']} 变更为 {status}", refs[0] if refs else "", ts),
+            _insert_or_merge_timeline(
+                conn, cve_id, today, "STATUS_CHANGE",
+                f"状态更新为 {status}", f"由 {existing['status']} 变更为 {status}", refs[0] if refs else "", ts,
             )
 
     if cvss is not None and existing["cvss"] is not None and abs(cvss - existing["cvss"]) >= 0.5:
         changes.append(f"CVSS 调整: {existing['cvss']} → {cvss}")
-        conn.execute(
-            "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (cve_id, today, "SCORE_CHANGE", f"CVSS 评分调整 ({existing['cvss']} → {cvss})", "", refs[0] if refs else "", ts),
+        _insert_or_merge_timeline(
+            conn, cve_id, today, "SCORE_CHANGE",
+            f"CVSS 评分调整 ({existing['cvss']} → {cvss})", "", refs[0] if refs else "", ts,
         )
 
     if epss is not None and existing["epss"] is not None and (epss - existing["epss"]) >= 0.15:
         changes.append(f"EPSS 利用概率上升: {existing['epss']:.2f} → {epss:.2f}")
-        conn.execute(
-            "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (cve_id, today, "SCORE_CHANGE", f"EPSS 概率飙升 ({existing['epss']:.2%} → {epss:.2%})", "", refs[0] if refs else "", ts),
+        _insert_or_merge_timeline(
+            conn, cve_id, today, "SCORE_CHANGE",
+            f"EPSS 概率飙升 ({existing['epss']:.2%} → {epss:.2%})", "", refs[0] if refs else "", ts,
         )
 
     for ev in raw_events:
-        cur_ev = conn.execute(
-            "INSERT OR IGNORE INTO timeline (cve_id, event_date, event_type, title, detail, source_url, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (
-                cve_id,
-                ev.get("event_date", today),
-                ev.get("event_type", "UPDATE"),
-                ev.get("title", "进展更新"),
-                ev.get("detail", ""),
-                ev.get("source_url", refs[0] if refs else ""),
-                ts,
-            ),
-        )
-        if cur_ev.rowcount > 0:
+        if _insert_or_merge_timeline(
+            conn,
+            cve_id,
+            ev.get("event_date", today),
+            ev.get("event_type", "UPDATE"),
+            ev.get("title", "进展更新"),
+            ev.get("detail", ""),
+            ev.get("source_url", refs[0] if refs else ""),
+            ts,
+        ):
             changes.append(ev.get("title", "进展更新"))
 
     def _keep_zh_or_new(new_val, old_val):

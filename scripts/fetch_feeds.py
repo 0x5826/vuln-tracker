@@ -319,7 +319,7 @@ def fetch_cisa_kev(days_back: int = 14) -> list[dict]:
             "is_kev": True,
             "is_in_the_wild": True,
             "kev_date": v.get("dateAdded", ""),
-            "poc_available": True,
+            "poc_available": False,
             "official_url": f"https://nvd.nist.gov/vuln/detail/{cve_id}",
             "summary": v.get("shortDescription", ""),
             "remediation": v.get("requiredAction", ""),
@@ -407,6 +407,13 @@ def _parse_nvd_cve(cve: dict, event_label: str = "NVD 公开披露") -> dict | N
     raw_refs = cve.get("references", []) or []
     refs = [r.get("url") for r in raw_refs if r.get("url")][:8]
     ref_tags = {str(t).strip().lower() for r in raw_refs for t in (r.get("tags") or [])}
+    poc_urls = list(
+        dict.fromkeys(
+            r.get("url")
+            for r in raw_refs
+            if r.get("url") and any("exploit" in str(t).strip().lower() for t in (r.get("tags") or []))
+        )
+    )[:8]
     has_exploit = "exploit" in ref_tags
     has_patch = "patch" in ref_tags
     pub_date = (cve.get("published") or "")[:10]
@@ -434,6 +441,7 @@ def _parse_nvd_cve(cve: dict, event_label: str = "NVD 公开披露") -> dict | N
         "status": status,
         "is_kev": False,
         "poc_available": has_exploit,
+        "poc_urls": poc_urls,
         "official_url": f"https://nvd.nist.gov/vuln/detail/{cve_id}",
         "summary": summary,
         "cpe_purl": "; ".join(cpes),
@@ -727,6 +735,13 @@ def fetch_cvelist_v5_delta(
                     all_refs.extend(adp.get("references") or [])
                 refs = [r.get("url") for r in all_refs if r.get("url")][:8]
                 ref_tags = {str(t).strip().lower() for r in all_refs for t in (r.get("tags") or [])}
+                poc_urls = list(
+                    dict.fromkeys(
+                        r.get("url")
+                        for r in all_refs
+                        if r.get("url") and any("exploit" in str(t).strip().lower() for t in (r.get("tags") or []))
+                    )
+                )[:8]
                 has_exploit = any("exploit" in t for t in ref_tags)
                 has_patch = any("patch" in t for t in ref_tags)
 
@@ -743,6 +758,7 @@ def fetch_cvelist_v5_delta(
                     "status": "POC_PUBLIC" if has_exploit else ("PATCHED" if has_patch else "NEW"),
                     "is_kev": False,
                     "poc_available": has_exploit,
+                    "poc_urls": poc_urls,
                     "official_url": f"https://www.cve.org/CVERecord?id={cve_id}",
                     "summary": summary[:900],
                     "affected_versions": affected_versions_str,
@@ -928,6 +944,7 @@ def fetch_nuclei_templates(days_back: int = 3) -> list[dict]:
                 "status": "POC_PUBLIC",
                 "is_kev": False,
                 "poc_available": True,
+                "poc_urls": [raw_url],
                 "force_include": score is None or float(score) >= 7.0,
                 "official_url": raw_url,
                 "summary": desc or f"ProjectDiscovery Nuclei Templates 已收录针对 {cve_id} 的 HTTP 公开检测模板。",
@@ -1012,6 +1029,7 @@ def fetch_poc_in_github(days_back: int = 2, existing_cves: set[str] | None = Non
             "status": "POC_PUBLIC",
             "is_kev": False,
             "poc_available": True,
+            "poc_urls": poc_urls,
             "force_include": True,
             "official_url": poc_urls[0],
             "summary": f"PoC-in-GitHub 捕获针对 {cve_id} 的 GitHub 公开 PoC 仓库更新。",
@@ -1061,6 +1079,7 @@ def fetch_exploitdb_rss(days_back: int = 14) -> list[dict]:
                 "status": "POC_PUBLIC",
                 "is_kev": False,
                 "poc_available": True,
+                "poc_urls": [link] if link else [],
                 "force_include": True,
                 "official_url": link or f"https://nvd.nist.gov/vuln/detail/{cve_id}",
                 "summary": desc or title,
@@ -1109,7 +1128,7 @@ def fetch_msrc_recent(days_back: int = 7) -> list[dict]:
             or "detected exploitation" in rev_text
             or "evidence of exploitation" in rev_text
         )
-        has_poc = is_itw or "/E:F" in vec.upper() or "/E:P" in vec.upper()
+        has_poc = "/E:F" in vec.upper() or "/E:P" in vec.upper()
 
         raw_score = v.get("baseScore")
         score = float(raw_score) if raw_score not in (None, "") else None
@@ -1433,6 +1452,8 @@ def enrich_unscored_from_nvd(records: list[dict], max_lookups: int = 20) -> None
                 rec["summary"] = parsed["summary"]
             if parsed.get("poc_available"):
                 rec["poc_available"] = True
+            if parsed.get("poc_urls"):
+                rec["poc_urls"] = list(dict.fromkeys((rec.get("poc_urls") or []) + parsed["poc_urls"]))
             enriched += 1
             if "apiKey" not in headers:
                 time.sleep(0.8)
@@ -1448,7 +1469,9 @@ def merge_records(records: list[dict]) -> list[dict]:
         cid = str(rec["cve_id"]).upper()
         rec["cve_id"] = cid
         if cid not in merged:
-            merged[cid] = dict(rec)
+            first = dict(rec)
+            first["poc_urls"] = list(dict.fromkeys(rec.get("poc_urls") or []))
+            merged[cid] = first
             continue
         cur = merged[cid]
         if SEV_RANK.get(rec.get("severity", ""), 0) > SEV_RANK.get(cur.get("severity", ""), 0):
@@ -1478,6 +1501,7 @@ def merge_records(records: list[dict]) -> list[dict]:
                 cur[field] = rec[field]
 
         cur["references"] = list(dict.fromkeys((cur.get("references") or []) + (rec.get("references") or [])))
+        cur["poc_urls"] = list(dict.fromkeys((cur.get("poc_urls") or []) + (rec.get("poc_urls") or [])))
         seen_tl = {(t.get("event_date"), t.get("event_type"), t.get("title")) for t in (cur.get("timeline") or [])}
         for t in rec.get("timeline") or []:
             key = (t.get("event_date"), t.get("event_type"), t.get("title"))
