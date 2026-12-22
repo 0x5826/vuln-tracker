@@ -1,6 +1,6 @@
 {
   "month": "2026-09",
-  "generated_at": "2026-12-22T07:12:40+08:00",
+  "generated_at": "2026-12-22T16:31:10+08:00",
   "count": 24,
   "vulnerabilities": [
     {
@@ -79,7 +79,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-59p8-6m2v-gcr5",
         "https://www.vulncheck.com/advisories/wwbn-avideo-authentication-bypass-via-non-expiring-video-id-hash"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-59p8-6m2v-gcr5"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -175,7 +177,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-m9m3-gwh2-337c",
         "https://www.vulncheck.com/advisories/wwbn-avideo-authentication-bypass-via-user-agent-header"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-m9m3-gwh2-337c"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -221,7 +225,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-82q2-88mq-p44q",
         "https://www.vulncheck.com/advisories/wwbn-avideo-broken-access-control-via-videoviewsinfo-hash-parameter"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-82q2-88mq-p44q"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -267,7 +273,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-wg67-62q3-2m33",
         "https://www.vulncheck.com/advisories/wwbn-avideo-logincontrol-stored-xss-via-user-agent-header"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-wg67-62q3-2m33"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -313,7 +321,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-283q-fq8j-mhv8",
         "https://www.vulncheck.com/advisories/wwbn-avideo-stored-xss-via-category-name-and-icon-class"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-283q-fq8j-mhv8"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -359,7 +369,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-h68w-3r38-wmm8",
         "https://www.vulncheck.com/advisories/avideo-ad-server-stored-xss-via-log-php-label-parameter"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-h68w-3r38-wmm8"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -405,7 +417,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-34jx-r3p9-7pp2",
         "https://www.vulncheck.com/advisories/avideo-stored-xss-via-donationlink-in-watch-page-button"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-34jx-r3p9-7pp2"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -451,7 +465,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-gq4h-vw2w-9rx3",
         "https://www.vulncheck.com/advisories/avideo-logincontrol-stored-xss-via-pgp-public-key"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-gq4h-vw2w-9rx3"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -497,7 +513,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-jggq-mm5m-r5wv",
         "https://www.vulncheck.com/advisories/avideo-bookmark-plugin-stored-xss-via-chapter-names"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-jggq-mm5m-r5wv"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -543,7 +561,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-qm3h-2jrx-xmg6",
         "https://www.vulncheck.com/advisories/wwbn-avideo-stored-xss-via-usergroups-setgroup-name"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-qm3h-2jrx-xmg6"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -589,7 +609,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-v65f-hc7x-wj62",
         "https://www.vulncheck.com/advisories/avideo-weak-prng-activation-code-authentication-bypass"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-v65f-hc7x-wj62"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -635,7 +657,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-v395-2xmq-cg23",
         "https://www.vulncheck.com/advisories/avideo-on-publish-php-missing-authentication-check-via-rtmp-callback"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-v395-2xmq-cg23"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -681,7 +705,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-jm6j-xqvq-r8p5",
         "https://www.vulncheck.com/advisories/wwbn-avideo-cross-site-request-forgery-via-get-domain-validation"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-jm6j-xqvq-r8p5"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -727,7 +753,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-qq59-3jwp-hgj9",
         "https://www.vulncheck.com/advisories/wwbn-avideo-scheduler-sendemail-missing-authorization-via-token"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-qq59-3jwp-hgj9"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -775,7 +803,9 @@
         "https://gitlab.com/qemu-project/qemu/-/work_items/4491",
         "https://www.cve.org/CVERecord?id=CVE-2026-93834"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://access.redhat.com/security/cve/CVE-2026-93834"
+      ],
       "asset_key": "red-hat-qemu--qemu-kvm",
       "asset_vendor": "Red Hat / QEMU",
       "asset_product": "qemu-kvm",
@@ -821,7 +851,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-gg65-574p-h4wc",
         "https://www.vulncheck.com/advisories/wwbn-avideo-authentication-bypass-via-x-real-ip-header"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-gg65-574p-h4wc"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -867,7 +899,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-pmmj-6425-gpgh",
         "https://www.vulncheck.com/advisories/wwbn-avideo-sql-injection-via-get-json-php-apiname-channels"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-pmmj-6425-gpgh"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -913,7 +947,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-8g4j-g3r6-73xr",
         "https://www.vulncheck.com/advisories/avideo-through-29.0-information-disclosure-via-stats-json-php"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-8g4j-g3r6-73xr"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -959,7 +995,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-xpr5-7246-qvh5",
         "https://www.vulncheck.com/advisories/avideo-through-29.0-unauthenticated-disclosure-via-epg-json-php"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-xpr5-7246-qvh5"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -1005,7 +1043,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-crcx-7mx7-jqfr",
         "https://www.vulncheck.com/advisories/wwbn-avideo-unauthenticated-file-read-via-getrecordedfile-php"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-crcx-7mx7-jqfr"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -1051,7 +1091,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-7c8r-rj82-c8fv",
         "https://www.vulncheck.com/advisories/wwbn-avideo-missing-authorization-via-resendrestreamer-json-php"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-7c8r-rj82-c8fv"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
@@ -1097,7 +1139,9 @@
         "https://github.com/WWBN/AVideo/security/advisories/GHSA-wmhg-p72j-72gf",
         "https://www.vulncheck.com/advisories/avideo-authentication-bypass-via-sql-cache-invalidation"
       ],
-      "poc_urls": [],
+      "poc_urls": [
+        "https://github.com/WWBN/AVideo/security/advisories/GHSA-wmhg-p72j-72gf"
+      ],
       "asset_key": "wwbn--avideo",
       "asset_vendor": "WWBN",
       "asset_product": "AVideo",
