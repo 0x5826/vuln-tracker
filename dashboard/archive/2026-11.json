@@ -1,8 +1,57 @@
 {
   "month": "2026-11",
-  "generated_at": "2026-12-22T16:31:10+08:00",
-  "count": 4,
+  "generated_at": "2026-12-23T07:16:10+08:00",
+  "count": 5,
   "vulnerabilities": [
+    {
+      "cve_id": "CVE-2026-123807",
+      "title": "Signal K Server (< 2.34.0) resources-provider 路径遍历致密钥泄露与 RCE 漏洞",
+      "vendor": "SignalK",
+      "product": "signalk-server",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "epss": 0.02294,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "signalk-server >= 2.0.0, < 2.34.0\nresources-provider >= 1.0.0, < 1.5.3",
+      "summary": "Signal K Server 2.0.0–< 2.34.0 与 @signalk/resources-provider 1.0.0–< 1.5.3 的 v2 REST 路由 GET /signalk/v2/api/resources/:resourceType/:resourceId 存在未认证路径遍历漏洞（CVSS 9.8）。未认证攻击者构造恶意 resourceId 逃逸目标目录即可读取应用配置与 JWT 签名密钥，进而伪造管理员令牌并实现远程代码执行，目前详情已公开。",
+      "remediation": "立即将 signalk-server 升级至 2.34.0 及以上安全版本，将 @signalk/resources-provider 升级至 1.5.3 及以上版本（GHSA-4xm8-rg9h-jhq2），并在升级后轮换 JWT 签名密钥。",
+      "published_date": "2026-11-09",
+      "first_seen_at": "2026-12-23T07:03:09+08:00",
+      "last_updated_at": "2026-12-23T07:03:09+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 部署 Signal K Server 2.0.0–< 2.34.0 与 @signalk/resources-provider 1.0.0–< 1.5.3；\n2. 未认证远程攻击者可网络访问 GET /signalk/v2/api/resources/:resourceType/:resourceId 路由。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-123807",
+      "detection_and_hunting": "1. 受影响资产排查：核查船舶/物联网数据中心部署的 signalk-server 版本是否低于 2.34.0 及 @signalk/resources-provider 是否低于 1.5.3；\n2. 互联网暴露面核查：检查 Signal K HTTP 服务是否直接暴露至公网或开放匿名 API 访问；\n3. 入侵日志与 IOC 排查：审计 Web 日志中针对 /signalk/v2/api/resources/ 携带路径遍历序列的请求、异常管理员 JWT 签发及可疑插件/命令执行痕迹（GHSA-4xm8-rg9h-jhq2 已公开详情）。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 在前置反向代理拦截包含 ../、%2e%2e 等遍历序列的 /signalk/v2/api/resources/ 请求或强制启用前置认证；\n2. 切勿将 Signal K Server 未经 VPN 保护直接暴露至互联网。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/SignalK/signalk-server/security/advisories/GHSA-4xm8-rg9h-jhq2",
+        "https://github.com/SignalK/signalk-server/commit/83689f040d7e90280dddc643f44f3e4ce348fbb1",
+        "https://github.com/SignalK/signalk-server/releases/tag/v2.34.0"
+      ],
+      "poc_urls": [
+        "https://github.com/SignalK/signalk-server/security/advisories/GHSA-4xm8-rg9h-jhq2"
+      ],
+      "asset_key": "signalk--signalk-server",
+      "asset_vendor": "SignalK",
+      "asset_product": "signalk-server",
+      "asset_label": "SignalK · signalk-server",
+      "timeline": [
+        {
+          "event_date": "2026-11-09",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）",
+          "detail": "Signal K Server 2.0.0–< 2.34.0 及 @signalk/resources-provider 1.0.0–< 1.5.3 的 GET /signalk/v2/api/resources/:resourceType/:resourceId 路由存在未认证路径遍历，可泄露 JWT 密钥、冒充管理员并实现 RCE。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-123807"
+        }
+      ]
+    },
     {
       "cve_id": "CVE-2026-130650",
       "title": "WWBN AVideo YPTSocket MSG_BATCH autoEvalCodeOnHTML 伪造 XSS 漏洞（公开 PoC）",

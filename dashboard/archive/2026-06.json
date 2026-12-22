@@ -1,0 +1,55 @@
+{
+  "month": "2026-06",
+  "generated_at": "2026-12-23T07:16:10+08:00",
+  "count": 1,
+  "vulnerabilities": [
+    {
+      "cve_id": "CVE-2025-11919",
+      "title": "Wolfram Cloud (< 14.2.1) 共享临时目录未受保护致本地提权漏洞",
+      "vendor": "Wolfram Research Inc.",
+      "product": "Cloud",
+      "severity": "CRITICAL",
+      "cvss": 9.6,
+      "epss": 0.00495,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "Cloud < 14.2.1",
+      "summary": "Wolfram Cloud 14.2.1 之前版本默认 JVM 可访问共享 /tmp/ 下的 /tmp/UserTemporaryFiles/ 及启动期 -init 文件（CVSS 9.6）。拥有共享 /tmp/ 访问权限的同实例攻击者可抢先创建或替换 -init 目录与 .jar 文件，在目标用户 JVM 启动时实现本地权限提升，目前公开漏洞详情已披露。",
+      "remediation": "立即将 Wolfram Cloud 升级至 14.2.1 及以上安全版本。",
+      "published_date": "2026-06-26",
+      "first_seen_at": "2026-12-23T07:03:09+08:00",
+      "last_updated_at": "2026-12-23T07:03:09+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 多用户共享同一台运行 Wolfram Cloud 14.2.1 之前版本的实例；\n2. 本地低权限攻击者拥有对共享 /tmp/ 目录（含 /tmp/UserTemporaryFiles/）的写入权限并在其他用户 JVM 启动前抢先置入恶意文件。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2025-11919",
+      "detection_and_hunting": "1. 受影响资产排查：检查云主机及多用户计算节点部署的 Wolfram Cloud 版本是否低于 14.2.1；\n2. 互联网暴露面核查：梳理支持多租户或共享主机的 Wolfram Cloud 交互环境；\n3. 入侵日志与 IOC 排查：检查 /tmp/UserTemporaryFiles/ 目录下是否存在非预期属主创建的 -init 文件或恶意 .jar 文件及异常 JVM 启动子进程（公开披露细节已发布）。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 为每个用户配置独立隔离的临时目录（java.io.tmpdir 与 TMPDIR）并启用 /tmp sticky bit 及独立命名空间隔离；\n2. 避免不可信多用户共享同一套操作系统与 Wolfram Cloud 实例。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/PeterRoberge/vulnerability-wolfram-cloud-14.2/blob/main/disclosure.md",
+        "https://www.kb.cert.org/vuls/id/553375"
+      ],
+      "poc_urls": [
+        "https://github.com/PeterRoberge/vulnerability-wolfram-cloud-14.2/blob/main/disclosure.md"
+      ],
+      "asset_key": "wolfram-research-inc.--cloud",
+      "asset_vendor": "Wolfram Research Inc.",
+      "asset_product": "Cloud",
+      "asset_label": "Wolfram Research Inc. · Cloud",
+      "timeline": [
+        {
+          "event_date": "2026-06-26",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.6 · 含 Exploit 标记）",
+          "detail": "Wolfram Cloud 默认 JVM 可访问共享 /tmp/UserTemporaryFiles/ 目录，同实例用户可在 JVM 初始化前抢先创建或替换 -init 目录与 .jar 文件实现本地提权。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2025-11919"
+        }
+      ]
+    }
+  ]
+}
