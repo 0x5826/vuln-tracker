@@ -1,5 +1,7 @@
 # Vuln Tracker — 企业安全漏洞情报与进展追踪看板
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 轻量、零第三方依赖（纯 Python 3 标准库 + SQLite + 静态 HTML）的企业漏洞情报采集、存量进展追踪与可视化看板。
 
 - **线上实时看板**：[https://vuln-tracker.seckv.com/](https://vuln-tracker.seckv.com/)
