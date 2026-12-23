@@ -33,14 +33,16 @@ flowchart LR
     subgraph AI["AI Agent 研判层（按待办规模直出或子代理并行）"]
         A1["1. 消费级噪音复核与剔除"]
         A2["2. 全文与时间线技术中文化"]
-        A3["3. THN 线索与外部 0-Day 筛查"]
-        A4["4. 联网核实版本、缓解与三段排查指引"]
-        A5["5. 输出 JSONL 分片至 data/staging/YYYY-MM-DD/*.jsonl"]
+        A3["3. 既有更新 / 缺项 / THN 线索分诊"]
+        A4["4. 主动全网检索增补<br/>0-Day / 订阅组件通告 / 缺项关联情报"]
+        A5["5. 一手核实版本、缓解与三段排查指引"]
+        A6["6. 输出 JSONL 分片（含 force_include 新增）至 data/staging/YYYY-MM-DD/*.jsonl"]
     end
 
-    S1 --> S2 --> A1 --> A2 --> A3
-    A3 -->|"fetch / read 按需取证"| S3
-    S3 --> A4 --> A5 --> S4 --> S5
+    S1 --> S2 --> A1 --> A2 --> A3 --> A4
+    A3 -->|"已知 URL：fetch / read 无损取证"| S3
+    A4 -->|"主动搜索命中 / 阻断回退 search_web"| S3
+    S3 --> A5 --> A6 --> S4 --> S5
     S4 -.->|"若 QA 非零则回修"| A2
 ```
 
@@ -54,9 +56,10 @@ flowchart LR
 - **AI Agent 研判层（核心人工替代环节）**：
   1. **噪音复核与剔除**：审核 `queue --type noise` 候选，确认非企业级消费组件后调用 `intel_cli.py delete-cves` 清理。
   2. **高保真技术中文化**：基于 `queue --type translate` 完整原文翻译漏洞标题、概要、修复方案与时间线进展，同时保留组件名、精确版本号、命令与 IOC 原文。
-  3. **既有进展与外部 0-Day 核查**：核验 `queue --type updated` 新曝光的 KEV/PoC 动向，排查 `clues`（THN）与外部 24–48h 0-Day 情报以决定是否以 `force_include` 纳入。
-  4. **联网取证与三段式排查编写**：调用 `fetch_evidence.py`（遇到 JS/WAF 阻断时回退搜索或浏览器）核实一手厂商通告，补全精确受影响版本边界、拆分官方补丁与临时止血措施、标注利用前提条件，并编写递进式 `detection_and_hunting`（资产排查 → 暴露面核查 → 入侵日志/IOC）。
-  5. **分片落盘与 QA 闭环**：按待办规模直出或扇出子代理写出分片 `.jsonl` 至 `data/staging/YYYY-MM-DD/`；若 `qa` 报出脏版本格式或未译文本，回溯修正直至全量清零。
+  3. **既有进展与 THN 线索分诊**：核验 `queue --type updated` 新曝光的 KEV/PoC 动向，排查 `clues`（THN）文章是否对应库内已有漏洞或需新收录。
+  4. **主动全网检索增补（核心补盲）**：不局限于上游源已吐出条目，由 AI 主动联网检索近 24–48h 新披露 0-Day、重大在野利用链（以 `force_include: true` 破例增补入库）、`config/watchlist.json` 订阅组件最新官方通告，以及针对上游缺乏关键细节的在野漏洞主动搜索关联安全资讯与 PoC/IOC。
+  5. **联网取证与三段式排查编写**：调用 `fetch_evidence.py`（遇到 JS/WAF 阻断时回退 `search_web` 或浏览器）核实一手厂商通告，补全精确受影响版本边界、拆分官方补丁与临时止血措施、标注利用前提条件，并编写递进式 `detection_and_hunting`（资产排查 → 暴露面核查 → 入侵日志/IOC）。
+  6. **分片落盘与 QA 闭环**：按待办规模直出或扇出子代理写出分片 `.jsonl` 至 `data/staging/YYYY-MM-DD/`；若 `qa` 报出脏版本格式或未译文本，回溯修正直至全量清零。
 
 ## 目录结构
 

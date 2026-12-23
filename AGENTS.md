@@ -31,10 +31,10 @@
      - 中文化待办（每批 `--limit 6`，完整原文不截断）：`python3 scripts/intel_cli.py queue --type translate --limit 6`；
      - 当日既有进度更新：`python3 scripts/intel_cli.py queue --type updated --limit 15 --format jsonl`；
      - 当日缺项补盲（自动跳过已进 `updated` 队列避免重查）：`python3 scripts/intel_cli.py queue --type enrich --scope today --exclude-updated --limit 15 --format jsonl`（上下文充裕时再从 `--scope backlog --limit 5` 顺手回填存量高优缺项）；
-     - 媒体与 0-day 线索：`python3 scripts/intel_cli.py clues --limit 15 --format jsonl`。
+     - 媒体线索与主动全网检索增补：`python3 scripts/intel_cli.py clues --limit 15 --format jsonl` 筛查 THN 线索（无 CVE 标题先用 `search <厂商/产品>` 查重）；同时**必须主动联网检索**近 24–48h 新披露 0-day、重大在野利用链（非默认阈值设 `"force_include": true`）、[watchlist.json](file:///Users/dante/Gitea/vuln-tracker/config/watchlist.json) 订阅组件官方安全通告，以及上游缺失关键细节的在野漏洞关联安全资讯；所有决定合入/补盲的条目均须通过 `fetch_evidence.py`（或 `search_web`/浏览器回退）核实一手版本与修复方案。
    - **执行策略（自适应扇出）**：
-     - 若当日总待办 `<= 8` 条：主控直接通过 `fetch_evidence.py` 取证并写出分片 `.jsonl` 至 `data/staging/YYYY-MM-DD/`；
-     - 若待办较多（`> 8` 条）：按 **子任务 A（clues/0-day）+ 子任务 B/C/...（每批 5–8 个 CVE）** 扇出独立子代理，各子代理仅向 `data/staging/YYYY-MM-DD/<prefix>_<batch>.jsonl`（禁止直接并发写 `data/vulns.db`）写入结果并仅向主控返回文件路径、处理条数与异常项。
+     - 若当日总待办 `<= 8` 条：主控直接完成主动检索、`fetch_evidence.py` 取证并写出分片 `.jsonl` 至 `data/staging/YYYY-MM-DD/`；
+     - 若待办较多（`> 8` 条）：按 **子任务 A（THN clues + 主动全网检索 0-day/订阅组件通告）+ 子任务 B/C/...（每批 5–8 个 CVE）** 扇出独立子代理，各子代理仅向 `data/staging/YYYY-MM-DD/<prefix>_<batch>.jsonl`（禁止直接并发写 `data/vulns.db`）写入结果并仅向主控返回文件路径、处理条数与异常项。
 4. **统一流式入库、导出归档与零异常验收**：
    ```bash
    python3 scripts/ingest_intel.py data/staging/YYYY-MM-DD/ ai-daily-intel --export-daily
