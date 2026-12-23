@@ -10,7 +10,7 @@
 
 ## 核心特性
 
-1. **多源自动化采集与 Diff 引擎**：每日自动拉取 CISA KEV、CVE.org CVEListV5 滚动 24–48h 增量、NVD API v2.0、GHSA 与 FIRST EPSS，入库自动追踪状态变更、EPSS/CVSS 评分波动及时间线演进，并内置中文内容防覆盖保护。
+1. **多源自动化采集与 Diff 引擎**：每日自动拉取 CISA KEV、CVE.org CVEListV5 滚动 24–48h 增量、NVD API v2.0、GHSA、FIRST EPSS、公开 PoC（Nuclei/PoC-in-GitHub/Exploit-DB）及厂商安全通告（MSRC/Cisco/Fortinet/Palo Alto 等）线索，入库自动追踪状态变更、EPSS/CVSS 评分波动及时间线演进，并内置中文内容防覆盖保护。
 2. **双引擎 AI 补盲与分层研判**：支持在野 0-Day/KEV 联网补盲、版本号边界校验、消费级噪音剔除，以及按「受影响资产排查 -> 互联网暴露面核查 -> 入侵日志与 IOC 排查」三段式生成的 SOC 中文排查指引。
 3. **非 CVE 编号与公开 PoC 追踪**：原生兼容 `CVE-*`、`GHSA-*`、`ITW-*`、`CNVD-*`、`ZDI-*` 主键并细分标识；支持关联公开 PoC 与检测仓库链接，同步在抽屉、PDF、Markdown、JSON 及 Agent 排查指令中导出。
 4. **双视图静态看板与冷热归档**：支持按漏洞与按资产聚合双视图、浅色/深色主题自动跟随、近 7 天进展时间线（每页 50 条分页与实质进展筛选），以及超过 30 天记录按月分片（`dashboard/archive/YYYY-MM.json`）异步加载。
@@ -30,12 +30,12 @@ flowchart LR
         S5["看板发布与白名单推送：build_dashboard.py"]
     end
 
-    subgraph AI["AI Agent 研判层（渐进式取证与补全）"]
+    subgraph AI["AI Agent 研判层（按待办规模直出或子代理并行）"]
         A1["1. 消费级噪音复核与剔除"]
         A2["2. 全文与时间线技术中文化"]
         A3["3. THN 线索与外部 0-Day 筛查"]
         A4["4. 联网核实版本、缓解与三段排查指引"]
-        A5["5. 输出 JSONL 分片至 staging/*.jsonl"]
+        A5["5. 输出 JSONL 分片至 data/staging/YYYY-MM-DD/*.jsonl"]
     end
 
     S1 --> S2 --> A1 --> A2 --> A3
@@ -64,6 +64,8 @@ flowchart LR
 - `config/watchlist.json`：自定义软件/组件订阅清单与全局收录阈值
 - `data/vulns.db`：SQLite 主库（`vulnerabilities`、`timeline`、`daily_runs`）
 - `data/raw/`：多源采集脚本每日拉取的原始合并 JSON 与新闻线索
+- `data/evidence/`：本地网页无损净化正文与元数据缓存（按日分桶并默认保留 14 天；已纳入 `.gitignore`，不随白名单推送 GitHub）
+- `data/staging/`：AI 单线程或子代理扇出生成的微批次 `.jsonl` 暂存目录（默认保留 14 天；已纳入 `.gitignore`，不随白名单推送 GitHub）
 - `dashboard/index.html`：交互式静态看板（默认展示近 30 天活跃及未修复 KEV 漏洞，支持浅色/深色自动跟随、一键复制、Markdown/JSON/PDF 导出与历史归档按需加载）
 - `dashboard/data.js`：由 `scripts/build_dashboard.py` 自动导出的近 30 天活跃热数据包
 - `dashboard/vulns.json` / `dashboard/recent.json`：供外部智能体读取的纯 JSON 活跃漏洞与近 7 天进展接口
@@ -72,7 +74,7 @@ flowchart LR
 - `reports/YYYY-MM-DD.md`：每日 Markdown 日报归档
 - `outbox/telegram_msg.txt`：待推送给 Telegram 的精简摘要队列
 - `scripts/`：
-  - `fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVE.org CVEListV5 + NVD + GHSA + FIRST EPSS + THN）
+  - `fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVEListV5 + NVD + GHSA + FIRST EPSS + THN 及公开 PoC / 厂商通告源）
   - `fetch_evidence.py`：无损网页净化与本地证据缓存脚本（支持缓存命中、JS/WAF 阻断识别与 `--grep`/`--lines`/`--section` 读取）
   - `intel_cli.py`：渐进式队列调度、局部原始字段读取、`patch-timeline` 与 `qa` 验收工具
   - `db.py`：SQLite 存储、自动状态/评分 Diff 引擎及中文防覆盖保护
@@ -96,16 +98,21 @@ flowchart LR
    ```bash
    python3 scripts/fetch_feeds.py
    ```
-4. **导入 AI 研判或微批次 JSONL 目录并归档**：
+4. **联网抓取与按需核对证据**（存盘至 `data/evidence/YYYY-MM-DD/` 后仅返回紧凑索引，再按行或关键词无损提取）：
+   ```bash
+   python3 scripts/fetch_evidence.py fetch https://nvd.nist.gov/vuln/detail/CVE-2026-XXXXX
+   python3 scripts/fetch_evidence.py read <evidence_id> --grep "affected|fixed" -C 2
+   ```
+5. **导入 AI 研判或微批次 JSONL 目录并归档**：
    ```bash
    python3 scripts/ingest_intel.py data/staging/YYYY-MM-DD/ ai-daily-intel --export-daily
    ```
-5. **发布独立版看板到 Cloudflare**（访问域名 `https://vuln-tracker.seckv.com/`，需先完成 `cf auth login`）：
+6. **发布独立版看板到 Cloudflare**（访问域名 `https://vuln-tracker.seckv.com/`，需先完成 `cf auth login`）：
    ```bash
    python3 scripts/deploy_cloudflare.py
    ```
    也可以在执行 `python3 scripts/build_dashboard.py --publish --push-github` 时一步完成构建、发布与每日数据白名单推送。
-6. **发送待推 Telegram 日报**（需配置环境变量 `TELEGRAM_TOKEN` 与 `TELEGRAM_CHAT_ID`）：
+7. **发送待推 Telegram 日报**（需配置环境变量 `TELEGRAM_TOKEN` 与 `TELEGRAM_CHAT_ID`）：
    ```bash
    bash scripts/send_telegram.sh
    ```
