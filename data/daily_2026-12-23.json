@@ -7,7 +7,6 @@
       "product": "uhttpd / uhttpd-mod-ubus",
       "severity": "CRITICAL",
       "cvss": 9.8,
-      "epss": null,
       "attack_vector": "NETWORK",
       "status": "PATCHED",
       "is_kev": false,
@@ -44,7 +43,6 @@
       "product": "Nu HTML Checker (vnu)",
       "severity": "CRITICAL",
       "cvss": 9.8,
-      "epss": null,
       "attack_vector": "NETWORK",
       "status": "EXPLOITED",
       "is_kev": false,
@@ -81,7 +79,6 @@
       "product": "pymilvus",
       "severity": "CRITICAL",
       "cvss": 9.8,
-      "epss": null,
       "attack_vector": "NETWORK",
       "status": "EXPLOITED",
       "is_kev": false,
@@ -168,7 +165,7 @@
     {
       "cve_id": "CVE-2026-121278",
       "title": "Adobe Experience Manager 路径遍历致任意代码执行漏洞（APSB26-199）",
-      "affected_versions": "Adobe Experience Manager 6.5 (<= 6.5.26)\nAdobe Experience Manager 6.5 LTS (<= SP3)",
+      "affected_versions": "Adobe Experience Manager 6.5 LTS 分支（<= SP3，修复于 GRANITE-77606 热修复）\nAdobe Experience Manager 6.5 分支（<= 6.5.26，修复于 6.5.26 GRANITE-77606 热修复）",
       "exploit_conditions": "1. 部署 Adobe Experience Manager 6.5（<= 6.5.26）或 6.5 LTS（<= SP3）且未安装 GRANITE-77606 热修复；\n2. 低权限远程攻击者无需用户交互即可构造路径遍历请求在当前用户上下文执行任意代码。",
       "detection_and_hunting": "1. 受影响资产排查：盘点全网 Adobe Experience Manager (AEM) 6.5 与 6.5 LTS 实例版本及 GRANITE-77606 热修复安装状态；\n2. 互联网暴露面核查：核查 AEM Author 实例及管理接口是否直接暴露于公网或非受信任网络；\n3. 入侵日志与 IOC 排查：审计 AEM 访问日志与错误日志中含 ../ 等路径遍历序列的异常请求及服务器上的异常文件写入或进程执行痕迹。",
       "summary": "Adobe Experience Manager 6.5（<= 6.5.26）与 6.5 LTS（<= SP3）存在路径遍历漏洞（CWE-22，CVSS 9.9，Adobe 安全公告 APSB26-199）。已认证低权限攻击者无需用户交互即可利用该缺陷在当前用户上下文中实现任意代码执行。",
@@ -628,7 +625,10 @@
       "cve_id": "CVE-2026-142621",
       "title": "Grafana SQL Expressions 竞态条件致内存损坏与 RCE 漏洞",
       "summary": "Grafana OSS SQL Expressions 功能存在竞态条件漏洞（CVSS 9.2）。拥有 Viewer 权限的用户（或在开启匿名 Viewer 访问时的匿名访客）可通过在分组查询中提交包含递归公共表表达式（CTE）的特制 SQL 表达式破坏 Grafana 服务端内存，导致服务器崩溃或以 Grafana 进程权限执行任意代码。",
-      "remediation": "立即参照 Grafana 官方安全公告将 Grafana OSS 升级至已修复的 12.1.11 / 12.2.9 / 12.3.7 等最新安全版本，或在暂无法升级时通过配置关闭 SQL Expressions 功能开关与匿名 Viewer 访问。"
+      "remediation": "立即参照 Grafana 官方安全公告（CVE-2026-142621）将受影响分支的 Grafana OSS / Grafana Enterprise 升级至官方最新已修复安全版本。",
+      "exploit_conditions": "1. Grafana OSS 或 Grafana Enterprise 为受影响版本（12.1.10、12.2.8、12.3.6、12.4.2、13.0.0），且配置启用了 sqlExpressions 功能开关（feature toggle）；\n2. 攻击者具备至少 Viewer 角色权限，或目标实例开启了允许匿名访问（auth.anonymous）且赋予了 Viewer 角色。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 Grafana OSS 与 Grafana Enterprise 实例版本（重点排查 12.1.10、12.2.8、12.3.6、12.4.2、13.0.0），检查 grafana.ini 或环境变量 GF_FEATURE_TOGGLES_ENABLE 中是否启用 sqlExpressions；\n2. 互联网暴露面核查：排查公网暴露的 Grafana 服务端口（默认 3000），核查是否开启 [auth.anonymous] enabled = true 且 org_role = Viewer，以及是否向低权限或外部用户开放了 Viewer 访问；\n3. 入侵日志与 IOC 排查：审计 Grafana 服务端日志与查询接口（如 /api/ds/query）访问记录，排查包含递归公共表表达式（recursive CTE）的分组 SQL Expressions 请求、Grafana 进程异常崩溃重启（Panic/Segfault）及可疑子进程执行痕迹。",
+      "mitigation": "暂无法升级时：\n1. 在 grafana.ini 的 [feature_toggles] 中显式关闭 sqlExpressions（或从 GF_FEATURE_TOGGLES_ENABLE 中移除该开关）并重启 Grafana 服务，官方确认禁用该开关可彻底阻断漏洞触发；\n2. 在 [auth.anonymous] 中关闭匿名访问（enabled = false），并严格收紧 Viewer 角色授权与外部网络访问白名单。"
     },
     {
       "cve_id": "CVE-2026-143863",
@@ -655,7 +655,11 @@
       "cve_id": "CVE-2026-149110",
       "title": "Perforce Helix Authentication Service 默认样例证书私钥致 SAML 断言伪造漏洞",
       "summary": "Perforce Helix Authentication Service (HAS) 2021.2 至 2026.1 版本在未设置 SAML_CERT_FILE 且 CERT_FILE 仍指向内置样例证书时，默认使用随产品公开分发的样例私钥签名 SAML 断言（CVSS 9.3），未认证远程攻击者可伪造任意应用用户的 SAML 身份令牌。",
-      "remediation": "立即为所有 Helix Authentication Service 实例生成并配置独立专用的 SAML 签名私钥与证书（配置 SAML_CERT_FILE / CERT_FILE），并升级至官方最新安全版本。"
+      "remediation": "立即将 Perforce Helix Authentication Service 升级至 2026.2 及以上安全版本，并使用独立生成的组织专用 SAML 签名证书与私钥替换默认样例证书（如通过 bin/certgen.js 生成后同步更新下游 SP 元数据）。",
+      "status": "PATCHED",
+      "exploit_conditions": "1. 部署了受影响版本的 Perforce Helix Authentication Service（2021.2 至 2026.1）；\n2. 服务配置未设置 SAML_CERT_FILE（及对应私钥变量），且 CERT_FILE 仍指向产品默认分发的公开样例证书与私钥；\n3. 下游应用配置信任该 HAS 实例作为 SAML 身份提供商（IdP），且 HAS SAML 认证接口可被攻击者网络访问。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 Perforce Helix Authentication Service (HAS) 部署版本（2021.2 <= version <= 2026.1），检查 .env 及系统环境变量中 SAML_CERT_FILE、SAML_KEY_FILE、CERT_FILE、KEY_FILE 是否仍指向内置样例证书路径；\n2. 互联网暴露面核查：排查公网或跨网段暴露的 HAS 认证端口及依赖该 HAS 作为 SAML IdP 的下游 P4 Server / Helix Swarm / Web 应用；\n3. 入侵日志与 IOC 排查：检查 HAS 启动日志是否存在使用样例证书/私钥的告警，并审计 SAML 断言消费（ACS）日志及下游应用登录日志，排查未经正常 IdP 登录前置记录即直接凭借 SAML 断言建立的高权限会话或异常用户登录。",
+      "mitigation": "暂无法升级时：\n1. 立即生成组织专用的自签名或 CA 签发证书及私钥（可运行 /opt/perforce/helix-auth-svc/bin/node bin/certgen.js 重新签发），在 .env 中显式配置 SAML_CERT_FILE、SAML_KEY_FILE、CERT_FILE 与 KEY_FILE 并重启服务；\n2. 同步更新所有下游 SAML 服务提供商（SP）的 IdP 元数据证书，删除或移除内置样例私钥文件，并限制 HAS 管理与 IdP 接口仅对受信任来源开放。"
     },
     {
       "cve_id": "CVE-2026-151203",
@@ -863,7 +867,10 @@
       "cve_id": "CVE-2026-157032",
       "title": "OpenSign (< 3.3.1) AuthLoginAsMail 4 位验证码暴力破解致账号接管漏洞",
       "summary": "OpenSign 3.3.1 之前版本的 AuthLoginAsMail 云函数未对认证尝试次数进行速率限制（CVSS 9.3）。知道目标邮箱的未认证攻击者可调用 SendOTPMailV1 发送验证码并暴力破解 4 位数字 OTP 令牌，进而直接获取包括管理员在内的任意账号会话令牌实现接管。",
-      "remediation": "立即将 OpenSign 升级至 3.3.1 及以上安全版本，或在暂无法升级时于网关层对 AuthLoginAsMail / SendOTPMailV1 实施严格单 IP 与单账号限流与锁定。"
+      "remediation": "立即将 OpenSign 升级至 v3.3.1 及以上安全版本（已修复 Issue #2271，强制实施 OTP 10 分钟有效期、验证后单次消费销毁及失败次数达上限后锁定 10 分钟），并在升级后对高危期间可能受损的账号重置会话令牌（Session Token）。",
+      "exploit_conditions": "1. OpenSign 服务端版本低于 3.3.1；\n2. 攻击者已知晓目标用户（包括管理员）的注册电子邮箱地址，并可网络访问 Parse Cloud 函数接口（SendOTPMailV1 / SendMailOTPv1 与 AuthLoginAsMail）；\n3. 受影响版本的 OTP 为 4 位数字（共 10000 种可能）且在 defaultdata_Otp 中无过期时间、无单次销毁及无尝试次数速率限制。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有自托管 OpenSign / OpenSignServer 实例版本（< 3.3.1），检查 apps/OpenSignServer/cloud/parsefunction/AuthLoginAsMail.js 与 SendMailOTPv1.js 是否缺少过期校验与锁定逻辑；\n2. 互联网暴露面核查：排查公网暴露的 OpenSign Parse Server /parse/functions/AuthLoginAsMail 与 /parse/functions/SendOTPMailV1（或 SendMailOTPv1）云函数端点；\n3. 入侵日志与 IOC 排查：审计 Parse Server 与前置网关访问日志，排查针对同一 email 短时间内大量高频调用 AuthLoginAsMail 的暴力破解流量（数百至数千次连续失败后出现 HTTP 200 返回 sessionToken）、异常生成的 defaultdata_Otp 记录，以及管理员账号非正常时段的登录会话与文档签章变更。",
+      "mitigation": "暂无法升级时：\n1. 在 Nginx/WAF 或 API 网关层对 /parse/functions/AuthLoginAsMail 及 OTP 发送接口实施严格的单 IP 与单邮箱速率限制（例如 15 分钟内最多允许 5 次尝试后封禁/锁定）；\n2. 若业务无需邮箱免密/访客 OTP 登录，可临时在前置网关阻断 AuthLoginAsMail 与 SendOTPMailV1 接口访问，并定期清理 Parse 数据库 defaultdata_Otp 表中的历史遗留记录。"
     },
     {
       "cve_id": "CVE-2026-157037",
@@ -941,19 +948,28 @@
       "cve_id": "CVE-2026-157275",
       "title": "mcp-memory-service OAuth client_credentials 授权绕过漏洞",
       "summary": "mcp-memory-service 10.20.0 至 11.8.2 之前版本的 _handle_client_credentials_grant() 未校验客户端授权类型即签发读写令牌（CVSS 9.4），未认证攻击者可通过开放的动态客户端注册（DCR）注册客户端并换取 Bearer Token 读写或删除存储记忆。",
-      "remediation": "立即将 mcp-memory-service 升级至 11.8.2（建议直接升至 13.6.0+）及以上官方安全版本（GHSA-5p27-64mv-pr73）。"
+      "remediation": "立即将 mcp-memory-service 升级至 11.8.2（建议直接升级至 11.11.0 / 13.6.0+ 以同时修复关联 OAuth 漏洞）及以上安全版本（GHSA-5p27-64mv-pr73，commit abfadad4）。",
+      "exploit_conditions": "1. mcp-memory-service 版本处于 10.20.0 至 11.8.2 之前（>= 10.20.0, < 11.8.2）；\n2. 部署显式开启了 OAuth 2.1 授权服务器（MCP_OAUTH_ENABLED=true，默认关闭）；\n3. 动态客户端注册（DCR）保持开放状态，即未配置 MCP_DCR_REGISTRATION_KEY（默认未设置），使未认证攻击者可通过 /oauth/register 自助注册客户端并通过 _handle_client_credentials_grant() 绕过所有者 MCP_API_KEY 校验直接换取 read write 令牌。",
+      "detection_and_hunting": "1. 受影响资产排查：核查本地、容器及远程部署的 mcp-memory-service（pip 包版本 >= 10.20.0, < 11.8.2），检查环境变量 MCP_OAUTH_ENABLED=true 且 MCP_DCR_REGISTRATION_KEY 为空的实例；\n2. 互联网暴露面核查：排查通过公网、内网穿透（Tunnel）或 0.0.0.0 暴露的 MCP Streamable HTTP 端口及 /oauth/register、/oauth/token 端点；\n3. 入侵日志与 IOC 排查：审计 OAuth 存储（SQLite/内存）及 HTTP 访问日志，排查非预期调用 POST /oauth/register（包括 token_endpoint_auth_method=none）注册的未知 client_id、使用 grant_type=client_credentials 换取令牌的请求记录，以及后续异常读写或删除记忆库的 MCP API 调用。",
+      "mitigation": "暂无法升级时（以下任一方式可关闭利用入口）：\n1. 设置高强度随机环境变量 MCP_DCR_REGISTRATION_KEY，使未认证请求访问 /oauth/register 返回 HTTP 401；\n2. 将 MCP_OAUTH_ENABLED 设为 false 并改用 API Key（MCP_API_KEY）认证；\n3. 通过反向代理或防火墙拦截对 /oauth/register 与 grant_type=client_credentials 的未授权访问。"
     },
     {
       "cve_id": "CVE-2026-157276",
       "title": "mcp-memory-service (< 11.11.0) SSE 传输缺失认证致主机文件读取漏洞",
       "summary": "mcp-memory-service 11.11.0 之前版本由 run_sse() 启动的 SSE 传输在 /sse 与 /messages/ 端点缺失 API Key 与 OAuth 校验（CVSS 9.4）。当 MCP_SSE_HOST 绑定非回环地址时，未认证网络攻击者可调用包括 memory_harvest 与 memory_ingest 在内的全部 MCP 工具读写删除记忆并读取宿主机文件。",
-      "remediation": "立即将 mcp-memory-service 升级至 11.11.0（建议直接升至 13.6.0+）及以上安全版本（GHSA-2hh8-qjxc-43x3），并将 MCP_SSE_HOST 限制为仅监听 127.0.0.1。"
+      "remediation": "立即将 mcp-memory-service 升级至 11.11.0（建议升级至 13.6.0+）及以上安全版本（GHSA-2hh8-qjxc-43x3，commit 34c91781），新版本已为 SSE 端点强制启用鉴权并拒绝在无认证时绑定非回环地址，同时在远程传输中屏蔽本地文件工具。",
+      "exploit_conditions": "1. mcp-memory-service 版本低于 11.11.0；\n2. 服务通过 run_sse() 以 SSE 传输模式运行，且将 MCP_SSE_HOST 配置为非回环地址（如 0.0.0.0 或局域网/公网可路由接口，默认值为 127.0.0.1），或通过反向代理/隧道将 /sse 与 /messages/ 暴露给不可信网络。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 mcp-memory-service 实例版本（< 11.11.0），检查启动命令与环境变量 MCP_SSE_HOST、MCP_SSE_PORT 配置及监听地址；\n2. 互联网暴露面核查：排查非 127.0.0.1 监听或经由网关/隧道暴露到公网或不可信内网的 SSE 端口（/sse、/messages/、/health）；\n3. 入侵日志与 IOC 排查：审计 MCP 服务日志与访问日志，排查无有效鉴权头（Authorization / X-API-Key）对 /sse 与 /messages/ 发起的陌生连接，重点检查 tools/call 中涉及宿主机文件读取的 memory_harvest、memory_ingest 调用及敏感记忆读取/篡改行为。",
+      "mitigation": "暂无法升级时：\n1. 将 MCP_SSE_HOST 严格限制为 127.0.0.1（仅允许本机访问）；\n2. 改用支持 Bearer / API Key 鉴权的 Streamable HTTP 传输并启用认证，或在 Nginx/反向代理层为 /sse 与 /messages/ 强制实施前置认证与来源 IP 白名单。"
     },
     {
       "cve_id": "CVE-2026-157277",
       "title": "mcp-memory-service (< 11.11.0) client_credentials 缺失认证漏洞",
       "summary": "mcp-memory-service 11.11.0 之前版本的 _handle_client_credentials_grant() 在未设置 MCP_DCR_REGISTRATION_KEY 时无需所有者 API Key 即向通过 /oauth/register 注册的机密客户端签发读写令牌（CVSS 9.4），导致未认证远程读写与删除记忆数据。",
-      "remediation": "立即将 mcp-memory-service 升级至 11.11.0（建议直接升至 13.6.0+）及以上安全版本（GHSA-6mvm-q4j3-27qg），并显式配置高强度 MCP_DCR_REGISTRATION_KEY。"
+      "remediation": "立即将 mcp-memory-service 升级至 11.11.0（建议升级至 13.6.0+）及以上安全版本（GHSA-6mvm-q4j3-27qg，commit 34c91781），同时在开放客户端注册前显式配置高强度 MCP_DCR_REGISTRATION_KEY 并清理历史未知 OAuth 客户端记录。",
+      "exploit_conditions": "1. mcp-memory-service 版本低于 11.11.0（即使已应用 11.8.2 修复 GHSA-5p27-64mv-pr73 仍受影响）；\n2. 部署开启了 OAuth 2.1 服务器（MCP_OAUTH_ENABLED=true）；\n3. 动态客户端注册保持开放（MCP_DCR_REGISTRATION_KEY 未设置），允许未认证攻击者通过 /oauth/register 自助注册包含 client_credentials 授权类型的机密客户端并直接换取 read write 令牌，全程无需所有者 MCP_API_KEY。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 mcp-memory-service 实例版本（< 11.11.0，包括已修复 GHSA-5p27 的 11.8.2–11.10.x 版本），检查 MCP_OAUTH_ENABLED=true 且未配置 MCP_DCR_REGISTRATION_KEY 的部署；\n2. 互联网暴露面核查：排查对外暴露的 Remote MCP OAuth 端点（/oauth/register、/oauth/token）及 /mcp 接口；\n3. 入侵日志与 IOC 排查：审计 OAuth 客户端注册库与访问日志，排查由未授权来源注册且 grant_types 包含 client_credentials 的机密客户端记录、对应 client_id 换取 read write 令牌的日志，以及未经所有者同意页（/oauth/authorize）即产生的记忆库读写/投毒行为（注意排查既往开放 DCR 期间残留的已注册客户端）。",
+      "mitigation": "暂无法升级时：\n1. 设置高强度随机 MCP_DCR_REGISTRATION_KEY，关闭未认证动态客户端注册（/oauth/register）；\n2. 若无需 Remote MCP OAuth，可将 MCP_OAUTH_ENABLED 设为 false 并切换为 MCP_API_KEY 认证；\n3. 在反向代理层拦截或拒绝请求体中 grant_type=client_credentials 对 /oauth/token 的调用，仅保留带 PKCE 的 authorization_code 流程。"
     },
     {
       "cve_id": "CVE-2026-157278",
@@ -1004,7 +1020,11 @@
       "cve_id": "CVE-2026-157298",
       "title": "Axigen Mail Server 弱伪随机数生成器致安全令牌可预测漏洞",
       "summary": "Axigen Mail Server 10.6.43 与 10.7.6 之前版本存在弱 PRNG 漏洞（CVSS 9.1），向未认证客户端暴露用于生成安全令牌的伪随机数输出，远程攻击者观察暴露输出后即可预测后续密码找回令牌并接管配置了找回方式的邮箱账户。",
-      "remediation": "立即将 Axigen Mail Server 升级至 10.6.43、10.7.6 及以上官方安全版本（参见 Axigen KB 422）。"
+      "remediation": "立即通过 Axigen WebAdmin 或官方更新包将 Axigen Mail Server 升级至 10.6.43、10.7.6 及以上安全版本（参见 Axigen KB 422，已将受影响令牌切换为密码学安全随机数生成器）。",
+      "status": "PATCHED",
+      "exploit_conditions": "1. Axigen Mail Server 处于受影响版本区间（10.4.0 <= version < 10.6.43 或 10.7.0 <= version < 10.7.6）；\n2. 攻击者可网络访问目标 Axigen WebMail/安全令牌相关接口以观测弱 PRNG 暴露输出（无需持有任何账号凭据）；\n3. 目标被接管邮箱账户已配置了密码找回方式（password recovery method）。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网部署的 Axigen Mail Server 版本（10.4.0–10.6.42 及 10.7.0–10.7.5），并统计已启用密码找回机制的邮箱账号清单（特别是管理员与高管邮箱）；\n2. 互联网暴露面核查：排查公网暴露的 Axigen WebMail（HTTP/HTTPS）与 WebAdmin 端口及密码找回入口；\n3. 入侵日志与 IOC 排查：审计 Axigen WebMail 与安全审计日志，排查来自相同源 IP 的高频/连续请求以采集 PRNG 输出特征、短时间内集中发起密码找回令牌请求与重置操作，以及异地 IP 登录和异常邮件转发规则变更。",
+      "mitigation": "暂无法升级时：\n1. 对非必要的公网密码找回入口或 WebMail 自助找回功能实施临时禁用或收窄访问白名单（如仅限内网/VPN 访问）；\n2. 对高权限及关键业务邮箱强制启用多因素认证（MFA）并加强异常密码重置实时告警。"
     },
     {
       "cve_id": "CVE-2026-157310",
@@ -1220,7 +1240,10 @@
       "cve_id": "CVE-2026-154311",
       "title": "Gitea (< 28.5.0) Actions 运行列表重复 ID 致 CPU 耗尽拒绝服务漏洞",
       "summary": "Gitea 28.1.0 至 28.5.0 之前版本 Gitea Actions 运行列表局部刷新接口接收客户端传入的任意数量及重复 run ID 并逐一重复校验与渲染（CVSS 9.4）。匿名访客针对拥有多作业待处理工作流的公开仓库发送单次请求即可消耗约一分钟服务端 CPU 资源导致拒绝服务。",
-      "remediation": "立即将 Gitea 升级至 28.5.0 及以上安全版本（GHSA-q6h2-pfjj-xmc9），或在暂无法升级时通过前置限流与缓存策略限制对 Actions 运行列表局部刷新接口的高频/超大参数请求。"
+      "remediation": "立即将 Gitea 升级至 28.5.0 及以上安全版本（GHSA-q6h2-pfjj-xmc9，对应修复 PR #40783 / #40934），对 preparePartialRefreshRuns 中的 run_ids 进行去重并限制不超过 setting.API.MaxResponseItems（默认 50）。",
+      "exploit_conditions": "1. Gitea 版本处于 28.1.0 至 28.4.0 之间（含 28.1.0，在 28.5.0 之前），且实例开启了 Gitea Actions 功能；\n2. 存在允许匿名访问的公开仓库，且该仓库已包含带有多作业（如含 needs 依赖、处于 waiting/blocked/pending 状态）的 Workflow 运行记录（若攻击者持有普通注册账号，可自建公开仓库并提交含大量待处理作业的工作流触发最大放大效应）。",
+      "detection_and_hunting": "1. 受影响资产排查：核查内网及边缘部署的 Gitea 实例版本号（>= 28.1.0, < 28.5.0），检查 app.ini 中 [actions] ENABLED 与 [service] DISABLE_REGISTRATION 配置；\n2. 互联网暴露面核查：排查公网暴露的 Gitea Web 服务及允许匿名浏览的公开仓库 Actions 页面（GET /{owner}/{repo}/actions）；\n3. 入侵日志与 IOC 排查：审计反向代理与 Gitea 访问日志，重点排查携带超长或大量重复 run_ids 查询参数（如 run_ids=1,1,... 重复数百至数千次）的 GET /*/*/actions 请求，同时排查公开仓库中近期新增的包含大量无匹配 Runner 的 needs 作业工作流文件及异常 CPU 飙升告警。",
+      "mitigation": "暂无法升级时：\n1. 在 Nginx/WAF 等前置反向代理层拦截或限流对 /*/*/actions 且查询参数 run_ids 长度超限或包含重复 ID 的请求；\n2. 在 app.ini 中暂时关闭 [service] ALLOW_ONLY_INTERNAL_REGISTRATION 或限制非可信用户的公开仓库创建及 Actions 使用权限，必要时对高风险公开仓库临时关闭 Actions 功能。"
     },
     {
       "cve_id": "CVE-2026-40576",
@@ -1423,6 +1446,126 @@
       "cve_id": "CVE-2026-133383",
       "exploit_conditions": "1. 部署受影响版本的 Microsoft SQL Server；\n2. 攻击者可接入数据库服务实例并触发对应缺陷路径。",
       "detection_and_hunting": "1. 受影响资产排查：盘点企业 Microsoft SQL Server 数据库资产版本与 MSRC 最新安全补丁合规状态；\n2. 互联网暴露面核查：排查数据库端口对非业务网段及公网的暴露风险；\n3. 入侵日志与 IOC 排查：审计数据库审计日志中的异常会话、越权操作与进程执行记录。"
+    },
+    {
+      "cve_id": "CVE-2026-157164",
+      "title": "CyberPanel (<= 1.9.1) Cloud API leaveSwarm OS 命令注入漏洞",
+      "vendor": "usmannasir",
+      "product": "cyberpanel",
+      "affected_versions": "cyberpanel 1.9.0\ncyberpanel 1.9.1",
+      "exploit_conditions": "1. 运行受影响版本的 CyberPanel（1.9.0–1.9.1）并开启 Cloud API 高可用管理功能；\n2. 攻击者具备高权限账号凭据（PR:H），向 highAvailability/haManager.py 的 leaveSwarm() 传入恶意 commands 参数。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 CyberPanel 管理面板实例版本号是否处于 1.9.0–1.9.1 区间及是否启用 Cloud API 模块；\n2. 互联网暴露面核查：检查 CyberPanel 管理端口（通常为 8090）及 Cloud API 接口是否暴露于公网或非可信管理网段；\n3. 入侵日志与 IOC 排查：审计 CyberPanel 访问日志中针对 highAvailability/haManager.py 及 leaveSwarm 的异常请求，核查主机进程树中由面板进程拉起的可疑 Shell 命令与新增后台任务。",
+      "summary": "usmannasir CyberPanel 1.9.0 至 1.9.1 版本的 Cloud API 组件存在操作系统命令注入漏洞（CWE-78，CVSS 9.4）。highAvailability/haManager.py 中的 leaveSwarm() 函数未对 commands 参数进行充分过滤，已认证高权限远程攻击者可利用公开利用详情构造请求执行任意系统命令。",
+      "remediation": "关注 usmannasir CyberPanel 官方仓库及发布渠道获取安全更新，及时升级至修复该问题的最新稳定版本（截至披露时尚未发布明确安全版本号）。",
+      "mitigation": "在官方修复版本发布或完成升级前：\n1. 通过防火墙与安全组严格限制 CyberPanel 管理端口（8090）与 Cloud API 仅允许受控运维堡垒机 IP 访问；\n2. 排查并收紧高权限面板管理员账号，若非必要可临时禁用 Cloud API 高可用管理相关路由。"
+    },
+    {
+      "cve_id": "CVE-2026-158234",
+      "title": "Flowise (3.1.0–3.1.4) 公开 Chatflow 接口敏感凭据泄露漏洞",
+      "vendor": "FlowiseAI",
+      "product": "Flowise",
+      "affected_versions": "Flowise >= 3.1.0, <= 3.1.4",
+      "exploit_conditions": "1. 部署 Flowise 3.1.0 至 3.1.4 且存在配置为公开访问（isPublic）的 Chatflow；\n2. Flow 节点输入中在 Custom Function（code 类型）硬编码密钥，或存在缺失/陈旧 inputParams 元数据的密码字段。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点内部及业务系统中部署的 Flowise 版本是否位于 3.1.0–3.1.4；\n2. 互联网暴露面核查：核查对外开放的 /api/v1/public-chatflows/:id 与 /api/v1/public-chatbotConfig 接口，并审查所有公开 Chatflow 节点内是否存有明文 Token 或 CustomMCP 认证头；\n3. 入侵日志与 IOC 排查：检索访问日志中针对上述公开 Chatflow 接口的批量枚举遍历请求，并立即检查与轮换可能暴露的 MCP Bearer Token 及第三方 LLM API 密钥。",
+      "summary": "Flowise 3.1.0 至 3.1.4 的 sanitizeFlowDataForPublicEndpoint() 脱敏函数存在覆盖盲区，导致敏感信息泄露（CVSS 8.7）。该函数仅按 inputParams 元数据剔除 password、file 与 folder 类型输入，未认证攻击者直接请求 GET /api/v1/public-chatflows/:id 或公开聊天配置端点，即可读取 Custom Function 代码节点中的凭据、MCP Bearer Token、CustomMCP 配置及未剔除的认证头。",
+      "remediation": "关注 FlowiseAI/Flowise 官方仓库更新并升级至 3.1.4 之后的修复版本；同时立即排查并重构所有公开 Chatflow 节点中的硬编码凭据，统一迁移至标准 Credential 管理对象并轮换已暴露密钥。",
+      "mitigation": "暂无法升级时：\n1. 立即关闭非必要的公开 Chatflow（取消 isPublic 标记），或通过反向代理阻断匿名访问 /api/v1/public-chatflows/ 与 /api/v1/public-chatbotConfig；\n2. 全面审计所有公开流中的 Custom Function、CustomMCP 与自定义节点输入，移除任何硬编码 Token 与敏感认证头并轮换相关密钥。"
+    },
+    {
+      "cve_id": "CVE-2026-158243",
+      "title": "Kodbox (< 1.71.04) KodSSO Host 请求头伪造致未认证管理员绕过漏洞",
+      "vendor": "kalcaddle",
+      "product": "kodbox",
+      "affected_versions": "kodbox < 1.71.04（修复于 1.71.04）",
+      "exploit_conditions": "满足以下任一条件：\n1. 目标 Kodbox（< 1.71.04）运行环境禁用了 PHP shell_exec/exec 函数（常见于虚拟主机、NAS 或受限容器），导致 KodSSO::checkToken() 回退至远程 HTTP 校验；\n2. 攻击者可向目标发起 HTTP 请求并伪造 Host、X-Forwarded-Host 或 X-Forwarded-Server 请求头指向攻击者控制的服务器。",
+      "detection_and_hunting": "1. 受影响资产排查：检查全网 Kodbox（可道云）部署版本是否低于 1.71.04，并确认 PHP 环境是否禁用 shell_exec/exec 及是否启用 bundled Adminer 插件；\n2. 互联网暴露面核查：核查 Kodbox 服务及 /plugins/adminer/adminer/ 路径是否对互联网或非受信网段开放；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志与反代日志中 Host、X-Forwarded-Host 或 X-Forwarded-Server 指向未知外部域名/IP 的请求，排查针对 Adminer 登录页的异常访问与数据库导出/篡改记录。",
+      "summary": "Kodbox（可道云）1.71.04 之前版本的 KodSSO::checkToken()（app/api/KodSSO.class.php）存在认证绕过漏洞（CWE-290 / CWE-807，CVSS 9.8）。当 PHP 禁用 shell_exec/exec 时，令牌校验回退为根据客户端可控的 Host/X-Forwarded-Host/X-Forwarded-Server 发起外部请求并直接信任返回 JSON。未认证远程攻击者可伪造管理员身份直达内置且无条件放行任意口令的 Adminer 数据库管理工具并接管数据库。",
+      "remediation": "立即将 Kodbox 升级至 1.71.04 及以上官方安全版本，并核查是否彻底移除或严格管控内置 Adminer 插件。",
+      "mitigation": "暂无法升级时：\n1. 在 Nginx/Apache 反向代理层强制覆盖并锁定 Host、X-Forwarded-Host 与 X-Forwarded-Server 为站点合法域名；\n2. 删除或通过边界访问控制彻底封禁 /plugins/adminer/ 路径的外部访问。"
+    },
+    {
+      "cve_id": "CVE-2026-158251",
+      "title": "Proxmox VE libpve-network-api-perl (< 1.6.16) SDN 子网 OS 命令注入漏洞",
+      "vendor": "Proxmox Server Solutions GmbH",
+      "product": "libpve-network-api-perl",
+      "affected_versions": "libpve-network-api-perl < 1.6.16（修复于 1.6.16）",
+      "exploit_conditions": "1. Proxmox VE 集群使用低于 1.6.16 的 libpve-network-api-perl 包并启用 SDN 功能；\n2. 攻击者持有 PVESDNAdmin 权限角色，可在创建 SDN 子网时在子网标识符中注入 Shell 元字符，继而拼接进 ifupdown2 路由或 SNAT 配置行并在全集群节点以 root 权限执行。",
+      "detection_and_hunting": "1. 受影响资产排查：在所有 Proxmox VE 集群节点执行 dpkg -l libpve-network-api-perl 核查版本号是否低于 1.6.16；\n2. 互联网暴露面核查：检查 Proxmox VE 管理控制台（TCP 8006）及 API 接口是否仅限管理跳板机访问，并审查持有 PVESDNAdmin 角色的用户清单；\n3. 入侵日志与 IOC 排查：检查 /etc/network/interfaces.d/sdn 配置文件及 /var/log/pve/tasks/ 操作审计日志，排查含异常 Shell 元字符的子网配置定义与各节点异常 root 命令执行痕迹。",
+      "summary": "Proxmox VE 的 libpve-network-api-perl 1.6.16 之前版本存在 OS 命令注入漏洞（CWE-78，CVSS 9.4）。由于 SDN 子网标识符解析不一致，持有 PVESDNAdmin 角色的攻击者可在子网配置中构造 Shell 元字符并被直接拼接到 ifupdown2 路由或 SNAT 配置行中，进而在所有集群节点上以 root 权限执行任意系统命令。",
+      "remediation": "立即通过 apt 更新将全集群 Proxmox VE 节点的 libpve-network-api-perl 软件包升级至 1.6.16 及以上安全版本。",
+      "mitigation": "暂无法升级时：\n1. 立即回收非绝对可信运维账号的 PVESDNAdmin 权限，仅保留最小化超级管理员操作；\n2. 加强管理口（TCP 8006）访问白名单限制并开启 SDN 配置变更人工复核。"
+    },
+    {
+      "cve_id": "CVE-2026-158270",
+      "title": "rConfig Core (8.0.0–8.3.8) SAML2 元数据拉取 TLS 证书校验缺失漏洞",
+      "vendor": "rConfig",
+      "product": "rConfig Core",
+      "affected_versions": "rConfig Core >= 8.0.0, < 8.3.9（修复于 8.3.9）",
+      "exploit_conditions": "1. rConfig Core 8.0.0 至 8.3.8 版本启用了基于远程 HTTPS 元数据 URL 的 SAML2 SSO 登录；\n2. 处于网络中间人位置或可劫持元数据拉取流量的攻击者向 SocialiteController::redirect() 返回包含自控签名证书的恶意 IdP 元数据。",
+      "detection_and_hunting": "1. 受影响资产排查：核查全网 rConfig Core 实例版本是否处于 8.0.0–8.3.8（rConfig Pro 不受此漏洞影响），并检查是否启用远程 SAML2 元数据 URL；\n2. 互联网暴露面核查：核查 rConfig 管理界面与 SSO 回调端点暴露范围及服务器出向 DNS/TLS 链路安全性；\n3. 入侵日志与 IOC 排查：审计 rConfig 认证日志与缓存元数据，排查非预期管理员 SSO 登录会话及最近异常设备配置变更记录。",
+      "summary": "rConfig Core 8.0.0 至 8.3.8 版本的 SocialiteController::redirect() 在通过远程 HTTPS URL 下载 SAML2 身份提供商（IdP）元数据时禁用了 TLS 证书校验（CVSS 9.1）。处于中间人位置的攻击者可下发含恶意签名证书的 IdP 元数据，从而伪造 SAML 断言登录任意关联 SSO 的账户（包括管理员）。",
+      "remediation": "立即将 rConfig Core 升级至 8.3.9 及以上安全版本；升级后务必执行 php artisan cache:clear 清除已缓存的元数据（若 IdP 使用私有 CA，须将该 CA 加入服务器信任库或改用本地静态元数据文件）。",
+      "mitigation": "暂无法升级时：\n1. 将 SAML2 IdP 元数据改为本地静态文件配置，停止通过远程 HTTPS URL 动态拉取；\n2. 核查并限制 rConfig 服务器出向网络访问与管理界面访问源 IP。"
+    },
+    {
+      "cve_id": "CVE-2026-158271",
+      "title": "rConfig Core (< 8.3.10) / Pro (< 8.5.1) 登录页 Vue 模板注入致 XSS 漏洞",
+      "vendor": "rConfig",
+      "product": "rConfig Core / rConfig Pro",
+      "affected_versions": "rConfig Core >= 8.0.0, < 8.3.10（修复于 8.3.10）\nrConfig Pro >= 8.0.0, < 8.5.1（修复于 8.5.1）",
+      "exploit_conditions": "满足以下任一条件：\n1. 存储型路径：已认证用户（Core 为任意登录用户，Pro 为具备 Settings 修改权限角色）通过 PATCH /api/settings/banner/1 在登录横幅写入 Vue 模板表达式，管理员或用户访问登录页时触发；\n2. 反射型路径：未认证攻击者构造含 Vue 模板表达式的 /password/reset/{token} 链接诱骗已访问或待登录用户打开。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全网 rConfig Core（8.0.0–8.3.9）与 rConfig Pro（8.0.0–8.5.0）实例版本号；\n2. 互联网暴露面核查：核查 rConfig 登录入口、/password/reset/ 路由与 /api/settings/banner/1 接口访问暴露情况；\n3. 入侵日志与 IOC 排查：立即检查登录横幅设置中是否包含 {{ }} 模板语法或可疑脚本片段，并审计 Web 访问日志中含恶意载荷的 /password/reset/ 请求及 PATCH /api/settings/banner/1 调用记录。",
+      "summary": "rConfig Core（< 8.3.10）与 rConfig Pro（< 8.5.1）在登录页及密码重置页将登录横幅与重置令牌直接渲染在客户端运行时编译的 Vue 模板中，导致客户端模板注入 XSS 漏洞（CWE-1336 / CWE-79，CVSS 9.3）。已认证用户可通过登录横幅存储持久化恶意表达式窃取管理员凭据，未认证攻击者亦可构造 /password/reset/{token} 恶意链接在受害者浏览器执行任意脚本。",
+      "remediation": "立即将 rConfig Core 升级至 8.3.10 及以上版本，将 rConfig Pro 升级至 8.5.1 及以上版本；升级后务必检查系统登录横幅配置确保无残留恶意表达式。",
+      "mitigation": "暂无法升级时：\n1. 立即检查 Settings 中的登录横幅内容并清除任何 {{ }} 表达式；\n2. 在入口 WAF/反向代理拦截对 PATCH /api/settings/banner/1 的非授权调用及含脚本/表达式特征的 /password/reset/ 请求。"
+    },
+    {
+      "cve_id": "CVE-2026-158278",
+      "title": "Outstatic (< 2.2.6) 媒体路由缺失 Content-Type 与 CSP 致存储型 XSS 漏洞",
+      "vendor": "avitorio",
+      "product": "outstatic",
+      "affected_versions": "outstatic >= 1.5.0-canary.0, < 2.2.6（修复于 2.2.6）",
+      "exploit_conditions": "1. 站点部署 Outstatic >= 1.5.0-canary.0 且低于 2.2.6（首个受影响稳定版为 2.0.0）；\n2. 攻击者向已通过 GitHub OAuth 登录的编辑发送指向攻击者自有公开仓库中恶意 HTML/SVG 文件的 /api/outstatic/media/* 链接并诱导打开。",
+      "detection_and_hunting": "1. 受影响资产排查：检查前端及 CMS 项目 package.json / lockfile 中 outstatic 依赖版本是否位于 1.5.0-canary.0 至 2.2.5 之间；\n2. 互联网暴露面核查：核查对外公开可访问的 /api/outstatic/media/* 路由响应头是否缺少 Content-Type、X-Content-Type-Options: nosniff 与 CSP 隔离策略；\n3. 入侵日志与 IOC 排查：审计反向代理与 CDN 日志中指向非配置 GitHub 仓库的 /api/outstatic/media/* 请求，若疑有编辑点击可疑链接须立即吊销其 GitHub OAuth App 授权并审计相关仓库近期读写活动。",
+      "summary": "Outstatic 1.5.0-canary.0 至 2.2.5 版本的 /api/outstatic/media/* 路由在返回从 GitHub 拉取的文件时未设置 Content-Type、X-Content-Type-Options 与 CSP 头，且针对 GitHub 登录的编辑允许读取任意仓库路径（CWE-79 / CWE-430，CVSS 9.3）。未认证攻击者可将恶意 HTML/SVG 文件托管于公开仓库并诱使已登录编辑打开链接，在同源上下文执行脚本窃取会话及具备 repo 权限的 GitHub 访问令牌。",
+      "remediation": "立即将 outstatic npm 包升级至 2.2.6 及以上安全版本；升级后若怀疑有编辑访问过恶意链接，须立即吊销其 GitHub OAuth 授权、要求重新登录并审查可访问仓库的近期操作记录。",
+      "mitigation": "暂无法升级时：\n1. 在反向代理、CDN 或 Next.js 中间件层面临时拦截或严格限制 /api/outstatic/media/ 路由访问（注意可能影响后台图片预览）；\n2. 强制为静态与媒体响应添加 X-Content-Type-Options: nosniff 与严格沙箱化 CSP 响应头。"
+    },
+    {
+      "cve_id": "CVE-2026-158298",
+      "title": "ovos-tts-plugin-cotovia (< 0.5.1a1) get_tts() OS 命令注入漏洞",
+      "vendor": "OpenVoiceOS",
+      "product": "ovos-tts-plugin-cotovia",
+      "affected_versions": "ovos-tts-plugin-cotovia <= 0.4.3\novos-tts-plugin-cotovia >= 0.5.0a1, <= 0.5.0a3（修复于 0.5.1a1）",
+      "exploit_conditions": "1. 语音合成服务部署低于 0.5.1a1 版本的 ovos-tts-plugin-cotovia 插件（如配合默认绑定 0.0.0.0:9666 且无认证的 ovos-tts-server）；\n2. 攻击者通过语音合成接口传入包含 $() 或反引号命令替换字符的待合成文本。",
+      "detection_and_hunting": "1. 受影响资产排查：检查 Python 环境中安装的 ovos-tts-plugin-cotovia 包版本是否低于 0.5.1a1；\n2. 互联网暴露面核查：核查 ovos-tts-server（默认端口 9666）是否绑定在 0.0.0.0 并暴露于公网或非可信内网；\n3. 入侵日志与 IOC 排查：审计 TTS 服务请求日志中 /v2/synthesize 等端点包含反引号、$() 或异常 Shell 元字符的输入文本，排查 TTS 进程用户下异常子进程及外连活动。",
+      "summary": "OpenVoiceOS ovos-tts-plugin-cotovia 0.5.1a1 之前版本的 CotoviaTTSPlugin.get_tts() 函数将待合成文本直接拼接至 Shell 命令并通过 subprocess.call(shell=True) 执行（CWE-78，CVSS 9.8）。可控合成文本的未认证攻击者（如直连 ovos-tts-server 客户端）可注入 $() 或反引号命令替换字符，以 TTS 进程权限执行任意系统命令。",
+      "remediation": "立即将 ovos-tts-plugin-cotovia 升级至 0.5.1a1 及以上已修复版本（对应修复提交 eb0416a4e51eea9f70ada052fe7c44cafcb612d5）。",
+      "mitigation": "暂无法升级时：\n1. 将 ovos-tts-server 监听地址限制为 127.0.0.1 或受控内网段，并在前端网关增加严格身份认证；\n2. 临时停用 Cotovia TTS 插件或对输入文本实施严格字符白名单过滤，阻断 $()、反引号及管道符等 Shell 元字符。"
+    },
+    {
+      "cve_id": "CVE-2026-158339",
+      "title": "NASA F Prime (4.3.0–4.4.2) CFDP Metadata PDU 目标文件名路径遍历漏洞",
+      "vendor": "NASA",
+      "product": "F Prime",
+      "affected_versions": "F Prime >= 4.3.0, <= 4.4.2",
+      "exploit_conditions": "1. 飞行软件或嵌入式系统部署 NASA F Prime 4.3.0 至 4.4.2 并启用 Svc::Ccsds::CfdpManager 接收路径；\n2. 攻击者可在上行链路发送构造的 CFDP Metadata PDU，在目标文件名中包含 ../ 序列或绝对路径。",
+      "detection_and_hunting": "1. 受影响资产排查：核查航天/嵌入式项目所使用的 NASA F Prime 框架版本是否处于 4.3.0–4.4.2 且启用了 CFDP 文件接收组件；\n2. 互联网暴露面核查：核查 CFDP 上行通信链路、地面站网关接口与测试仿真端口是否具备身份认证、链路加密及网络隔离；\n3. 入侵日志与 IOC 排查：审计 CFDP 事务接收日志中携带 ../ 或绝对路径的 Metadata PDU 请求，排查飞行软件进程可写目录外是否出现异常新增或被覆盖文件。",
+      "summary": "NASA F Prime 4.3.0 至 4.4.2 版本的 Svc::Ccsds::CfdpManager 接收路径存在路径遍历漏洞（CWE-22，CVSS 9.1）。可发送上行 CFDP PDU 的攻击者可在 Metadata PDU 的目标文件名字段中嵌入 ../ 序列或绝对路径，绕过预期接收目录限制，创建或覆盖飞行软件进程有权限写入的任意文件。",
+      "remediation": "关注 NASA F Prime 官方仓库（Issue #5510 / #5583）关于 CFDP 沙箱校验的修复进展，及时合入后续安全更新或参照官方 SandboxedFile 校验机制对接收路径执行规范化与根目录边界检查。",
+      "mitigation": "在官方安全版本落地前：\n1. 严格限制上行 CFDP 通信链路的接入源与网络隔离，仅允许经认证与加密的地面控制节点发送 CFDP PDU；\n2. 以最小化文件系统权限运行 F Prime 飞行软件进程，并在前置校验层拒绝包含 .. 或绝对路径前缀的 Metadata PDU 文件名。"
+    },
+    {
+      "cve_id": "CVE-2026-158336",
+      "title": "Twenty (< 2.74.0) 未验证邮箱注册接管工作区邀请漏洞",
+      "vendor": "Twenty",
+      "product": "Twenty",
+      "affected_versions": "Twenty < 2.74.0（修复于 2.74.0）",
+      "exploit_conditions": "1. 自托管或云端 Twenty CRM 实例版本低于 2.74.0，且配置为允许免邮箱验证注册；\n2. 目标工作区存在待处理的邮箱邀请记录，未认证攻击者知晓被邀请人邮箱地址。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点内部部署的 Twenty 实例版本是否低于 v2.74.0，并核查是否关闭了注册邮箱强制验证；\n2. 互联网暴露面核查：检查 Twenty 注册与登录端点（signUp、signIn、signUpInWorkspace）是否直接暴露于公网并允许任意注册；\n3. 入侵日志与 IOC 排查：审计工作区成员变更与注册日志，排查近期在未完成邮箱验证情况下通过 personalInviteToken 加入高权限工作区的未知账号并清理待处理过期邀请。",
+      "summary": "开源 CRM 平台 Twenty 2.74.0 之前版本的工作区邀请处理逻辑存在认证不当漏洞（CWE-287，CVSS 9.1）。当系统未强制要求邮箱验证时，未认证攻击者可使用目标受邀人的邮箱注册账号，从 signUp、signIn 或 currentUser 响应中获取 personalInviteToken，再通过 signUpInWorkspace 或密码登录兑换邀请令牌，从而按原邀请权限直接加入目标工作区。",
+      "remediation": "立即将 Twenty 升级至 v2.74.0 及以上安全版本（对应修复 PR #33682）。",
+      "mitigation": "暂无法升级时：\n1. 立即启用强制邮箱验证策略，禁止未验证邮箱账号完成注册或获取有效邀请令牌；\n2. 全面排查并作废长期挂起的未领用工作区邀请链接，仅对可信内网或 SSO 方式开放工作区准入。"
     }
   ]
 }

@@ -1,5 +1,5 @@
 🛡️ *漏洞情报日报 (2026-12-23)*
-新增: 151 | 进展更新: 66
+新增: 161 | 进展更新: 125
 
 *🆕 新增收录*
 • `CVE-2026-145459` (CVSS N/A [KEV在野利用]) Apple iOS and iPadOS SQL Injection Vulnerability
@@ -153,6 +153,16 @@
 • `GHSA-788H-W5M4-J5XV` (CVSS 9.8) OpenWrt uhttpd-mod-ubus (< 25.12.7) /ubus 堆溢出致未认证远程 root 代码执行漏洞
 • `GHSA-H42G-X9F9-RGVR` (CVSS 9.8) W3C Nu HTML Checker (< 26.12.22) 未认证远程代码执行漏洞（已监测在野利用）
 • `ITW-2026-PYMILVUS` (CVSS 9.8) PyMilvus 3.0.6 发布流水线遭劫持投毒窃密供应链攻击事件
+• `CVE-2026-157164` (CVSS 9.4) usmannasir cyberpanel Cloud API haManager.py leaveSwarm os command injection
+• `CVE-2026-158234` (CVSS 8.7 [公开PoC]) Flowise 3.1.0 through 3.1.4 Information Disclosure via Public Chatflow flowData
+• `CVE-2026-158243` (CVSS 9.8) Kodbox before 1.71.04 Authentication Bypass via Host Header in KodSSO
+• `CVE-2026-158251` (CVSS 9.4) Proxmox VE libpve-network-api-perl before 1.6.16 OS Command Injection via SDN Subnet
+• `CVE-2026-158270` (CVSS 9.1) rConfig Core 8.0.0 before 8.3.9 Improper Certificate Validation in SAML2 Metadata Retrieval
+• `CVE-2026-158271` (CVSS 9.3) rConfig Core 8.0.0 before 8.3.10 and Pro before 8.5.1 XSS via Vue Template Injection
+• `CVE-2026-158278` (CVSS 9.3) Outstatic 1.5.0-canary.0 before 2.2.6 XSS via Media Route Content-Type
+• `CVE-2026-158298` (CVSS 9.8) ovos-tts-plugin-cotovia before 0.5.1a1 OS Command Injection via get_tts()
+• `CVE-2026-158339` (CVSS 9.1) CVE-2026-158339 (NVD Disclosure)
+• `CVE-2026-158336` (CVSS 9.1) CVE-2026-158336 (NVD Disclosure)
 
 *🔄 已有漏洞新进展*
 • `CVE-2026-138442`: CVSS 调整: 9.3 → 10.0；列入 CISA KEV 在野利用目录；NVD 修订更新（CVSS 10.0）
@@ -221,3 +231,62 @@
 • `CVE-2026-155242`: Microsoft MSRC 发布/修订通告（CVSS 9.6）
 • `CVE-2026-153241`: Microsoft MSRC 发布/修订通告（CVSS 9.6）
 • `CVE-2026-155441`: Microsoft MSRC 发布/修订通告（CVSS 9.9）
+• `CVE-2026-145459`: CVE.org (CNA) 公开披露（CVSS 7.0）
+• `CVE-2017-20293`: NVD 公开披露（CVSS 9.8）
+• `CVE-2019-25787`: NVD 公开披露（CVSS 9.8）
+• `CVE-2019-25788`: NVD 公开披露（CVSS 9.8）
+• `CVE-2019-25789`: NVD 公开披露（CVSS 9.8）
+• `CVE-2020-37292`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-107233`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-107235`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-107760`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-114015`: CVE.org (CNA) 公开披露（CVSS 8.1）
+• `CVE-2026-11599`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-119015`: NVD 修订更新（CVSS 9.9）
+• `CVE-2026-119016`: NVD 修订更新（CVSS 9.9）
+• `CVE-2026-125417`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-125422`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-125427`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-125428`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-125632`: CVE.org (CNA) 公开披露（CVSS 7.5）
+• `CVE-2026-130409`: NVD 公开披露（CVSS 8.7）
+• `CVE-2026-134857`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-135639`: NVD 公开披露（CVSS 8.7）
+• `CVE-2026-140450`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-140451`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-140452`: NVD 公开披露（CVSS 9.4）
+• `CVE-2026-140453`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-140454`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-140455`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-140456`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-140457`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-149109`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-151466`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-151683`: NVD 公开披露（CVSS 8.7）
+• `CVE-2026-152738`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-154918`: NVD 公开披露（CVSS 8.8）
+• `CVE-2026-155820`: NVD 修订更新（CVSS 8.8）
+• `CVE-2026-156546`: NVD 修订更新（CVSS 9.9）
+• `CVE-2026-156925`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-156934`: NVD 公开披露（CVSS 8.5）
+• `CVE-2026-156935`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-156952`: NVD 公开披露（CVSS 8.7）
+• `CVE-2026-156964`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-157031`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-157032`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-157037`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-157039`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-157088`: NVD 修订更新（CVSS 8.8）
+• `CVE-2026-157251`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-157252`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-157253`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-157933`: NVD 修订更新（CVSS 9.3）
+• `CVE-2026-158189`: NVD 修订更新（CVSS 9.9）
+• `CVE-2026-158192`: NVD 修订更新（CVSS 9.9）
+• `CVE-2026-70625`: NVD 公开披露（CVSS 9.2）
+• `CVE-2026-7369`: NVD 修订更新（CVSS 8.8）
+• `CVE-2026-77208`: NVD 修订更新（CVSS 8.8）
+• `CVE-2026-77209`: NVD 修订更新（CVSS 8.8）
+• `CVE-2026-97391`: NVD 公开披露（CVSS 8.8）
+• `CVE-2026-149110`: 状态变更: NEW → PATCHED
+• `CVE-2026-157298`: 状态变更: NEW → PATCHED
