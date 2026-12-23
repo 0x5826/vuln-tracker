@@ -337,6 +337,61 @@ class TestContextPipeline(unittest.TestCase):
                 cli_mod.DB_PATH = old_cli_db
                 cli_mod.RAW_DIR = old_cli_raw
 
+    def test_refinements_shell_noise_ghsa_and_cveorg(self) -> None:
+        # 1. Verify shell container stripping preserves real advisory metadata while dropping header/share/sidebar
+        html_shell = """<html><body>
+          <div class="position-relative header-wrapper js-header-wrapper"><a href="https://github.com/login">Sign in</a></div>
+          <input type="search" role="search" placeholder="Search...">
+          <main>
+            <div class="markdown-body">
+              <h1>Advisory Title</h1>
+              <p>CVSS 3.1 Flaws Scoring 9.8 and CVSS v3.1 Base Score: 9.8</p>
+              <p>Patch commit <a href="https://github.com/org/repo/commit/abc123">fix</a> and <a href="https://github.com/org/repo/security/advisories/GHSA-aaaa-bbbb-cccc">GHSA</a></p>
+              <p>Artifact: malicious-script.html and code job.workflowpayload and IOC evil-c2[.]bad[.]net</p>
+            </div>
+            <div class="discussion-sidebar-item">CVE-2026-88888</div>
+          </main>
+          <div class="float-share cf"><a href="https://twitter.com/share">Tweet</a></div>
+          <div class="pop-sidebar"><a href="https://thehackernews.com/2026/12/unrelated.html">Top Story</a></div>
+        </body></html>"""
+        parser = fe_mod.LosslessTextHTMLParser("https://github.com/org/repo")
+        parser.feed(html_shell)
+        parser.close()
+        _, body, _, links, _ = parser.get_result()
+        self.assertIn("CVE-2026-88888", body)
+        self.assertNotIn("Sign in", body)
+        self.assertNotIn("Top Story", body)
+        facts = fe_mod.extract_hard_facts(body, page_links=links)
+        self.assertEqual(facts["cvss_scores"], ["9.8"])
+        self.assertIn("https://github.com/org/repo/security/advisories/GHSA-aaaa-bbbb-cccc", facts["advisory_links"])
+        self.assertIn("https://github.com/org/repo/commit/abc123", facts["poc_links"])
+        self.assertFalse(any("login" in u or "unrelated.html" in u for u in facts["advisory_links"] + facts["poc_links"] + facts["other_links"]))
+        self.assertEqual(facts["ioc_domains"], ["evil-c2.bad.net"])
+
+        # 2. Verify www.cve.org rewrite target
+        api_url, via = fe_mod._resolve_fetch_target("https://www.cve.org/CVERecord?id=CVE-2026-140452")
+        self.assertEqual(api_url, "https://cveawg.mitre.org/api/cve/CVE-2026-140452")
+        self.assertEqual(via, "cveawg_api")
+
+        # 3. Verify clue GHSA extraction + weak generic-only signal filtering
+        db_ids = {"GHSA-H42G-X9F9-RGVR"}
+        act_tracked, untracked, tracked = cli_mod._eval_clue(
+            {"title": "W3C advisory GHSA-H42G-X9F9-RGVR", "signal_keywords": ["flaw"]}, db_ids
+        )
+        self.assertFalse(act_tracked)
+        self.assertEqual(untracked, [])
+        self.assertEqual(tracked, ["GHSA-H42G-X9F9-RGVR"])
+
+        act_noise, _, _ = cli_mod._eval_clue(
+            {"title": "MopMonk Security LLM Lifts Score", "signal_keywords": ["vulnerability"]}, db_ids
+        )
+        self.assertFalse(act_noise)
+
+        act_strong, _, _ = cli_mod._eval_clue(
+            {"title": "Zero-day exploit observed", "signal_keywords": ["flaw"]}, db_ids
+        )
+        self.assertTrue(act_strong)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

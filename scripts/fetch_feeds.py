@@ -87,6 +87,7 @@ RAW_DIR = BASE_DIR / "data" / "raw"
 SEV_RANK = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1}
 STATUS_RANK = {"EXPLOITED": 4, "POC_PUBLIC": 3, "PATCHED": 2, "NEW": 1}
 CVE_RE = re.compile(r"\bCVE-(20\d{2})-(\d{4,7})\b", re.I)
+GHSA_RE = re.compile(r"\bGHSA-[23456789cfghjmpqrvwx]{4}-[23456789cfghjmpqrvwx]{4}-[23456789cfghjmpqrvwx]{4}\b", re.I)
 
 CONSUMER_NOISE_KEYWORDS = (
     "wordpress plugin",
@@ -1391,11 +1392,17 @@ def fetch_thehackernews_clues(days_back: int = 3, known_cves: set[str] | None = 
 
         cve_ids: list[str] = []
         seen_cve: set[str] = set()
-        for m in CVE_RE.finditer(f"{title} {desc}"):
+        raw_text_blob = f"{title} {desc} {link}"
+        for m in CVE_RE.finditer(raw_text_blob):
             cid = f"CVE-{m.group(1)}-{m.group(2)}".upper()
             if cid not in seen_cve:
                 seen_cve.add(cid)
                 cve_ids.append(cid)
+        for m in GHSA_RE.finditer(raw_text_blob):
+            gid = m.group(0).upper()
+            if gid not in seen_cve:
+                seen_cve.add(gid)
+                cve_ids.append(gid)
 
         signals = [kw for kw, pat in NEWS_CLUE_PATTERNS if pat.search(blob)]
         tracked = [c for c in cve_ids if c in known]

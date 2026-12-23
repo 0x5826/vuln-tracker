@@ -11,8 +11,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from db import BASE_DIR, DB_PATH, apply_timeline_patches, get_conn, is_internal_timeline_noise
-from fetch_feeds import CONSUMER_NOISE_KEYWORDS, RAW_DIR
+from fetch_feeds import CONSUMER_NOISE_KEYWORDS, GHSA_RE, RAW_DIR
 from publish_daily_data import _BAD_VER_RE, _has_zh
+
+import re
+
+_CLUE_CVE_RE = re.compile(r"\bCVE-\d{4}-\d{4,7}\b", re.I)
 
 DEFAULT_LIMIT = 15
 ENRICH_FIELDS = ("affected_versions", "remediation", "exploit_conditions", "detection_and_hunting", "mitigation")
@@ -188,21 +192,34 @@ def _find_noise_candidates(rows: list[sqlite3.Row], date_filter: str | None = No
     return hits
 
 
-def _load_clues_summary(date_str: str | None) -> dict:
+def _eval_clue(it: dict, db_ids: set[str]) -> tuple[bool, list[str], list[str]]:
+    """Evaluate a news clue against live DB IDs and filter weak generic-only signal noise."""
+    blob = f"{it.get('title', '')} {it.get('summary_excerpt', '')} {it.get('url', '')}"
+    all_ids = list(dict.fromkeys([
+        *(str(c).upper() for c in (it.get("cve_ids") or []) if c),
+        *(m.upper() for m in _CLUE_CVE_RE.findall(blob)),
+        *(m.upper() for m in GHSA_RE.findall(blob)),
+    ]))
+    tracked = [c for c in all_ids if c in db_ids]
+    untracked = [c for c in all_ids if c not in db_ids]
+    signals = [str(s) for s in (it.get("signal_keywords") or []) if s]
+    strong_signal = len(signals) >= 2 or any(s.lower() != "vulnerability" for s in signals)
+    actionable = bool(untracked) or (not all_ids and strong_signal)
+    return actionable, untracked, tracked
+
+
+def _load_clues_summary(date_str: str | None, db_ids: set[str] | None = None) -> dict:
     clues_file = _find_clues_file(date_str)
     if not clues_file:
         return {"file": "", "total": 0, "actionable": 0}
     payload = json.loads(clues_file.read_text(encoding="utf-8"))
     items = payload.get("items") or []
-    actionable = [
-        it for it in items
-        if (it.get("untracked_cves") or [])
-        or (not it.get("cve_ids") and (it.get("signal_keywords") or []))
-    ]
+    known = db_ids or set()
+    actionable_count = sum(1 for it in items if _eval_clue(it, known)[0])
     return {
         "file": str(clues_file.relative_to(BASE_DIR)),
         "total": len(items),
-        "actionable": len(actionable),
+        "actionable": actionable_count,
     }
 
 
@@ -321,7 +338,8 @@ def cmd_summary(args: argparse.Namespace) -> int:
             backlog_buckets["crit_90"] += 1
 
     noise_hits = _find_noise_candidates(rows, date_filter=target_date if args.today_noise else None)
-    clues_meta = _load_clues_summary(args.date)
+    db_ids = {str(r["cve_id"]).upper() for r in rows}
+    clues_meta = _load_clues_summary(args.date, db_ids=db_ids)
 
     out = {
         "date": target_date,
@@ -587,21 +605,27 @@ def cmd_clues(args: argparse.Namespace) -> int:
         return 0
     payload = json.loads(clues_file.read_text(encoding="utf-8"))
     raw_items = payload.get("items") or []
-    if args.all:
-        selected = raw_items
-    else:
-        selected = [
-            it for it in raw_items
-            if (it.get("untracked_cves") or [])
-            or (not it.get("cve_ids") and (it.get("signal_keywords") or []))
-        ]
+    db_ids: set[str] = set()
+    if DB_PATH.is_file():
+        conn = _connect_ro()
+        try:
+            db_ids = {str(r[0]).upper() for r in conn.execute("SELECT cve_id FROM vulnerabilities").fetchall()}
+        finally:
+            conn.close()
+
+    evaluated: list[tuple[dict, list[str], list[str]]] = []
+    for it in raw_items:
+        actionable, untracked, tracked = _eval_clue(it, db_ids)
+        if args.all or actionable:
+            evaluated.append((it, untracked, tracked))
+
     compact = []
-    for it in selected[: args.limit]:
+    for it, untracked, tracked in evaluated[: args.limit]:
         entry = {
             "published_date": it.get("published_date", ""),
             "title": it.get("title", ""),
-            "untracked_cves": it.get("untracked_cves") or [],
-            "tracked_cves": it.get("already_tracked_cves") or [],
+            "untracked_cves": untracked,
+            "tracked_cves": tracked,
             "signals": (it.get("signal_keywords") or [])[:6],
             "url": it.get("url", ""),
         }
@@ -610,7 +634,7 @@ def cmd_clues(args: argparse.Namespace) -> int:
     out = {
         "file": str(clues_file.relative_to(BASE_DIR)),
         "total_raw": len(raw_items),
-        "filtered_count": len(selected),
+        "filtered_count": len(evaluated),
         "returned": len(compact),
         "items": compact,
     }

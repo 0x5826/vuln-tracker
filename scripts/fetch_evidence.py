@@ -33,7 +33,7 @@ _USER_AGENT = (
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
-_IGNORE_URL_DOMAINS = frozenset({
+_IGNORE_URL_HOSTS = frozenset({
     "www.w3.org",
     "w3.org",
     "schema.org",
@@ -58,6 +58,17 @@ _IGNORE_URL_DOMAINS = frozenset({
     "purl.org",
     "xmlns.com",
     "ogp.me",
+    "thehackernews.uk",
+    "news.google.com",
+})
+
+_NON_DOMAIN_EXTS = frozenset({
+    "html", "htm", "php", "jsp", "jspx", "asp", "aspx", "js", "mjs", "css", "scss",
+    "json", "jsonl", "xml", "yaml", "yml", "txt", "md", "rst", "py", "go", "rb",
+    "sh", "bash", "ps1", "bat", "java", "class", "jar", "war", "ear", "zip", "tar",
+    "gz", "tgz", "bz2", "xz", "7z", "rar", "pdf", "png", "jpg", "jpeg", "gif",
+    "webp", "svg", "ico", "woff", "woff2", "ttf", "eot", "otf", "map", "exe",
+    "dll", "so", "dylib", "bin", "log", "conf", "cfg", "ini", "env", "sql",
 })
 
 _STATIC_EXT_RE = re.compile(
@@ -69,7 +80,7 @@ _CVE_RE = re.compile(r"\bCVE-\d{4}-\d{4,7}\b", re.I)
 _GHSA_RE = re.compile(r"\bGHSA-[23456789cfghjmpqrvwx]{4}-[23456789cfghjmpqrvwx]{4}-[23456789cfghjmpqrvwx]{4}\b", re.I)
 _CVSS_VECTOR_RE = re.compile(r"\bCVSS:\d\.\d/[A-Z0-9:/_-]{10,}\b")
 _CVSS_SCORE_RE = re.compile(
-    r"\bCVSS(?:\s*v?\d(?:\.\d)?)?(?:\s+(?:Base\s+)?Score)?\s*[:：]?\s*(\d{1,2}\.\d)\b",
+    r"(?:\bCVSS(?:\s*v?\d(?:\.\d)?)?\s*(?:(?:Base\s+)?Scor(?:e|ing)\s*[:：]?\s*|[:：]\s*|\s+(?!3\.[01]\b|4\.0\b|2\.0\b))|\bBase\s+Score\s*[:：]?\s*)(\d{1,2}\.\d)\b",
     re.I,
 )
 _SHA256_RE = re.compile(r"\b[a-f0-9]{64}\b", re.I)
@@ -88,7 +99,25 @@ _VERSION_LINE_RE = re.compile(
 )
 
 _POC_HOST_HINTS = ("github.com", "gist.github.com", "exploit-db.com", "packetstorm", "nuclei-templates", "raw.githubusercontent.com")
-_ADVISORY_HOST_HINTS = ("nvd.nist.gov", "cisa.gov", "cve.org", "github.com/advisories", "msrc.microsoft.com", "sec.cloudapps.cisco.com", "fortiguard.com", "security.paloaltonetworks.com", "thehackernews.com")
+_ADVISORY_HOST_HINTS = (
+    "nvd.nist.gov",
+    "cisa.gov",
+    "cve.org",
+    "cveawg.mitre.org",
+    "github.com/advisories/ghsa-",
+    "/security/advisories/ghsa-",
+    "msrc.microsoft.com",
+    "sec.cloudapps.cisco.com",
+    "fortiguard.com",
+    "security.paloaltonetworks.com",
+)
+_CVEORG_RECORD_RE = re.compile(r"^https?://(?:www\.)?cve\.org/CVERecord(?:/|\?id=)(CVE-\d{4}-\d{4,7})(?:[&#/]|$)", re.I)
+_GITHUB_NOISE_PREFIXES = ("/login", "/signup", "/features", "/pricing", "/explore", "/topics", "/collections", "/sponsors", "/settings", "/about", "/contact", "/security", "/enterprise", "/marketplace", "/search", "/orgs/", "/site/", "/solutions")
+_SHELL_CLASS_RE = re.compile(
+    r"\b(?:js-header-wrapper|header-wrapper|AppHeader|GlobalNav|float-share|sharebelow|share-show-modal|mobile-share|social-box|pop-sidebar|popular-list|PopularPosts\d*|sidebar-list|related-posts|cookie-banner|consent-banner)\b",
+    re.I,
+)
+_SHELL_ROLES = frozenset({"navigation", "banner", "contentinfo", "search"})
 
 _BLOCKED_PAGE_HINTS = (
     "enable javascript",
@@ -198,11 +227,13 @@ class LosslessTextHTMLParser(HTMLParser):
     SKIP_TAGS = frozenset({"script", "style", "nav", "footer", "aside", "noscript", "svg", "template", "iframe", "button"})
     BLOCK_TAGS = frozenset({"p", "div", "section", "article", "header", "main", "blockquote", "pre", "tr", "hr", "ul", "ol", "dl", "dt", "dd"})
     HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
+    VOID_TAGS = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"})
 
     def __init__(self, base_url: str) -> None:
         super().__init__(convert_charrefs=True)
         self.base_url = base_url
-        self.skip_depth = 0
+        self._skip_root_tag: str | None = None
+        self._skip_root_depth = 0
         self.in_title = False
         self.in_pre = False
         self.heading_tag: str | None = None
@@ -225,14 +256,33 @@ class LosslessTextHTMLParser(HTMLParser):
         if not self.chunks[-1].endswith("\n"):
             self.chunks.append("\n")
 
+    @classmethod
+    def _is_shell_container(cls, tag: str, attr_map: dict[str, str]) -> bool:
+        if tag in cls.VOID_TAGS:
+            return False
+        role = attr_map.get("role", "").strip().lower()
+        if role in _SHELL_ROLES:
+            return True
+        cls_id = f"{attr_map.get('class', '')} {attr_map.get('id', '')}".strip()
+        if tag == "header" and cls_id and re.search(r"\b(?:header|site-header|GlobalNav|AppHeader)\b", cls_id, re.I):
+            return True
+        if tag in ("div", "section", "header") and cls_id and _SHELL_CLASS_RE.search(cls_id):
+            return True
+        return False
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         t = tag.lower()
         if t == "noscript":
             self._in_noscript = True
-        if t in self.SKIP_TAGS:
-            self.skip_depth += 1
+        if self._skip_root_depth > 0:
+            if t == self._skip_root_tag:
+                self._skip_root_depth += 1
             return
-        if self.skip_depth > 0:
+
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        if t in self.SKIP_TAGS or self._is_shell_container(t, attr_map):
+            self._skip_root_tag = t
+            self._skip_root_depth = 1
             return
 
         if t == "table":
@@ -273,7 +323,6 @@ class LosslessTextHTMLParser(HTMLParser):
         if t in self.BLOCK_TAGS:
             self._emit_newline()
         if t == "a":
-            attr_map = {k.lower(): (v or "") for k, v in attrs}
             href = attr_map.get("href", "").strip()
             if href and not href.startswith(("#", "javascript:", "mailto:", "tel:", "data:")):
                 abs_url = urllib.parse.urljoin(self.base_url, href)
@@ -286,11 +335,11 @@ class LosslessTextHTMLParser(HTMLParser):
         t = tag.lower()
         if t == "noscript":
             self._in_noscript = False
-        if t in self.SKIP_TAGS:
-            if self.skip_depth > 0:
-                self.skip_depth -= 1
-            return
-        if self.skip_depth > 0:
+        if self._skip_root_depth > 0:
+            if t == self._skip_root_tag:
+                self._skip_root_depth -= 1
+                if self._skip_root_depth == 0:
+                    self._skip_root_tag = None
             return
 
         if t == "table":
@@ -337,7 +386,7 @@ class LosslessTextHTMLParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._in_noscript:
             self.noscript_text.append(data)
-        if self.skip_depth > 0:
+        if self._skip_root_depth > 0:
             return
         if self.in_title:
             self.title_parts.append(data)
@@ -378,11 +427,38 @@ def _is_filtered_url(url: str) -> bool:
     except ValueError:
         return True
     host = (parsed.hostname or "").lower()
-    if not host or host in _IGNORE_URL_DOMAINS:
+    path = parsed.path or "/"
+    path_low = path.lower()
+    if not host or host in _IGNORE_URL_HOSTS:
         return True
     if _STATIC_EXT_RE.search(url):
         return True
+    if host == "github.com":
+        if path_low in ("", "/") or any(path_low == p or path_low.startswith(p + "/") or path_low.startswith(p + "?") for p in _GITHUB_NOISE_PREFIXES):
+            return True
+        if path_low.startswith("/advisories") and not path_low.startswith("/advisories/ghsa-"):
+            return True
+        segs = [s for s in path.split("/") if s]
+        # Bare user/org profile URL without repo/subpath is UI noise
+        if len(segs) < 2:
+            return True
+    if host == "thehackernews.com" and (path_low in ("", "/") or path_low.startswith("/search/")):
+        return True
     return False
+
+
+def _is_valid_ioc_domain(dom: str, had_defang: bool) -> bool:
+    if dom in _IGNORE_URL_HOSTS or re.match(r"^\d", dom):
+        return False
+    parts = dom.split(".")
+    if len(parts) < 2:
+        return False
+    tld = parts[-1].lower()
+    if tld in _NON_DOMAIN_EXTS:
+        return False
+    if not had_defang and len(tld) > 6:
+        return False
+    return True
 
 
 def extract_hard_facts(text: str, page_links: list[str] | None = None) -> dict:
@@ -414,9 +490,9 @@ def extract_hard_facts(text: str, page_links: list[str] | None = None) -> dict:
 
     all_links = list(dict.fromkeys([*(page_links or []), *[u.rstrip(".,;:") for u in _URL_RE.findall(text)]]))
     filtered_links = [u for u in all_links if not _is_filtered_url(u)]
-    advisory_links = [u for u in filtered_links if any(h in u.lower() for h in _ADVISORY_HOST_HINTS)][:20]
-    poc_links = [u for u in filtered_links if u not in advisory_links and any(h in u.lower() for h in _POC_HOST_HINTS)][:20]
-    other_links = [u for u in filtered_links if u not in advisory_links and u not in poc_links][:20]
+    advisory_links = [u for u in filtered_links if any(h in u.lower() for h in _ADVISORY_HOST_HINTS)][:12]
+    poc_links = [u for u in filtered_links if u not in advisory_links and any(h in u.lower() for h in _POC_HOST_HINTS)][:12]
+    other_links = [u for u in filtered_links if u not in advisory_links and u not in poc_links][:12]
 
     sha256s = list(dict.fromkeys(m.lower() for m in _SHA256_RE.findall(text)))[:20]
 
@@ -440,8 +516,9 @@ def extract_hard_facts(text: str, page_links: list[str] | None = None) -> dict:
         if not has_ioc_ctx:
             continue
         for m in _DEFANGED_DOMAIN_RE.findall(ln):
+            had_defang = "[.]" in m
             dom = m.replace("[.]", ".").lower()
-            if dom in _IGNORE_URL_DOMAINS or re.match(r"^\d", dom):
+            if not _is_valid_ioc_domain(dom, had_defang):
                 continue
             if dom not in ioc_domains:
                 ioc_domains.append(dom)
@@ -490,6 +567,15 @@ def _detect_blocked_page(status_code: int, body_text: str, noscript_blob: str) -
     return False
 
 
+def _resolve_fetch_target(norm_url: str) -> tuple[str, str]:
+    """Rewrite known JS-only CVE SPA pages to their official JSON API endpoints while keeping original cache key."""
+    m = _CVEORG_RECORD_RE.match(norm_url)
+    if m:
+        cve_id = m.group(1).upper()
+        return f"https://cveawg.mitre.org/api/cve/{cve_id}", "cveawg_api"
+    return norm_url, "direct"
+
+
 def fetch_url_evidence(
     url: str,
     date_str: str | None = None,
@@ -514,10 +600,11 @@ def fetch_url_evidence(
         meta["cache_hit"] = True
         return meta
 
-    _check_safe_host(norm_url, allow_local=allow_local)
+    fetch_url, fetched_via = _resolve_fetch_target(norm_url)
+    _check_safe_host(fetch_url, allow_local=allow_local)
 
     req = urllib.request.Request(
-        norm_url,
+        fetch_url,
         headers={
             "User-Agent": _USER_AGENT,
             "Accept": "text/html,application/xhtml+xml,application/json,text/plain;q=0.9,*/*;q=0.8",
@@ -633,6 +720,7 @@ def fetch_url_evidence(
         "evidence_id": ev_id,
         "url": norm_url,
         "final_url": final_url,
+        "fetched_via": fetched_via,
         "fetch_status": "ok",
         "cache_hit": False,
         "fetched_at": datetime.now().isoformat(timespec="seconds"),
@@ -813,7 +901,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Lossless web evidence cache & progressive reader (stdlib only).")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_fetch = sub.add_parser("fetch", help="Fetch URLs cleanly to disk and print compact metadata index")
+    p_fetch = sub.add_parser("fetch", help="Fetch 1-3 URLs cleanly to disk and print compact metadata index")
     p_fetch.add_argument("urls", nargs="+", help="One or more http(s) URLs to cache")
     p_fetch.add_argument("--date", default=None, help="Cache date bucket YYYY-MM-DD (default: today)")
     p_fetch.add_argument("--force", action="store_true", help="Re-fetch even if cached today")

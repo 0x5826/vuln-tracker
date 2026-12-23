@@ -13,7 +13,7 @@
 
 > **上下文防爆铁律**：
 > 1. **禁止**整份读取 `data/raw/feeds_*.json` 或全表导出 `data/vulns.db`；一律通过 `intel_cli.py` 按 **L0 总览 → L1 分页队列 → L2 单条下钻** 渐进加载。
-> 2. **禁止**将未净化的长网页原文直接保留在主会话中；联网抓取厂商公告/PoC/THN 报道一律优先运行 `python3 scripts/fetch_evidence.py fetch <url...>` 存盘后再用 `read` 按需核对细节（遇到 `blocked_or_js_required` 再回退 `search_web` 或浏览器工具）。
+> 2. **禁止**将未净化的长网页原文直接保留在主会话中；联网抓取厂商公告/PoC/THN 报道一律优先运行 `python3 scripts/fetch_evidence.py fetch <url...>`（每次建议 1–2 个 URL 防回显截断）存盘后再用 `read`（`<= 120` 行/次）按需核对细节（遇到 `blocked_or_js_required` 再回退 `search_web` 或浏览器工具）。
 
 ## 2. 每日巡检 SOP（推荐东八区 07:00 执行）
 
