@@ -1,20 +1,169 @@
 #!/usr/bin/env python3
-"""Offline ingestion script: merges intel JSON into SQLite, writes daily report & Telegram outbox, rebuilds dashboard."""
+"""Offline ingestion script: merges JSON/JSONL/staging-dir intel into SQLite, writes daily outputs, and rebuilds dashboard."""
+
+from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shutil
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
-from db import BASE_DIR, get_conn, load_watchlist, now_iso, upsert_vulnerability
 from build_dashboard import STANDALONE_HTML_PATH, build_dashboard
+from db import BASE_DIR, apply_timeline_patches, get_conn, load_watchlist, now_iso, upsert_vulnerability
 from deploy_cloudflare import DEFAULT_DOMAIN, deploy_standalone_dashboard
 from publish_daily_data import publish_daily_data
 
 REPORTS_DIR = BASE_DIR / "reports"
 OUTBOX_DIR = BASE_DIR / "outbox"
+STAGING_ROOT = BASE_DIR / "data" / "staging"
+DEFAULT_KEEP_STAGING_DAYS = 14
+
+
+def _parse_json_file(path: Path) -> tuple[list[dict], list[dict]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(payload, list):
+        vulns = [x for x in payload if isinstance(x, dict) and ("cve_id" in x or "vuln_id" in x)]
+        tl = [x for x in payload if isinstance(x, dict) and "id" in x and "cve_id" not in x and "vuln_id" not in x]
+        return vulns, tl
+    if isinstance(payload, dict):
+        vulns = list(payload.get("vulnerabilities") or [])
+        tl = list(payload.get("timeline_patches") or [])
+        if not vulns and not tl and ("cve_id" in payload or "vuln_id" in payload):
+            vulns = [payload]
+        elif not vulns and not tl and "id" in payload:
+            tl = [payload]
+        return vulns, tl
+    raise ValueError(f"Unsupported JSON payload structure in {path}")
+
+
+def _parse_jsonl_file(path: Path) -> tuple[list[dict], list[dict]]:
+    vulns: list[dict] = []
+    tl: list[dict] = []
+    for idx, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        try:
+            obj = json.loads(s)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSONL at {path}:{idx}: {exc}") from exc
+        if not isinstance(obj, dict):
+            raise ValueError(f"Expected JSON object at {path}:{idx}")
+        if isinstance(obj.get("vulnerabilities"), list):
+            vulns.extend(obj["vulnerabilities"])
+        if isinstance(obj.get("timeline_patches"), list):
+            tl.extend(obj["timeline_patches"])
+        if "cve_id" in obj or "vuln_id" in obj:
+            vulns.append(obj)
+        elif "id" in obj and ("title" in obj or "detail" in obj):
+            tl.append(obj)
+    return vulns, tl
+
+
+def load_intel_sources(target_path: Path) -> tuple[list[dict], list[dict], list[str]]:
+    """Load vulnerability entries and optional timeline patches from .json, .jsonl, or directory."""
+    if not target_path.exists():
+        raise FileNotFoundError(f"Intel source path not found: {target_path}")
+
+    files: list[Path]
+    if target_path.is_dir():
+        files = sorted(
+            p for p in target_path.iterdir()
+            if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in (".json", ".jsonl")
+        )
+    else:
+        files = [target_path]
+
+    all_vulns: list[dict] = []
+    all_tl: list[dict] = []
+    loaded_files: list[str] = []
+    for fp in files:
+        if fp.suffix.lower() == ".jsonl":
+            vulns, tl = _parse_jsonl_file(fp)
+        else:
+            vulns, tl = _parse_json_file(fp)
+        all_vulns.extend(vulns)
+        all_tl.extend(tl)
+        loaded_files.append(fp.name)
+    return all_vulns, all_tl, loaded_files
+
+
+def merge_intel_records(records: list[dict]) -> list[dict]:
+    """Field-level lossless merge of partial vulnerability patches by cve_id."""
+    merged_map: dict[str, dict] = {}
+    order: list[str] = []
+
+    for rec in records:
+        if not isinstance(rec, dict):
+            continue
+        cid = str(rec.get("cve_id") or rec.get("vuln_id") or "").strip().upper()
+        if not cid:
+            continue
+        if cid not in merged_map:
+            merged_map[cid] = {"cve_id": cid}
+            order.append(cid)
+
+        cur = merged_map[cid]
+        for k, v in rec.items():
+            if k in ("cve_id", "vuln_id"):
+                continue
+            if k in ("is_kev", "poc_available", "force_include", "is_in_the_wild", "force_status"):
+                cur[k] = bool(cur.get(k)) or bool(v)
+                continue
+            if k in ("references", "poc_urls", "matched_subs"):
+                old_list = list(cur.get(k) or [])
+                add_list = [x for x in (v or []) if x]
+                cur[k] = list(dict.fromkeys(old_list + add_list))
+                continue
+            if k == "timeline":
+                old_tl = list(cur.get("timeline") or [])
+                seen_tl = {
+                    (ev.get("event_date", ""), str(ev.get("event_type", "UPDATE")).upper(), ev.get("title", ""), ev.get("detail", ""))
+                    for ev in old_tl if isinstance(ev, dict)
+                }
+                for ev in (v or []):
+                    if not isinstance(ev, dict):
+                        continue
+                    key = (ev.get("event_date", ""), str(ev.get("event_type", "UPDATE")).upper(), ev.get("title", ""), ev.get("detail", ""))
+                    if key not in seen_tl:
+                        seen_tl.add(key)
+                        old_tl.append(ev)
+                cur["timeline"] = old_tl
+                continue
+            if v is not None and (not isinstance(v, str) or v.strip() != ""):
+                cur[k] = v
+
+    return [merged_map[cid] for cid in order]
+
+
+def export_merged_daily(records: list[dict], export_path: Path) -> Path:
+    """Merge records with any existing daily export file and write atomically."""
+    existing_records: list[dict] = []
+    if export_path.is_file():
+        try:
+            old_vulns, _ = _parse_json_file(export_path)
+            existing_records.extend(old_vulns)
+        except Exception:
+            pass
+    merged = merge_intel_records([*existing_records, *records])
+    export_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = export_path.with_name(f".{export_path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"vulnerabilities": merged}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, export_path)
+    return export_path
+
+
+def _prune_old_staging(staging_root: Path, keep_days: int) -> None:
+    if keep_days <= 0 or not staging_root.is_dir():
+        return
+    cutoff = (datetime.now() - timedelta(days=keep_days)).strftime("%Y-%m-%d")
+    for child in staging_root.iterdir():
+        if child.is_dir() and re.match(r"^\d{4}-\d{2}-\d{2}$", child.name) and child.name < cutoff:
+            shutil.rmtree(child, ignore_errors=True)
 
 
 def ingest_file(
@@ -23,51 +172,93 @@ def ingest_file(
     publish: bool = False,
     push_github: bool = False,
     reset_recent: bool = False,
+    no_build: bool = False,
+    export_daily: str | None = None,
+    pretty: bool = False,
+    keep_staging_days: int = DEFAULT_KEEP_STAGING_DAYS,
 ) -> dict:
-    with open(json_path, "r", encoding="utf-8") as f:
-        payload = json.load(f)
+    if no_build and (publish or push_github):
+        raise ValueError("--no-build cannot be combined with --publish or --push-github.")
 
-    items = payload if isinstance(payload, list) else payload.get("vulnerabilities", [])
+    _prune_old_staging(STAGING_ROOT, keep_staging_days)
+    items, tl_patches, loaded_files = load_intel_sources(json_path)
+
     watchlist = load_watchlist()
     conn = get_conn()
+    try:
+        # Clear stale recent flags from prior days while preserving same-day batch updates
+        today_prefix = datetime.now().strftime("%Y-%m-%d")
+        if reset_recent:
+            conn.execute("UPDATE vulnerabilities SET has_recent_update = 0")
+        else:
+            conn.execute(
+                "UPDATE vulnerabilities SET has_recent_update = 0 WHERE has_recent_update = 1 AND substr(last_updated_at, 1, 10) < ?",
+                (today_prefix,),
+            )
 
-    # Clear stale recent flags from prior days while preserving same-day batch updates
-    today_prefix = datetime.now().strftime("%Y-%m-%d")
-    if reset_recent:
-        conn.execute("UPDATE vulnerabilities SET has_recent_update = 0")
-    else:
+        new_by_id: dict[str, tuple[dict, list[str]]] = {}
+        upd_by_id: dict[str, tuple[dict, list[str]]] = {}
+        enriched = 0
+        skipped = 0
+
+        for item in items:
+            cid = str(item.get("cve_id") or item.get("vuln_id") or "").strip().upper()
+            action, changes = upsert_vulnerability(conn, item, watchlist)
+            if action == "new":
+                if cid in new_by_id:
+                    prev_item, prev_changes = new_by_id[cid]
+                    new_by_id[cid] = (merge_intel_records([prev_item, item])[0], list(dict.fromkeys([*prev_changes, *changes])))
+                else:
+                    new_by_id[cid] = (item, list(changes))
+            elif action == "updated":
+                if cid in new_by_id:
+                    prev_item, prev_changes = new_by_id[cid]
+                    new_by_id[cid] = (merge_intel_records([prev_item, item])[0], list(dict.fromkeys([*prev_changes, *changes])))
+                elif cid in upd_by_id:
+                    prev_item, prev_changes = upd_by_id[cid]
+                    upd_by_id[cid] = (merge_intel_records([prev_item, item])[0], list(dict.fromkeys([*prev_changes, *changes])))
+                else:
+                    upd_by_id[cid] = (item, list(changes))
+            elif action == "enriched":
+                if cid in new_by_id:
+                    prev_item, prev_changes = new_by_id[cid]
+                    new_by_id[cid] = (merge_intel_records([prev_item, item])[0], prev_changes)
+                elif cid in upd_by_id:
+                    prev_item, prev_changes = upd_by_id[cid]
+                    upd_by_id[cid] = (merge_intel_records([prev_item, item])[0], prev_changes)
+                enriched += 1
+            elif action == "skipped":
+                skipped += 1
+
+        new_items = list(new_by_id.values())
+        updated_items = list(upd_by_id.values())
+
+        run_at = now_iso()
         conn.execute(
-            "UPDATE vulnerabilities SET has_recent_update = 0 WHERE has_recent_update = 1 AND substr(last_updated_at, 1, 10) < ?",
-            (today_prefix,),
+            "INSERT INTO daily_runs (run_at, source, total_processed, new_count, updated_count, notes) VALUES (?, ?, ?, ?, ?, ?)",
+            (run_at, source_label, len(items), len(new_items), len(updated_items), f"enriched={enriched}, skipped={skipped}"),
         )
+        conn.commit()
+    finally:
+        conn.close()
 
-    new_items = []
-    updated_items = []
-    enriched = 0
-    skipped = 0
-
-    for item in items:
-        action, changes = upsert_vulnerability(conn, item, watchlist)
-        if action == "new":
-            new_items.append((item, changes))
-        elif action == "updated":
-            updated_items.append((item, changes))
-        elif action == "enriched":
-            enriched += 1
-        elif action == "skipped":
-            skipped += 1
-
-    run_at = now_iso()
-    conn.execute(
-        "INSERT INTO daily_runs (run_at, source, total_processed, new_count, updated_count, notes) VALUES (?, ?, ?, ?, ?, ?)",
-        (run_at, source_label, len(items), len(new_items), len(updated_items), f"enriched={enriched}, skipped={skipped}"),
-    )
-    conn.commit()
-    conn.close()
+    tl_result = apply_timeline_patches(tl_patches) if tl_patches else None
 
     today = datetime.now().strftime("%Y-%m-%d")
     write_outputs(today, new_items, updated_items)
-    build_dashboard()
+
+    exported_path: str | None = None
+    if export_daily is not None:
+        target_export = (BASE_DIR / "data" / f"daily_{today}.json") if export_daily == "AUTO" else Path(export_daily)
+        if items:
+            out_file = export_merged_daily(items, target_export)
+            try:
+                exported_path = str(out_file.relative_to(BASE_DIR))
+            except ValueError:
+                exported_path = str(out_file)
+
+    if not no_build:
+        build_dashboard()
     if publish:
         deploy_standalone_dashboard(html_path=STANDALONE_HTML_PATH)
         print(f"Published standalone dashboard to https://{DEFAULT_DOMAIN}/", file=sys.stderr)
@@ -76,17 +267,26 @@ def ingest_file(
         push_result = publish_daily_data()
         print(json.dumps(push_result, ensure_ascii=False), file=sys.stderr)
 
-    summary = {
+    summary: dict = {
         "run_at": run_at,
+        "files_loaded": loaded_files,
         "total": len(items),
         "new": len(new_items),
         "updated": len(updated_items),
         "enriched": enriched,
         "skipped": skipped,
+        "dashboard_built": not no_build,
     }
+    if tl_result is not None:
+        summary["timeline_patches"] = tl_result
+    if exported_path is not None:
+        summary["exported_daily"] = exported_path
     if push_result is not None:
         summary["github_push"] = push_result
-    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if pretty:
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(summary, ensure_ascii=False, separators=(",", ":")))
     return summary
 
 
@@ -244,13 +444,17 @@ def write_outputs(today: str, new_items: list, updated_items: list) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Merge intel JSON into SQLite, write daily report & Telegram outbox, and rebuild dashboard."
+        description="Merge JSON, JSONL, or staging directory into SQLite, write daily outputs, and rebuild dashboard."
     )
-    parser.add_argument("json_path", type=Path, help="Path to structured intel JSON")
+    parser.add_argument("json_path", type=Path, help="Path to structured .json, .jsonl, or staging directory")
     parser.add_argument("source_label", nargs="?", default="manual-ingest", help="Source label recorded in daily_runs")
+    parser.add_argument("--no-build", action="store_true", help="Skip rebuilding static dashboard assets (for multi-batch staging)")
+    parser.add_argument("--export-daily", nargs="?", const="AUTO", default=None, help="Export merged daily JSON archive (default: data/daily_YYYY-MM-DD.json)")
     parser.add_argument("--publish", action="store_true", help="Publish standalone HTML to Cloudflare after rebuild")
     parser.add_argument("--push-github", action="store_true", help="Validate QA gate and commit/push whitelisted data artifacts to GitHub")
     parser.add_argument("--reset-recent", action="store_true", help="Force-clear all prior has_recent_update flags before ingesting")
+    parser.add_argument("--keep-staging-days", type=int, default=DEFAULT_KEEP_STAGING_DAYS, help="Auto-prune staging dirs older than N days")
+    parser.add_argument("--pretty", action="store_true", help="Pretty-print summary JSON")
     args = parser.parse_args()
     ingest_file(
         args.json_path,
@@ -258,4 +462,8 @@ if __name__ == "__main__":
         publish=args.publish,
         push_github=args.push_github,
         reset_recent=args.reset_recent,
+        no_build=args.no_build,
+        export_daily=args.export_daily,
+        pretty=args.pretty,
+        keep_staging_days=args.keep_staging_days,
     )

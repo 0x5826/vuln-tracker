@@ -10,7 +10,7 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from db import BASE_DIR, DB_PATH, get_conn, is_internal_timeline_noise
+from db import BASE_DIR, DB_PATH, apply_timeline_patches, get_conn, is_internal_timeline_noise
 from fetch_feeds import CONSUMER_NOISE_KEYWORDS, RAW_DIR
 from publish_daily_data import _BAD_VER_RE, _has_zh
 
@@ -36,6 +36,60 @@ def _truncate(text: str | None, limit: int = 320) -> str:
     if len(s) <= limit:
         return s
     return s[:limit].rstrip() + "..."
+
+
+def _set_preview(obj: dict, key: str, value: str | None, limit: int) -> None:
+    """Write preview string with explicit *_truncated and *_raw_len markers when shortened."""
+    s = str(value or "").strip()
+    if len(s) <= limit:
+        obj[key] = s
+        return
+    obj[key] = s[:limit].rstrip() + "..."
+    obj[f"{key}_truncated"] = True
+    obj[f"{key}_raw_len"] = len(s)
+
+
+def _emit_json(payload: dict, pretty: bool = False) -> None:
+    if pretty:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
+
+
+def _tsv_cell(val: object) -> str:
+    if val is None:
+        return ""
+    if isinstance(val, bool):
+        return "1" if val else "0"
+    if isinstance(val, (list, tuple)):
+        if val and isinstance(val[0], dict):
+            return json.dumps(val, ensure_ascii=False, separators=(",", ":"))
+        return "; ".join(str(x) for x in val)
+    if isinstance(val, dict):
+        return json.dumps(val, ensure_ascii=False, separators=(",", ":"))
+    return str(val).replace("\t", " ").replace("\r", " ").replace("\n", "\\n")
+
+
+def _emit_records(payload: dict, items: list[dict], fmt: str, pretty: bool) -> None:
+    if fmt == "json":
+        _emit_json(payload, pretty=pretty)
+        return
+    meta = {k: v for k, v in payload.items() if k not in ("items", "vuln_items", "timeline_items")}
+    if fmt == "jsonl":
+        print(json.dumps({"_meta": meta}, ensure_ascii=False, separators=(",", ":")))
+        for item in items:
+            print(json.dumps(item, ensure_ascii=False, separators=(",", ":")))
+        return
+    if fmt == "tsv":
+        if not items:
+            print("# empty")
+            return
+        cols = list(dict.fromkeys(k for item in items for k in item.keys()))
+        print("\t".join(cols))
+        for item in items:
+            print("\t".join(_tsv_cell(item.get(col)) for col in cols))
+        return
+    raise ValueError(f"Unsupported format: {fmt}")
 
 
 def _missing_hot_fields(row: sqlite3.Row) -> list[str]:
@@ -122,14 +176,15 @@ def _find_noise_candidates(rows: list[sqlite3.Row], date_filter: str | None = No
                 continue
         matched_kw = _match_consumer_noise(r)
         if matched_kw:
-            hits.append({
+            item = {
                 "cve_id": r["cve_id"],
                 "vendor": r["vendor"] or "",
                 "product": r["product"] or "",
                 "cvss": r["cvss"],
-                "title": _truncate(r["title"], 140),
                 "matched_keyword": matched_kw,
-            })
+            }
+            _set_preview(item, "title", r["title"], 140)
+            hits.append(item)
     return hits
 
 
@@ -151,6 +206,74 @@ def _load_clues_summary(date_str: str | None) -> dict:
     }
 
 
+def _updated_rows_for_date(conn: sqlite3.Connection, target_date: str, scope: str = "today") -> list[sqlite3.Row]:
+    if target_date == _today_str():
+        rows = conn.execute(
+            """
+            SELECT * FROM vulnerabilities
+            WHERE substr(last_updated_at, 1, 10) = ? OR has_recent_update = 1
+            ORDER BY is_kev DESC, poc_available DESC, COALESCE(cvss, 0) DESC, last_updated_at DESC
+            """,
+            (target_date,),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            """
+            SELECT * FROM vulnerabilities
+            WHERE substr(last_updated_at, 1, 10) = ?
+            ORDER BY is_kev DESC, poc_available DESC, COALESCE(cvss, 0) DESC, last_updated_at DESC
+            """,
+            (target_date,),
+        ).fetchall()
+    if scope != "all":
+        rows = [r for r in rows if str(r["first_seen_at"] or "")[:10] < target_date]
+    return rows
+
+
+def _load_exclude_cves(path: Path | None) -> set[str]:
+    if path is None:
+        return set()
+    raw = path.read_text(encoding="utf-8").strip()
+    if not raw:
+        return set()
+    excluded: set[str] = set()
+    if raw.startswith("{") or raw.startswith("["):
+        try:
+            obj = json.loads(raw)
+            if isinstance(obj, list):
+                for item in obj:
+                    cid = item.get("cve_id") or item.get("vuln_id") if isinstance(item, dict) else item
+                    if cid:
+                        excluded.add(str(cid).strip().upper())
+                return excluded
+            if isinstance(obj, dict):
+                for key in ("vulnerabilities", "items", "cves"):
+                    if isinstance(obj.get(key), list):
+                        for item in obj[key]:
+                            cid = item.get("cve_id") or item.get("vuln_id") if isinstance(item, dict) else item
+                            if cid:
+                                excluded.add(str(cid).strip().upper())
+                        return excluded
+        except json.JSONDecodeError:
+            pass
+
+    for line in raw.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.startswith("{"):
+            try:
+                obj = json.loads(s)
+                cid = obj.get("cve_id") or obj.get("vuln_id")
+                if cid:
+                    excluded.add(str(cid).strip().upper())
+                continue
+            except json.JSONDecodeError:
+                pass
+        excluded.add(s.split()[0].strip(",").upper())
+    return excluded
+
+
 def cmd_summary(args: argparse.Namespace) -> int:
     target_date = args.date or _today_str()
     conn = _connect_ro()
@@ -158,19 +281,12 @@ def cmd_summary(args: argparse.Namespace) -> int:
         qa = _collect_qa_issues(conn)
         rows = qa["rows"]
         last_run_row = conn.execute("SELECT * FROM daily_runs ORDER BY id DESC LIMIT 1").fetchone()
+        updated_cves = {r["cve_id"] for r in _updated_rows_for_date(conn, target_date, scope="today")}
     finally:
         conn.close()
 
     new_today = sum(1 for r in rows if str(r["first_seen_at"] or "")[:10] == target_date)
-    updated_existing = sum(
-        1
-        for r in rows
-        if str(r["first_seen_at"] or "")[:10] < target_date
-        and (
-            str(r["last_updated_at"] or "")[:10] == target_date
-            or (target_date == _today_str() and bool(r["has_recent_update"]))
-        )
-    )
+    updated_existing = len(updated_cves)
     touched_today = sum(
         1
         for r in rows
@@ -179,6 +295,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
     )
 
     today_missing_hot = 0
+    today_missing_hot_excl_updated = 0
     backlog_buckets = {"kev": 0, "poc": 0, "crit_95": 0, "crit_90": 0}
     for r in rows:
         if r["status"] == "IGNORED" or _match_consumer_noise(r):
@@ -192,6 +309,8 @@ def cmd_summary(args: argparse.Namespace) -> int:
         )
         if is_today:
             today_missing_hot += 1
+            if r["cve_id"] not in updated_cves:
+                today_missing_hot_excl_updated += 1
         elif r["is_kev"]:
             backlog_buckets["kev"] += 1
         elif r["poc_available"]:
@@ -225,6 +344,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
             "translate_tl": len(qa["en_tl"]),
             "noise_suspect": len(noise_hits),
             "today_missing_hot": today_missing_hot,
+            "today_missing_hot_excl_updated": today_missing_hot_excl_updated,
             "backlog_missing_hot": {
                 **backlog_buckets,
                 "total": sum(backlog_buckets.values()),
@@ -232,7 +352,7 @@ def cmd_summary(args: argparse.Namespace) -> int:
         },
         "news_clues": clues_meta,
     }
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    _emit_json(out, pretty=args.pretty)
     return 0
 
 
@@ -247,8 +367,9 @@ def _queue_translate(qa: dict, kind: str, offset: int, limit: int) -> dict:
             "product": r["product"] or "",
             "missing_zh_fields": fields,
         }
+        # Never truncate untranslated source text so translations preserve full technical fidelity.
         for f in fields:
-            entry[f] = _truncate(r[f], 420)
+            entry[f] = str(r[f] or "").strip()
         vuln_items.append(entry)
 
     tl_items = [
@@ -257,8 +378,8 @@ def _queue_translate(qa: dict, kind: str, offset: int, limit: int) -> dict:
             "cve_id": r["cve_id"],
             "event_date": r["event_date"],
             "event_type": r["event_type"],
-            "title": r["title"] or "",
-            "detail": _truncate(r["detail"], 300),
+            "title": str(r["title"] or "").strip(),
+            "detail": str(r["detail"] or "").strip(),
         }
         for r in qa["en_tl"]
     ]
@@ -274,27 +395,7 @@ def _queue_translate(qa: dict, kind: str, offset: int, limit: int) -> dict:
 
 
 def _queue_updated(conn: sqlite3.Connection, target_date: str, scope: str, offset: int, limit: int) -> dict:
-    if target_date == _today_str():
-        rows = conn.execute(
-            """
-            SELECT * FROM vulnerabilities
-            WHERE substr(last_updated_at, 1, 10) = ? OR has_recent_update = 1
-            ORDER BY is_kev DESC, poc_available DESC, COALESCE(cvss, 0) DESC, last_updated_at DESC
-            """,
-            (target_date,),
-        ).fetchall()
-    else:
-        rows = conn.execute(
-            """
-            SELECT * FROM vulnerabilities
-            WHERE substr(last_updated_at, 1, 10) = ?
-            ORDER BY is_kev DESC, poc_available DESC, COALESCE(cvss, 0) DESC, last_updated_at DESC
-            """,
-            (target_date,),
-        ).fetchall()
-    if scope != "all":
-        rows = [r for r in rows if str(r["first_seen_at"] or "")[:10] < target_date]
-
+    rows = _updated_rows_for_date(conn, target_date, scope=scope)
     prev_day = (datetime.strptime(target_date, "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
     slice_rows = rows[offset : offset + limit]
     items = []
@@ -310,6 +411,16 @@ def _queue_updated(conn: sqlite3.Connection, target_date: str, scope: str, offse
             (r["cve_id"], target_date, prev_day),
         ).fetchall()
         refs = json.loads(r["references_json"] or "[]")
+        events = []
+        for ev in tl:
+            ev_obj = {
+                "event_date": ev["event_date"],
+                "event_type": ev["event_type"],
+                "title": ev["title"],
+                "source_url": ev["source_url"],
+            }
+            _set_preview(ev_obj, "detail", ev["detail"], 180)
+            events.append(ev_obj)
         items.append({
             "cve_id": r["cve_id"],
             "vendor": r["vendor"] or "",
@@ -321,16 +432,7 @@ def _queue_updated(conn: sqlite3.Connection, target_date: str, scope: str, offse
             "is_kev": bool(r["is_kev"]),
             "poc_available": bool(r["poc_available"]),
             "missing_fields": _missing_hot_fields(r),
-            "recent_events": [
-                {
-                    "event_date": ev["event_date"],
-                    "event_type": ev["event_type"],
-                    "title": ev["title"],
-                    "detail": _truncate(ev["detail"], 180),
-                    "source_url": ev["source_url"],
-                }
-                for ev in tl
-            ],
+            "recent_events": events,
             "refs_top2": refs[:2],
         })
     return {
@@ -350,9 +452,15 @@ def _queue_enrich(
     priority: str,
     offset: int,
     limit: int,
+    updated_cves: set[str],
+    exclude_updated: bool = False,
+    exclude_file_cves: set[str] | None = None,
 ) -> dict:
     allowed_prios = {p.strip().lower() for p in priority.split(",") if p.strip()}
+    excluded_updated_count = 0
+    excluded_file_count = 0
     candidates: list[sqlite3.Row] = []
+
     for r in rows:
         if r["status"] == "IGNORED" or _match_consumer_noise(r):
             continue
@@ -374,32 +482,44 @@ def _queue_enrich(
         )
         if allowed_prios and bucket not in allowed_prios:
             continue
+        if exclude_updated and r["cve_id"] in updated_cves:
+            excluded_updated_count += 1
+            continue
+        if exclude_file_cves and r["cve_id"] in exclude_file_cves:
+            excluded_file_count += 1
+            continue
         candidates.append(r)
 
     candidates.sort(key=_priority_key)
     items = []
     for r in candidates[offset : offset + limit]:
         refs = json.loads(r["references_json"] or "[]")
-        items.append({
+        item: dict = {
             "cve_id": r["cve_id"],
             "vendor": r["vendor"] or "",
             "product": r["product"] or "",
-            "title": _truncate(r["title"], 140),
             "severity": r["severity"],
             "cvss": r["cvss"],
             "status": r["status"],
             "is_kev": bool(r["is_kev"]),
             "poc_available": bool(r["poc_available"]),
+            "in_updated_queue": r["cve_id"] in updated_cves,
             "published_date": r["published_date"] or "",
             "missing_fields": _missing_hot_fields(r),
-            "affected_versions": _truncate(r["affected_versions"], 160),
             "official_url": r["official_url"] or "",
             "refs_top2": refs[:2],
-        })
+        }
+        _set_preview(item, "title", r["title"], 140)
+        _set_preview(item, "affected_versions", r["affected_versions"], 160)
+        items.append(item)
+
     return {
         "type": "enrich",
         "scope": scope,
         "priority": priority,
+        "exclude_updated": exclude_updated,
+        "excluded_updated_count": excluded_updated_count,
+        "excluded_file_count": excluded_file_count,
         "total": len(candidates),
         "offset": offset,
         "limit": limit,
@@ -414,11 +534,31 @@ def cmd_queue(args: argparse.Namespace) -> int:
         if args.type == "translate":
             qa = _collect_qa_issues(conn)
             out = _queue_translate(qa, args.kind, args.offset, args.limit)
-        elif args.type == "updated":
+            if args.format != "json":
+                items = out.get("vuln_items") if args.kind == "vuln" else (
+                    out.get("timeline_items") if args.kind == "timeline" else (out.get("vuln_items", []) + out.get("timeline_items", []))
+                )
+                _emit_records(out, items, args.format, args.pretty)
+            else:
+                _emit_json(out, pretty=args.pretty)
+            return 0
+        if args.type == "updated":
             out = _queue_updated(conn, target_date, args.scope, args.offset, args.limit)
         elif args.type == "enrich":
             rows = conn.execute("SELECT * FROM vulnerabilities").fetchall()
-            out = _queue_enrich(rows, target_date, args.scope, args.priority, args.offset, args.limit)
+            updated_cves = {r["cve_id"] for r in _updated_rows_for_date(conn, target_date, scope="today")}
+            exclude_file_cves = _load_exclude_cves(args.exclude_cve_file)
+            out = _queue_enrich(
+                rows,
+                target_date,
+                args.scope,
+                args.priority,
+                args.offset,
+                args.limit,
+                updated_cves=updated_cves,
+                exclude_updated=args.exclude_updated,
+                exclude_file_cves=exclude_file_cves,
+            )
         elif args.type == "noise":
             rows = conn.execute("SELECT * FROM vulnerabilities").fetchall()
             date_filter = target_date if args.scope == "today" else None
@@ -435,14 +575,15 @@ def cmd_queue(args: argparse.Namespace) -> int:
             raise ValueError(f"Unsupported queue type: {args.type}")
     finally:
         conn.close()
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    _emit_records(out, out.get("items", []), args.format, args.pretty)
     return 0
 
 
 def cmd_clues(args: argparse.Namespace) -> int:
     clues_file = _find_clues_file(args.date)
     if not clues_file:
-        print(json.dumps({"file": "", "total_raw": 0, "returned": 0, "items": []}, ensure_ascii=False, indent=2))
+        out = {"file": "", "total_raw": 0, "returned": 0, "items": []}
+        _emit_records(out, [], args.format, args.pretty)
         return 0
     payload = json.loads(clues_file.read_text(encoding="utf-8"))
     raw_items = payload.get("items") or []
@@ -454,18 +595,18 @@ def cmd_clues(args: argparse.Namespace) -> int:
             if (it.get("untracked_cves") or [])
             or (not it.get("cve_ids") and (it.get("signal_keywords") or []))
         ]
-    compact = [
-        {
+    compact = []
+    for it in selected[: args.limit]:
+        entry = {
             "published_date": it.get("published_date", ""),
             "title": it.get("title", ""),
             "untracked_cves": it.get("untracked_cves") or [],
             "tracked_cves": it.get("already_tracked_cves") or [],
             "signals": (it.get("signal_keywords") or [])[:6],
-            "excerpt": _truncate(it.get("summary_excerpt"), 220),
             "url": it.get("url", ""),
         }
-        for it in selected[: args.limit]
-    ]
+        _set_preview(entry, "excerpt", it.get("summary_excerpt"), 220)
+        compact.append(entry)
     out = {
         "file": str(clues_file.relative_to(BASE_DIR)),
         "total_raw": len(raw_items),
@@ -473,8 +614,45 @@ def cmd_clues(args: argparse.Namespace) -> int:
         "returned": len(compact),
         "items": compact,
     }
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    _emit_records(out, compact, args.format, args.pretty)
     return 0
+
+
+def _find_raw_feed_entries(cves: set[str], raw_date: str | None) -> tuple[dict[str, dict], dict[str, str]]:
+    """Locate raw feed entries on target date or search recent feeds_*.json files as fallback."""
+    raw_map: dict[str, dict] = {}
+    raw_source: dict[str, str] = {}
+    candidate_files: list[Path] = []
+    if raw_date:
+        p = RAW_DIR / f"feeds_{raw_date}.json"
+        if p.is_file():
+            candidate_files.append(p)
+    else:
+        today_p = RAW_DIR / f"feeds_{_today_str()}.json"
+        if today_p.is_file():
+            candidate_files.append(today_p)
+        for p in sorted(RAW_DIR.glob("feeds_*.json"), reverse=True)[:7]:
+            if p not in candidate_files:
+                candidate_files.append(p)
+
+    remaining = set(cves)
+    for fp in candidate_files:
+        if not remaining:
+            break
+        try:
+            raw_payload = json.loads(fp.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        for item in raw_payload.get("vulnerabilities") or []:
+            cid = str(item.get("cve_id") or "").upper()
+            if cid in remaining:
+                raw_map[cid] = item
+                try:
+                    raw_source[cid] = str(fp.relative_to(BASE_DIR))
+                except ValueError:
+                    raw_source[cid] = str(fp)
+                remaining.discard(cid)
+    return raw_map, raw_source
 
 
 def cmd_show(args: argparse.Namespace) -> int:
@@ -482,16 +660,17 @@ def cmd_show(args: argparse.Namespace) -> int:
     if not cves:
         raise ValueError("Provide at least one CVE/vuln ID.")
     wanted_fields = {f.strip() for f in (args.fields or "").split(",") if f.strip()}
-    raw_date = args.date or _today_str()
+    raw_fields: list[str] = []
+    for rf in args.raw_field or []:
+        for part in rf.split(","):
+            p = part.strip()
+            if p and p not in raw_fields:
+                raw_fields.append(p)
+
     raw_map: dict[str, dict] = {}
-    if args.with_raw:
-        raw_path = RAW_DIR / f"feeds_{raw_date}.json"
-        if raw_path.is_file():
-            raw_payload = json.loads(raw_path.read_text(encoding="utf-8"))
-            for item in raw_payload.get("vulnerabilities") or []:
-                cid = str(item.get("cve_id") or "").upper()
-                if cid in cves:
-                    raw_map[cid] = item
+    raw_source: dict[str, str] = {}
+    if args.with_raw or raw_fields:
+        raw_map, raw_source = _find_raw_feed_entries(set(cves), args.date)
 
     conn = _connect_ro()
     try:
@@ -544,13 +723,20 @@ def cmd_show(args: argparse.Namespace) -> int:
                     entry = full_entry
             if args.with_raw:
                 if cid in raw_map:
+                    entry["raw_feed_source"] = raw_source[cid]
                     entry["raw_feed"] = raw_map[cid]
                 else:
-                    entry["raw_feed_note"] = f"not found in feeds_{raw_date}.json"
+                    entry["raw_feed_note"] = "not found in raw feeds"
+            elif raw_fields:
+                if cid in raw_map:
+                    entry["raw_feed_source"] = raw_source[cid]
+                    entry["raw_fields"] = {rf: raw_map[cid].get(rf) for rf in raw_fields}
+                else:
+                    entry["raw_feed_note"] = "not found in raw feeds"
             items.append(entry)
     finally:
         conn.close()
-    print(json.dumps({"items": items}, ensure_ascii=False, indent=2))
+    _emit_json({"items": items}, pretty=args.pretty)
     return 0
 
 
@@ -576,12 +762,12 @@ def cmd_search(args: argparse.Namespace) -> int:
     finally:
         conn.close()
 
-    items = [
-        {
+    items = []
+    for r in rows:
+        item = {
             "cve_id": r["cve_id"],
             "vendor": r["vendor"] or "",
             "product": r["product"] or "",
-            "title": _truncate(r["title"], 140),
             "severity": r["severity"],
             "cvss": r["cvss"],
             "status": r["status"],
@@ -590,9 +776,10 @@ def cmd_search(args: argparse.Namespace) -> int:
             "published_date": r["published_date"] or "",
             "missing_fields": _missing_hot_fields(r),
         }
-        for r in rows
-    ]
-    print(json.dumps({"query": args.query, "returned": len(items), "items": items}, ensure_ascii=False, indent=2))
+        _set_preview(item, "title", r["title"], 140)
+        items.append(item)
+    out = {"query": args.query, "returned": len(items), "items": items}
+    _emit_records(out, items, args.format, args.pretty)
     return 0
 
 
@@ -618,53 +805,49 @@ def cmd_qa(args: argparse.Namespace) -> int:
         "en_vuln": dict(list(qa["en_vuln_map"].items())[:cap]),
         "en_tl_ids": [r["id"] for r in qa["en_tl"][:cap]],
     }
-    print(json.dumps(details, ensure_ascii=False, indent=2))
+    _emit_json(details, pretty=args.pretty)
     return 1
 
 
-def cmd_patch_timeline(args: argparse.Namespace) -> int:
-    payload = json.loads(args.json_path.read_text(encoding="utf-8"))
-    items = payload if isinstance(payload, list) else payload.get("timeline_patches", [])
-    if not items:
-        print(json.dumps({"updated": 0, "dedup_deleted": 0, "skipped": 0}))
-        return 0
-
-    conn = get_conn()
-    updated = 0
-    dedup_deleted = 0
-    skipped = 0
-    try:
-        for item in items:
-            tl_id = item.get("id")
-            if tl_id is None:
-                skipped += 1
-                continue
-            row = conn.execute("SELECT * FROM timeline WHERE id = ?", (tl_id,)).fetchone()
-            if row is None:
-                skipped += 1
-                continue
-            new_title = str(item.get("title") if item.get("title") is not None else (row["title"] or "")).strip()
-            new_detail = str(item.get("detail") if item.get("detail") is not None else (row["detail"] or "")).strip()
-            if is_internal_timeline_noise(new_title):
-                skipped += 1
-                continue
-            if new_title == (row["title"] or "") and new_detail == (row["detail"] or ""):
-                skipped += 1
+def _load_timeline_patch_file(path: Path) -> list[dict]:
+    if path.suffix.lower() == ".jsonl":
+        items: list[dict] = []
+        for idx, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            s = line.strip()
+            if not s or s.startswith("#"):
                 continue
             try:
-                conn.execute(
-                    "UPDATE timeline SET title = ?, detail = ? WHERE id = ?",
-                    (new_title, new_detail, tl_id),
-                )
-                updated += 1
-            except sqlite3.IntegrityError:
-                # Duplicate of an already translated (cve_id, event_date, event_type, title) row
-                conn.execute("DELETE FROM timeline WHERE id = ?", (tl_id,))
-                dedup_deleted += 1
-        conn.commit()
-    finally:
-        conn.close()
-    print(json.dumps({"updated": updated, "dedup_deleted": dedup_deleted, "skipped": skipped}))
+                obj = json.loads(s)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid JSONL in {path}:{idx}: {exc}") from exc
+            if isinstance(obj, dict) and isinstance(obj.get("timeline_patches"), list):
+                items.extend(obj["timeline_patches"])
+            elif isinstance(obj, dict) and "id" in obj:
+                items.append(obj)
+        return items
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(payload, list):
+        return payload
+    return list(payload.get("timeline_patches") or [])
+
+
+def load_timeline_patches(target_path: Path) -> list[dict]:
+    if target_path.is_dir():
+        files = sorted(
+            p for p in target_path.iterdir()
+            if p.is_file() and not p.name.startswith(".") and p.suffix.lower() in (".json", ".jsonl")
+        )
+        items: list[dict] = []
+        for fp in files:
+            items.extend(_load_timeline_patch_file(fp))
+        return items
+    return _load_timeline_patch_file(target_path)
+
+
+def cmd_patch_timeline(args: argparse.Namespace) -> int:
+    items = load_timeline_patches(args.json_path)
+    summary = apply_timeline_patches(items)
+    _emit_json(summary, pretty=args.pretty)
     return 0
 
 
@@ -691,54 +874,63 @@ def cmd_delete_cves(args: argparse.Namespace) -> int:
         conn.commit()
     finally:
         conn.close()
-    print(json.dumps({"deleted": deleted, "blocked_kev": blocked_kev, "not_found": not_found}, ensure_ascii=False))
+    _emit_json({"deleted": deleted, "blocked_kev": blocked_kev, "not_found": not_found}, pretty=args.pretty)
     return 1 if blocked_kev and not deleted else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
+    fmt_parent = argparse.ArgumentParser(add_help=False)
+    fmt_parent.add_argument("--pretty", action="store_true", help="Pretty-print JSON with indent=2 for debugging")
+
     parser = argparse.ArgumentParser(
         description="Progressive-disclosure CLI for vuln-tracker daily triage and backlog maintenance."
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_sum = sub.add_parser("summary", help="L0 overview: counts of QA issues, updates, backlog, and news clues")
+    p_sum = sub.add_parser("summary", parents=[fmt_parent], help="L0 overview: counts of QA issues, updates, backlog, and news clues")
     p_sum.add_argument("--date", default=None, help="Target YYYY-MM-DD (default: today)")
     p_sum.add_argument("--today-noise", action="store_true", help="Count consumer noise only on target date instead of full DB")
 
-    p_q = sub.add_parser("queue", help="L1 paginated work queues (translate | updated | enrich | noise)")
+    p_q = sub.add_parser("queue", parents=[fmt_parent], help="L1 paginated work queues (translate | updated | enrich | noise)")
     p_q.add_argument("--type", required=True, choices=("translate", "updated", "enrich", "noise"))
     p_q.add_argument("--kind", default="all", choices=("all", "vuln", "timeline"), help="For translate queue")
     p_q.add_argument("--scope", default="today", choices=("today", "backlog", "all"), help="Time scope")
     p_q.add_argument("--priority", default="kev,poc,crit95,crit90", help="Comma-separated enrich priority buckets")
+    p_q.add_argument("--exclude-updated", action="store_true", help="Exclude CVEs already present in today's updated queue")
+    p_q.add_argument("--exclude-cve-file", type=Path, default=None, help="Path to CVE list / JSON / JSONL file to exclude")
+    p_q.add_argument("--format", default="json", choices=("json", "jsonl", "tsv"), help="Output serialization format")
     p_q.add_argument("--date", default=None, help="Target YYYY-MM-DD (default: today)")
     p_q.add_argument("--limit", type=int, default=DEFAULT_LIMIT)
     p_q.add_argument("--offset", type=int, default=0)
 
-    p_cl = sub.add_parser("clues", help="L1 compact view of recent The Hacker News triage clues")
+    p_cl = sub.add_parser("clues", parents=[fmt_parent], help="L1 compact view of recent The Hacker News triage clues")
     p_cl.add_argument("--date", default=None, help="Target YYYY-MM-DD (default: today or latest)")
     p_cl.add_argument("--all", action="store_true", help="Include already-tracked and low-signal items")
+    p_cl.add_argument("--format", default="json", choices=("json", "jsonl", "tsv"), help="Output serialization format")
     p_cl.add_argument("--limit", type=int, default=20)
 
-    p_sh = sub.add_parser("show", help="L2 drill-down for 1-5 specific CVE records")
+    p_sh = sub.add_parser("show", parents=[fmt_parent], help="L2 drill-down for 1-5 specific CVE records")
     p_sh.add_argument("cves", nargs="+", help="CVE/GHSA/VULN IDs to inspect")
     p_sh.add_argument("--tl-limit", type=int, default=6)
     p_sh.add_argument("--refs-limit", type=int, default=10, help="Cap reference URLs (-1 for all)")
-    p_sh.add_argument("--fields", default="", help="Comma-separated subset of fields to return")
-    p_sh.add_argument("--with-raw", action="store_true", help="Also include raw feed entry if present")
-    p_sh.add_argument("--date", default=None, help="Feed date for --with-raw")
+    p_sh.add_argument("--fields", default="", help="Comma-separated subset of DB fields to return")
+    p_sh.add_argument("--raw-field", action="append", default=[], help="Losslessly extract specific raw feed field(s) only")
+    p_sh.add_argument("--with-raw", action="store_true", help="Include full raw feed entry if present")
+    p_sh.add_argument("--date", default=None, help="Feed date for --with-raw / --raw-field")
 
-    p_srch = sub.add_parser("search", help="Search existing DB vulnerabilities by vendor/product/keyword")
+    p_srch = sub.add_parser("search", parents=[fmt_parent], help="Search existing DB vulnerabilities by vendor/product/keyword")
     p_srch.add_argument("query", help="Keyword or CVE/vendor/product substring")
     p_srch.add_argument("--status", default="", help="Optional status filter (NEW/POC_PUBLIC/EXPLOITED/PATCHED)")
+    p_srch.add_argument("--format", default="json", choices=("json", "jsonl", "tsv"), help="Output serialization format")
     p_srch.add_argument("--limit", type=int, default=15)
 
-    p_qa = sub.add_parser("qa", help="Zero-exception QA gate (BAD_VER, BAD_META, EN_VULN, EN_TL)")
+    p_qa = sub.add_parser("qa", parents=[fmt_parent], help="Zero-exception QA gate (BAD_VER, BAD_META, EN_VULN, EN_TL)")
     p_qa.add_argument("--verbose", action="store_true", help="Print all failing IDs without cap")
 
-    p_pt = sub.add_parser("patch-timeline", help="Apply translated title/detail patches from a JSON file")
-    p_pt.add_argument("json_path", type=Path, help="JSON file with list or {timeline_patches: [...]}")
+    p_pt = sub.add_parser("patch-timeline", parents=[fmt_parent], help="Apply translated title/detail patches from JSON, JSONL, or directory")
+    p_pt.add_argument("json_path", type=Path, help="Path to JSON, JSONL, or staging directory")
 
-    p_del = sub.add_parser("delete-cves", help="Delete confirmed consumer-noise records cleanly")
+    p_del = sub.add_parser("delete-cves", parents=[fmt_parent], help="Delete confirmed consumer-noise records cleanly")
     p_del.add_argument("cves", nargs="+", help="CVE IDs to remove")
     p_del.add_argument("--allow-kev", action="store_true", help="Allow deleting KEV records (explicit override)")
 

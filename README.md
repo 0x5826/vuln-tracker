@@ -16,25 +16,48 @@
 4. **双视图静态看板与冷热归档**：支持按漏洞与按资产聚合双视图、浅色/深色主题自动跟随、近 7 天进展时间线（每页 50 条分页与实质进展筛选），以及超过 30 天记录按月分片（`dashboard/archive/YYYY-MM.json`）异步加载。
 5. **一键静态发布与通知**：内置 Cloudflare Workers/Pages 预构建静态部署脚本与 Telegram 摘要推送脚本。
 
+## 架构流程
+
+系统采用「零依赖本地 SQLite 事实源 + 渐进式调度 + 外置无损证据缓存 + 微批次流式入库」的闭环流水线：
+
+```mermaid
+flowchart LR
+    A["多源采集<br/>fetch_feeds.py"] --> B["渐进式分发<br/>intel_cli.py summary/queue"]
+    B --> C["无损证据缓存<br/>fetch_evidence.py"]
+    C --> D["微批次落盘<br/>staging/*.jsonl"]
+    D --> E["流式入库与归档<br/>ingest_intel.py --export-daily"]
+    E --> F["零异常验收<br/>intel_cli.py qa"]
+    F --> G["看板发布与白名单同步<br/>build_dashboard.py --publish --push-github"]
+```
+
+1. **多源采集**：`scripts/fetch_feeds.py` 增量拉取 CISA KEV、CVEListV5、NVD、GHSA、EPSS 与 THN 线索，经 Diff 引擎写入 `data/vulns.db` 与 `data/raw/`。
+2. **渐进式队列调度**：`scripts/intel_cli.py` 按「L0 计数 (`summary`) → L1 分页队列 (`queue`/`clues`) → L2 按需单条 (`show`)」分发待办，消除默认大文本截断盲区并跳过重叠条目（`--exclude-updated`）。
+3. **无损证据外置**：`scripts/fetch_evidence.py` 抓取外部公告/PoC 并剔除页面壳噪声，完整正文存盘于 `data/evidence/YYYY-MM-DD/`，仅向会话返回紧凑索引与硬事实摘要，按 `--lines`/`--grep`/`--section` 按需读取。
+4. **微批次流式入库与验收**：研判补丁以 `.jsonl` 分片落盘 `data/staging/YYYY-MM-DD/`，由 `scripts/ingest_intel.py` 单事务按字段级合并入库、生成日报与归档版 `data/daily_YYYY-MM-DD.json`，并经 `intel_cli.py qa` 验收（`BAD_VER=0`、`BAD_META=0`、`EN_VULN=0`、`EN_TL=0`）。
+5. **发布与白名单同步**：`scripts/build_dashboard.py --publish --push-github` 导出活跃/归档 JSON 与离线看板，发布至 Cloudflare 并由 `scripts/publish_daily_data.py` 按路径白名单提交每日数据至 GitHub。
+
 ## 目录结构
 
-- `AGENTS.md`：AI 每日双引擎巡检、全量数据校对、分层中文化与验收规范
+- `AGENTS.md`：AI 每日巡检 SOP 与上下文防爆规范（详尽字段规范见 [`docs/field_specs.md`](./docs/field_specs.md)）
 - `config/watchlist.json`：自定义软件/组件订阅清单与全局收录阈值
 - `data/vulns.db`：SQLite 主库（`vulnerabilities`、`timeline`、`daily_runs`）
-- `data/raw/`：多源采集脚本每日拉取的原始合并 JSON
+- `data/raw/`：多源采集脚本每日拉取的原始合并 JSON 与新闻线索
 - `dashboard/index.html`：交互式静态看板（默认展示近 30 天活跃及未修复 KEV 漏洞，支持浅色/深色自动跟随、一键复制、Markdown/JSON/PDF 导出与历史归档按需加载）
 - `dashboard/data.js`：由 `scripts/build_dashboard.py` 自动导出的近 30 天活跃热数据包
-- `dashboard/vulns.json`：供外部智能体直接读取的纯 JSON 活跃热漏洞接口
+- `dashboard/vulns.json` / `dashboard/recent.json`：供外部智能体读取的纯 JSON 活跃漏洞与近 7 天进展接口
 - `dashboard/archive/`：超过 30 天且无近期进展的漏洞按月拆分归档（`index.json` + `YYYY-MM.json`）
 - `dashboard/index_standalone.html`：内联活跃数据后的单文件离线版，便于单独发送或分享
 - `reports/YYYY-MM-DD.md`：每日 Markdown 日报归档
 - `outbox/telegram_msg.txt`：待推送给 Telegram 的精简摘要队列
 - `scripts/`：
-  - `fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVE.org CVEListV5 + NVD + GHSA + FIRST EPSS）
+  - `fetch_feeds.py`：多源自动化采集脚本（CISA KEV + CVE.org CVEListV5 + NVD + GHSA + FIRST EPSS + THN）
+  - `fetch_evidence.py`：无损网页净化与本地证据缓存脚本（支持缓存命中、JS/WAF 阻断识别与 `--grep`/`--lines`/`--section` 读取）
+  - `intel_cli.py`：渐进式队列调度、局部原始字段读取、`patch-timeline` 与 `qa` 验收工具
   - `db.py`：SQLite 存储、自动状态/评分 Diff 引擎及中文防覆盖保护
-  - `ingest_intel.py`：将结构化情报 JSON 写入数据库、生成日报并触发看板重建
-  - `build_dashboard.py`：导出 `dashboard/data.js`、`dashboard/vulns.json` 与 `dashboard/index_standalone.html`（支持 `--publish` 发布）
-  - `deploy_cloudflare.py`：将 `dashboard/index_standalone.html` 作为 `index.html` 发布到 Cloudflare 并绑定 `vuln-tracker.seckv.com`
+  - `ingest_intel.py`：支持 `.json`、`.jsonl` 与 `staging` 目录流式入库、日报合并与归档导出
+  - `build_dashboard.py`：导出 `dashboard/data.js`、`vulns.json`、`recent.json` 与 `index_standalone.html`（支持 `--publish` / `--push-github`）
+  - `deploy_cloudflare.py`：将静态产物发布到 Cloudflare 并绑定 `vuln-tracker.seckv.com`
+  - `publish_daily_data.py`：QA 门禁核验与严格路径白名单 GitHub 自动推送
   - `send_telegram.sh`：读取 `outbox/telegram_msg.txt` 并调用 Telegram Bot API 推送
 
 ## 快速使用
@@ -51,15 +74,15 @@
    ```bash
    python3 scripts/fetch_feeds.py
    ```
-4. **导入 AI 研判或手工整理的 JSON 情报**：
+4. **导入 AI 研判或微批次 JSONL 目录并归档**：
    ```bash
-   python3 scripts/ingest_intel.py data/daily_YYYY-MM-DD.json ai-daily-intel
+   python3 scripts/ingest_intel.py data/staging/YYYY-MM-DD/ ai-daily-intel --export-daily
    ```
 5. **发布独立版看板到 Cloudflare**（访问域名 `https://vuln-tracker.seckv.com/`，需先完成 `cf auth login`）：
    ```bash
    python3 scripts/deploy_cloudflare.py
    ```
-   也可以在执行 `python3 scripts/build_dashboard.py --publish` 或 `python3 scripts/ingest_intel.py <json> <label> --publish` 时一步完成构建与发布。
+   也可以在执行 `python3 scripts/build_dashboard.py --publish --push-github` 时一步完成构建、发布与每日数据白名单推送。
 6. **发送待推 Telegram 日报**（需配置环境变量 `TELEGRAM_TOKEN` 与 `TELEGRAM_CHAT_ID`）：
    ```bash
    bash scripts/send_telegram.sh

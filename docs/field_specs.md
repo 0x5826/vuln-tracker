@@ -82,7 +82,12 @@
 - 常用 `timeline.event_type`：`DISCOVERED` / `PUBLISHED` / `PATCH_RELEASED` / `POC_PUBLIC` / `KEV_ADDED` / `STATUS_CHANGE` / `SCORE_CHANGE` / `UPDATE`
 - **增量更新既有漏洞**：调用 `ingest_intel.py` 更新库内已有记录时，仅需传 `cve_id` 与要补充/更新的字段（以及需要新加的真实世界 `timeline` 事件）；`scripts/db.py` 会自动保留既有中文与 `references`。**严禁**伪造 `AI 巡检补盲`、`补齐元数据`、`THN 线索复核` 等内部工作流水账写入 `timeline`。
 
-### 3.2 `intel_cli.py patch-timeline` 批量汉化时间线补丁
+### 3.2 `data/staging/YYYY-MM-DD/*.jsonl` 微批次流式补丁与时间线补丁
+
+- 支持每行一条 JSON 漏洞对象（局部更新或完整新增均可），同一 `cve_id` 跨文件时由 `ingest_intel.py` 按文件名排序并在导出 `--export-daily` 时按字段级无损合并。
+- `timeline_patches` 既可单独使用 `python3 scripts/intel_cli.py patch-timeline <path>`，也可直接放入 `data/staging/YYYY-MM-DD/` 目录（行内含 `id` + `title`/`detail` 或 `{"timeline_patches": [...]}`），由 `ingest_intel.py` 一并入库。
+
+### 3.3 `intel_cli.py patch-timeline` 批量汉化时间线补丁
 
 ```json
 {

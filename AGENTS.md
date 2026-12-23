@@ -1,16 +1,19 @@
 # AGENTS.md — Vuln Tracker 每日漏洞情报巡检规范（渐进式入口）
 
-本仓库为**零第三方依赖（Python 3 标准库 + SQLite + 纯静态 HTML 看板）**的漏洞情报追踪库。详细字段规范与 JSON 样例已拆至 [docs/field_specs.md](file:///Users/dante/Gitea/vuln-tracker/docs/field_specs.md)，仅在编写补丁或核对边界时按需查阅。
+本仓库为**零第三方依赖（Python 3 标准库 + SQLite + 纯静态 HTML 看板）**的漏洞情报追踪库。详细字段规范与 JSON/JSONL 样例见 [docs/field_specs.md](file:///Users/dante/Gitea/vuln-tracker/docs/field_specs.md)，仅在编写补丁或核对边界时按需查阅。
 
 ## 1. 核心脚本与上下文约束
 
 - `config/watchlist.json`：订阅清单与阈值（`always_include_kev` / `always_include_itw` / `always_include_critical_cvss`）。
-- `scripts/fetch_feeds.py`：多源增量抓取写入 `data/vulns.db`、`data/raw/feeds_YYYY-MM-DD.json` 及 `data/raw/news_clues_YYYY-MM-DD.json`。
-- `scripts/intel_cli.py`：**渐进式调度与运维工具**（`summary` / `queue` / `clues` / `search` / `show` / `qa` / `patch-timeline` / `delete-cves`）。
-- `scripts/ingest_intel.py`：将 `data/daily_YYYY-MM-DD.json` 合并入库（支持仅传变更字段的局部补丁），同日多次运行自动去重合并日报并重建看板。
+- `scripts/fetch_feeds.py`：多源增量抓取写入 `data/vulns.db`、`data/raw/feeds_YYYY-MM-DD.json` 与 `data/raw/news_clues_YYYY-MM-DD.json`。
+- `scripts/fetch_evidence.py`：**无损网页净化与本地证据缓存**（`fetch` 存盘至 `data/evidence/YYYY-MM-DD/` 并仅返回紧凑元数据索引与硬事实摘要；`read <id> --lines / --grep / --section` 按需无损提取）。
+- `scripts/intel_cli.py`：**渐进式调度与运维工具**（`summary` / `queue` / `clues` / `search` / `show` / `qa` / `patch-timeline` / `delete-cves`；默认紧凑 JSON 输出，支持 `--pretty`、`--format jsonl|tsv`、`--exclude-updated` 与 `show --raw-field`）。
+- `scripts/ingest_intel.py`：支持 `.json`、`.jsonl` 或暂存目录（`data/staging/YYYY-MM-DD/`）合并入库（含时间线补丁），支持 `--no-build` 延迟重建与 `--export-daily` 自动去重合并生成归档版 `data/daily_YYYY-MM-DD.json`。
 - `scripts/build_dashboard.py` / `scripts/deploy_cloudflare.py` / `scripts/publish_daily_data.py`：生成静态产物、发布 `https://vuln-tracker.seckv.com/` 并按路径白名单自动提交推送每日数据至 GitHub。
 
-> **上下文防爆铁律**：**禁止**整份读取 `data/raw/feeds_*.json` 或全表导出 `data/vulns.db`；一律通过 `intel_cli.py` 按 **L0 总览 → L1 分页队列 → L2 单条下钻** 渐进加载与分批处理。
+> **上下文防爆铁律**：
+> 1. **禁止**整份读取 `data/raw/feeds_*.json` 或全表导出 `data/vulns.db`；一律通过 `intel_cli.py` 按 **L0 总览 → L1 分页队列 → L2 单条下钻** 渐进加载。
+> 2. **禁止**将未净化的长网页原文直接保留在主会话中；联网抓取厂商公告/PoC/THN 报道一律优先运行 `python3 scripts/fetch_evidence.py fetch <url...>` 存盘后再用 `read` 按需核对细节（遇到 `blocked_or_js_required` 再回退 `search_web` 或浏览器工具）。
 
 ## 2. 每日巡检 SOP（推荐东八区 07:00 执行）
 
@@ -22,15 +25,19 @@
    ```bash
    python3 scripts/intel_cli.py summary
    ```
-3. **L1 分批处理与更新既有数据**（每批 `--limit 10~20`，需要细节时再对单个 CVE 执行 `python3 scripts/intel_cli.py show CVE-...`）：
+3. **L1/L2 分片核验与微批次落盘**：
    - **去噪**：`python3 scripts/intel_cli.py queue --type noise --scope today` → 确认消费级噪音后执行 `python3 scripts/intel_cli.py delete-cves CVE-...`。
-   - **中文化待办**：`python3 scripts/intel_cli.py queue --type translate --limit 20` → 主记录补译写入 `data/daily_YYYY-MM-DD.json`，纯时间线补译写入临时补丁经 `python3 scripts/intel_cli.py patch-timeline <json>` 应用后清理临时文件。
-   - **既有数据进度核验**：`python3 scripts/intel_cli.py queue --type updated --limit 20` → 检查今日更新的存量漏洞（新增 PoC / KEV / 评分 / 厂商通告），按需联网补齐新缓解/检测策略。
-   - **高危/在野缺项补盲**：先清理当日 `queue --type enrich --scope today --limit 15`；若当日任务上下文充裕，再从 `queue --type enrich --scope backlog --limit 5` 顺手回填最多 5 条高优先级存量缺项（`KEV > PoC > CVSS >= 9.5`）。
-   - **媒体线索与外部 0-day 补盲**：`python3 scripts/intel_cli.py clues --limit 15` 筛查 The Hacker News 线索（对无 CVE 标题先用 `search <厂商/产品>` 确认是否已在库内追踪），同时联网检索近 24–48h 0-day、重大在野利用链（非默认阈值设 `"force_include": true`）及订阅组件官方通告；决定合入的条目必须联网核实一手版本与修复方案。
-4. **分批入库与零异常验收**：
+   - **队列拆分**：
+     - 中文化待办（每批 `--limit 6`，完整原文不截断）：`python3 scripts/intel_cli.py queue --type translate --limit 6`；
+     - 当日既有进度更新：`python3 scripts/intel_cli.py queue --type updated --limit 15 --format jsonl`；
+     - 当日缺项补盲（自动跳过已进 `updated` 队列避免重查）：`python3 scripts/intel_cli.py queue --type enrich --scope today --exclude-updated --limit 15 --format jsonl`（上下文充裕时再从 `--scope backlog --limit 5` 顺手回填存量高优缺项）；
+     - 媒体与 0-day 线索：`python3 scripts/intel_cli.py clues --limit 15 --format jsonl`。
+   - **执行策略（自适应扇出）**：
+     - 若当日总待办 `<= 8` 条：主控直接通过 `fetch_evidence.py` 取证并写出分片 `.jsonl` 至 `data/staging/YYYY-MM-DD/`；
+     - 若待办较多（`> 8` 条）：按 **子任务 A（clues/0-day）+ 子任务 B/C/...（每批 5–8 个 CVE）** 扇出独立子代理，各子代理仅向 `data/staging/YYYY-MM-DD/<prefix>_<batch>.jsonl`（禁止直接并发写 `data/vulns.db`）写入结果并仅向主控返回文件路径、处理条数与异常项。
+4. **统一流式入库、导出归档与零异常验收**：
    ```bash
-   python3 scripts/ingest_intel.py data/daily_YYYY-MM-DD.json ai-daily-intel
+   python3 scripts/ingest_intel.py data/staging/YYYY-MM-DD/ ai-daily-intel --export-daily
    python3 scripts/intel_cli.py qa
    ```
    须确认 `BAD_VER=0`、`BAD_META=0`、`EN_VULN=0`、`EN_TL=0` 且清理所有临时 `tmp_*.json`。
@@ -38,4 +45,4 @@
    ```bash
    python3 scripts/build_dashboard.py --publish --push-github
    ```
-   > `publish_daily_data.py` 严格只提交每日数据、日报与导出看板产物，自动拦截源码/配置改动。日常人工代码与配置变更仍遵循确认与 `code-review-checker` 审查流程。
+   > `publish_daily_data.py` 严格只提交每日数据、日报与导出看板产物，自动拦截源码/配置及 `.gitignore`（`data/evidence/`、`data/staging/`）文件。日常人工代码与配置变更仍遵循确认与 `code-review-checker` 审查流程。

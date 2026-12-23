@@ -6,3 +6,5 @@ __pycache__/
 dev-test/
 tmp_*.json
 outbox/sent/
+data/evidence/
+data/staging/

@@ -661,6 +661,49 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
     return "unchanged", []
 
 
+def apply_timeline_patches(items: list[dict]) -> dict:
+    """Apply translated title/detail patches to timeline rows cleanly, removing uniqueness collisions."""
+    if not items:
+        return {"updated": 0, "dedup_deleted": 0, "skipped": 0}
+
+    conn = get_conn()
+    updated = 0
+    dedup_deleted = 0
+    skipped = 0
+    try:
+        for item in items:
+            tl_id = item.get("id")
+            if tl_id is None:
+                skipped += 1
+                continue
+            row = conn.execute("SELECT * FROM timeline WHERE id = ?", (tl_id,)).fetchone()
+            if row is None:
+                skipped += 1
+                continue
+            new_title = str(item.get("title") if item.get("title") is not None else (row["title"] or "")).strip()
+            new_detail = str(item.get("detail") if item.get("detail") is not None else (row["detail"] or "")).strip()
+            if is_internal_timeline_noise(new_title):
+                skipped += 1
+                continue
+            if new_title == (row["title"] or "") and new_detail == (row["detail"] or ""):
+                skipped += 1
+                continue
+            try:
+                conn.execute(
+                    "UPDATE timeline SET title = ?, detail = ? WHERE id = ?",
+                    (new_title, new_detail, tl_id),
+                )
+                updated += 1
+            except sqlite3.IntegrityError:
+                # Duplicate of an already translated (cve_id, event_date, event_type, title) row
+                conn.execute("DELETE FROM timeline WHERE id = ?", (tl_id,))
+                dedup_deleted += 1
+        conn.commit()
+    finally:
+        conn.close()
+    return {"updated": updated, "dedup_deleted": dedup_deleted, "skipped": skipped}
+
+
 if __name__ == "__main__":
     conn = get_conn()
     conn.close()
