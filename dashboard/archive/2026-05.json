@@ -1,6 +1,6 @@
 {
   "month": "2026-05",
-  "generated_at": "2026-12-23T09:39:40+08:00",
+  "generated_at": "2026-12-24T07:13:19+08:00",
   "count": 1,
   "vulnerabilities": [
     {
@@ -21,7 +21,7 @@
       "published_date": "2026-05-11",
       "first_seen_at": "2026-12-23T07:03:09+08:00",
       "last_updated_at": "2026-12-23T07:03:09+08:00",
-      "has_recent_update": true,
+      "has_recent_update": false,
       "exploit_conditions": "1. 运行未合入修复提交 f385dd9eeaca 的受影响 Linux 内核并启用 AF_RXRPC 协议栈；\n2. 攻击者发送带有外部分页片段（paged frags）且非克隆（skb_cloned() 为假）的 DATA/RESPONSE 数据包。",
       "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-43500",
       "detection_and_hunting": "1. 受影响资产排查：检查全网 Linux 服务器内核版本及发行版安全通告是否合入提交 f385dd9eeaca；\n2. 互联网暴露面核查：核查开放 UDP 7000–7009 等 AFS/RxRPC 通信端口的主机范围；\n3. 入侵日志与 IOC 排查：排查系统内核日志中 rxrpc 模块异常崩溃、内存破坏告警及来自异常主机的 RxRPC 报文（公开修复提交及细节已发布）。",

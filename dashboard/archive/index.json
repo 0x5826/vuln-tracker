@@ -1,31 +1,31 @@
 {
-  "generated_at": "2026-12-23T09:39:40+08:00",
-  "cutoff_date": "2026-11-23",
+  "generated_at": "2026-12-24T07:13:19+08:00",
+  "cutoff_date": "2026-11-24",
   "window_days": 30,
-  "total_archived": 45,
+  "total_archived": 71,
   "months": [
     {
       "month": "2026-11",
       "file": "2026-11.json",
-      "count": 5,
+      "count": 15,
       "kev_count": 0,
-      "poc_count": 5,
+      "poc_count": 15,
       "critical_count": 2
     },
     {
       "month": "2026-10",
       "file": "2026-10.json",
-      "count": 4,
+      "count": 14,
       "kev_count": 0,
-      "poc_count": 2,
+      "poc_count": 12,
       "critical_count": 4
     },
     {
       "month": "2026-09",
       "file": "2026-09.json",
-      "count": 24,
+      "count": 30,
       "kev_count": 0,
-      "poc_count": 22,
+      "poc_count": 28,
       "critical_count": 13
     },
     {

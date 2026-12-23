@@ -1,6 +1,6 @@
 {
   "month": "2026-04",
-  "generated_at": "2026-12-23T09:39:40+08:00",
+  "generated_at": "2026-12-24T07:13:19+08:00",
   "count": 1,
   "vulnerabilities": [
     {
@@ -21,7 +21,7 @@
       "published_date": "2026-04-21",
       "first_seen_at": "2026-12-23T07:03:09+08:00",
       "last_updated_at": "2026-12-23T07:03:09+08:00",
-      "has_recent_update": true,
+      "has_recent_update": false,
       "exploit_conditions": "1. 部署 0.1.7 及更早版本的 haris-musa/excel-mcp-server 且以 SSE 或 Streamable-HTTP 远程传输模式运行；\n2. 未认证网络攻击者可达服务端口并传入恶意构造的 filepath 参数。",
       "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-40576",
       "detection_and_hunting": "1. 受影响资产排查：扫描 AI 工具与办公自动化节点中 excel-mcp-server 版本是否 <= 0.1.7 并检查其传输模式；\n2. 互联网暴露面核查：核查 SSE/Streamable-HTTP 监听端口是否暴露至公网或内网非隔离区；\n3. 入侵日志与 IOC 排查：审计 MCP 工具调用日志中含 ../ 或绝对路径的 filepath 参数以及宿主机非工作目录文件读写变更（GHSA-j98m-w3xp-9f56 已公开详情）。",

@@ -1,107 +1,8 @@
 {
   "month": "2026-08",
-  "generated_at": "2026-12-23T09:39:40+08:00",
+  "generated_at": "2026-12-24T07:13:19+08:00",
   "count": 6,
   "vulnerabilities": [
-    {
-      "cve_id": "CVE-2026-82090",
-      "title": "Pocket (<= 8.33.0.0) Save to Pocket DOM 注入 XSS 致原生桥接状态篡改漏洞",
-      "vendor": "getpocket",
-      "product": "Pocket",
-      "severity": "CRITICAL",
-      "cvss": 9.2,
-      "epss": 0.0035,
-      "status": "POC_PUBLIC",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "Pocket <= 8.33.0.0",
-      "summary": "Pocket 8.33.0.0 及更早版本在“Save to Pocket”功能中将外部 HTML 直接注入 DOM 而不做过滤（CVSS 9.2），可使恶意 JavaScript 代码执行并通过原生桥接（native bridge）方法篡改应用程序状态，目前 GitHub 已公开相关漏洞利用细节。",
-      "remediation": "立即升级或迁移至受支持的最新安全版本（若产品已停止维护则应停用并卸载受影响客户端）。",
-      "published_date": "2026-08-28",
-      "first_seen_at": "2026-12-23T07:03:09+08:00",
-      "last_updated_at": "2026-12-23T07:03:09+08:00",
-      "has_recent_update": true,
-      "exploit_conditions": "1. 客户端使用 8.33.0.0 及更早版本的 getpocket Pocket 应用；\n2. 攻击者诱导用户通过“Save to Pocket”功能保存包含恶意外部 HTML 内容的网页。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-82090",
-      "detection_and_hunting": "1. 受影响资产排查：核查终端安装的 Pocket 客户端版本号是否 <= 8.33.0.0；\n2. 互联网暴露面核查：评估允许通过深层链接或分享菜单向客户端投递外部网页内容的入口；\n3. 入侵日志与 IOC 排查：检查客户端异常网页内容缓存及利用原生 JS Bridge 触发的非预期状态变更（GitHub pocket-android-xss-0click-cve 仓库已公开细节）。",
-      "cpe_purl": "",
-      "agent_prompt": "",
-      "mitigation": "暂无法升级或替换时：\n1. 避免使用受影响客户端打开或保存来源不明的外部网页链接；\n2. 从企业终端软件清单中下线老旧存在已知 PoC 的 Pocket 客户端版本。",
-      "attack_vector": "NETWORK",
-      "matched_subs": [],
-      "references": [
-        "https://github.com/FUNFACTOR1/pocket-android-xss-0click-cve"
-      ],
-      "poc_urls": [
-        "https://github.com/FUNFACTOR1/pocket-android-xss-0click-cve"
-      ],
-      "asset_key": "getpocket--pocket",
-      "asset_vendor": "getpocket",
-      "asset_product": "Pocket",
-      "asset_label": "getpocket · Pocket",
-      "timeline": [
-        {
-          "event_date": "2026-08-28",
-          "event_type": "POC_PUBLIC",
-          "title": "CVE.org (CNA) 公开披露（CVSS 9.2 · 含 Exploit 标记）",
-          "detail": "Pocket 8.33.0.0 及更早版本在“Save to Pocket”功能中将外部 HTML 直接注入 DOM 且未过滤，攻击者可通过 XSS 调用原生桥接方法篡改应用状态。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-82090"
-        }
-      ]
-    },
-    {
-      "cve_id": "CVE-2026-68766",
-      "title": "hashcat (<= 7.1.2) restore 恢复文件选项注入致任意文件写入与代码执行漏洞",
-      "vendor": "hashcat",
-      "product": "hashcat",
-      "severity": "HIGH",
-      "cvss": 8.5,
-      "epss": 0.00236,
-      "status": "POC_PUBLIC",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "hashcat <= 7.1.2",
-      "summary": "hashcat 7.1.2 及更早版本在解析 restore 恢复文件时未限制命令行选项（CVSS 8.5），攻击者可在恢复文件中注入 --outfile 与 --potfile-path 等输出重定向参数，向任意目标文件追加攻击者可控内容，指向 Shell 启动脚本即可实现任意代码执行，目前漏洞细节已公开。",
-      "remediation": "立即关注并升级至 hashcat 合入 Issue #4738 修复的 7.1.2 之后安全版本。",
-      "published_date": "2026-08-22",
-      "first_seen_at": "2026-12-23T07:03:09+08:00",
-      "last_updated_at": "2026-12-23T07:03:09+08:00",
-      "has_recent_update": true,
-      "exploit_conditions": "1. 运维或安全分析环境使用 7.1.2 及更早版本的 hashcat 加载恢复任务；\n2. 攻击者诱导目标用户或自动化平台使用恶意构造的 .restore 文件运行 hashcat --restore。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-68766",
-      "detection_and_hunting": "1. 受影响资产排查：核查密码审计主机及自动化工具链安装的 hashcat 版本是否 <= 7.1.2；\n2. 互联网暴露面核查：排查允许提交或导入外部 .restore 会话文件的分布式任务节点；\n3. 入侵日志与 IOC 排查：检查非预期的 .restore 文件中是否夹带 --outfile、--potfile-path 等输出重定向参数，并审计 ~/.bashrc 等 Shell 启动文件是否被追加内容（GitHub Issue #4738 已公开细节）。",
-      "cpe_purl": "",
-      "agent_prompt": "",
-      "mitigation": "暂无法升级时：\n1. 严禁使用 hashcat --restore 加载来自不可信外部或第三方的 .restore 文件；\n2. 在独立非特权容器/沙箱中运行密码恢复任务，挂载只读主目录。",
-      "attack_vector": "LOCAL",
-      "matched_subs": [],
-      "references": [
-        "https://github.com/hashcat/hashcat/issues/4738",
-        "https://github.com/hashcat/hashcat",
-        "https://github.com/hashcat/hashcat/commit/fcae69f2438ff8eae0dc8e206b78067a1e465ed4",
-        "https://github.com/hashcat/hashcat/blob/v7.1.2/src/restore.c#L365-L369",
-        "https://www.vulncheck.com/advisories/hashcat-through-arbitrary-file-write-via-restore-file-option-injection",
-        "http://www.openwall.com/lists/oss-security/2026/12/22/23"
-      ],
-      "poc_urls": [
-        "https://github.com/hashcat/hashcat/issues/4738"
-      ],
-      "asset_key": "hashcat--hashcat",
-      "asset_vendor": "hashcat",
-      "asset_product": "hashcat",
-      "asset_label": "hashcat",
-      "timeline": [
-        {
-          "event_date": "2026-08-22",
-          "event_type": "POC_PUBLIC",
-          "title": "CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）",
-          "detail": "hashcat <= 7.1.2 解析 restore 恢复文件时未限制命令行选项，攻击者可注入 --outfile 与 --potfile-path 向任意文件（如 Shell 启动脚本）追加内容并触发代码执行。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-68766"
-        }
-      ]
-    },
     {
       "cve_id": "CVE-2026-80725",
       "title": "Linux Kernel net/gro BIG TCP 聚合校验缺陷越界写入漏洞",
@@ -151,6 +52,53 @@
           "title": "CVE.org (CNA) 公开披露（CVSS 9.8）",
           "detail": "Linux 内核 skb_gro_receive() 检查 skb_headroom(p) 而非 MAC 头前实际空间（p->mac_header），构造的数据帧（如经 AF_PACKET 注入）可在 p->mac_header < 8 字节时绕过校验；当 ipv6_gro_complete() 插入临时 HBH jumbo 头时，memmove() 从 skb->head 之前开始写入，导致越界写（内核已修复）。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-80725"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-82090",
+      "title": "Pocket (<= 8.33.0.0) Save to Pocket DOM 注入 XSS 致原生桥接状态篡改漏洞",
+      "vendor": "getpocket",
+      "product": "Pocket",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "epss": 0.0035,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "Pocket <= 8.33.0.0",
+      "summary": "Pocket 8.33.0.0 及更早版本在“Save to Pocket”功能中将外部 HTML 直接注入 DOM 而不做过滤（CVSS 9.2），可使恶意 JavaScript 代码执行并通过原生桥接（native bridge）方法篡改应用程序状态，目前 GitHub 已公开相关漏洞利用细节。",
+      "remediation": "立即升级或迁移至受支持的最新安全版本（若产品已停止维护则应停用并卸载受影响客户端）。",
+      "published_date": "2026-08-28",
+      "first_seen_at": "2026-12-23T07:03:09+08:00",
+      "last_updated_at": "2026-12-23T07:03:09+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 客户端使用 8.33.0.0 及更早版本的 getpocket Pocket 应用；\n2. 攻击者诱导用户通过“Save to Pocket”功能保存包含恶意外部 HTML 内容的网页。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-82090",
+      "detection_and_hunting": "1. 受影响资产排查：核查终端安装的 Pocket 客户端版本号是否 <= 8.33.0.0；\n2. 互联网暴露面核查：评估允许通过深层链接或分享菜单向客户端投递外部网页内容的入口；\n3. 入侵日志与 IOC 排查：检查客户端异常网页内容缓存及利用原生 JS Bridge 触发的非预期状态变更（GitHub pocket-android-xss-0click-cve 仓库已公开细节）。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级或替换时：\n1. 避免使用受影响客户端打开或保存来源不明的外部网页链接；\n2. 从企业终端软件清单中下线老旧存在已知 PoC 的 Pocket 客户端版本。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/FUNFACTOR1/pocket-android-xss-0click-cve"
+      ],
+      "poc_urls": [
+        "https://github.com/FUNFACTOR1/pocket-android-xss-0click-cve"
+      ],
+      "asset_key": "getpocket--pocket",
+      "asset_vendor": "getpocket",
+      "asset_product": "Pocket",
+      "asset_label": "getpocket · Pocket",
+      "timeline": [
+        {
+          "event_date": "2026-08-28",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.2 · 含 Exploit 标记）",
+          "detail": "Pocket 8.33.0.0 及更早版本在“Save to Pocket”功能中将外部 HTML 直接注入 DOM 且未过滤，攻击者可通过 XSS 调用原生桥接方法篡改应用状态。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-82090"
         }
       ]
     },
@@ -247,6 +195,58 @@
           "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
           "detail": "CVE.org (CNA) 同步披露技术细节：WWBN AVideo 29.1.0 之前版本的 `getToken()` 生成的令牌未绑定用户身份与用途，Gallery 界面直接放行任意有效令牌导致授权绕过（CVSS 8.7）。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-59256"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-68766",
+      "title": "hashcat (<= 7.1.2) restore 恢复文件选项注入致任意文件写入与代码执行漏洞",
+      "vendor": "hashcat",
+      "product": "hashcat",
+      "severity": "HIGH",
+      "cvss": 8.5,
+      "epss": 0.00236,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "hashcat <= 7.1.2",
+      "summary": "hashcat 7.1.2 及更早版本在解析 restore 恢复文件时未限制命令行选项（CVSS 8.5），攻击者可在恢复文件中注入 --outfile 与 --potfile-path 等输出重定向参数，向任意目标文件追加攻击者可控内容，指向 Shell 启动脚本即可实现任意代码执行，目前漏洞细节已公开。",
+      "remediation": "立即关注并升级至 hashcat 合入 Issue #4738 修复的 7.1.2 之后安全版本。",
+      "published_date": "2026-08-22",
+      "first_seen_at": "2026-12-23T07:03:09+08:00",
+      "last_updated_at": "2026-12-23T07:03:09+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 运维或安全分析环境使用 7.1.2 及更早版本的 hashcat 加载恢复任务；\n2. 攻击者诱导目标用户或自动化平台使用恶意构造的 .restore 文件运行 hashcat --restore。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-68766",
+      "detection_and_hunting": "1. 受影响资产排查：核查密码审计主机及自动化工具链安装的 hashcat 版本是否 <= 7.1.2；\n2. 互联网暴露面核查：排查允许提交或导入外部 .restore 会话文件的分布式任务节点；\n3. 入侵日志与 IOC 排查：检查非预期的 .restore 文件中是否夹带 --outfile、--potfile-path 等输出重定向参数，并审计 ~/.bashrc 等 Shell 启动文件是否被追加内容（GitHub Issue #4738 已公开细节）。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 严禁使用 hashcat --restore 加载来自不可信外部或第三方的 .restore 文件；\n2. 在独立非特权容器/沙箱中运行密码恢复任务，挂载只读主目录。",
+      "attack_vector": "LOCAL",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/hashcat/hashcat/issues/4738",
+        "https://github.com/hashcat/hashcat",
+        "https://github.com/hashcat/hashcat/commit/fcae69f2438ff8eae0dc8e206b78067a1e465ed4",
+        "https://github.com/hashcat/hashcat/blob/v7.1.2/src/restore.c#L365-L369",
+        "https://www.vulncheck.com/advisories/hashcat-through-arbitrary-file-write-via-restore-file-option-injection",
+        "http://www.openwall.com/lists/oss-security/2026/12/22/23"
+      ],
+      "poc_urls": [
+        "https://github.com/hashcat/hashcat/issues/4738"
+      ],
+      "asset_key": "hashcat--hashcat",
+      "asset_vendor": "hashcat",
+      "asset_product": "hashcat",
+      "asset_label": "hashcat",
+      "timeline": [
+        {
+          "event_date": "2026-08-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）",
+          "detail": "hashcat <= 7.1.2 解析 restore 恢复文件时未限制命令行选项，攻击者可注入 --outfile 与 --potfile-path 向任意文件（如 Shell 启动脚本）追加内容并触发代码执行。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-68766"
         }
       ]
     },

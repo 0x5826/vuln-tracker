@@ -1,6 +1,6 @@
 {
   "month": "2026-06",
-  "generated_at": "2026-12-23T09:39:40+08:00",
+  "generated_at": "2026-12-24T07:13:19+08:00",
   "count": 1,
   "vulnerabilities": [
     {
@@ -21,7 +21,7 @@
       "published_date": "2026-06-26",
       "first_seen_at": "2026-12-23T07:03:09+08:00",
       "last_updated_at": "2026-12-23T07:03:09+08:00",
-      "has_recent_update": true,
+      "has_recent_update": false,
       "exploit_conditions": "1. 多用户共享同一台运行 Wolfram Cloud 14.2.1 之前版本的实例；\n2. 本地低权限攻击者拥有对共享 /tmp/ 目录（含 /tmp/UserTemporaryFiles/）的写入权限并在其他用户 JVM 启动前抢先置入恶意文件。",
       "official_url": "https://www.cve.org/CVERecord?id=CVE-2025-11919",
       "detection_and_hunting": "1. 受影响资产排查：检查云主机及多用户计算节点部署的 Wolfram Cloud 版本是否低于 14.2.1；\n2. 互联网暴露面核查：梳理支持多租户或共享主机的 Wolfram Cloud 交互环境；\n3. 入侵日志与 IOC 排查：检查 /tmp/UserTemporaryFiles/ 目录下是否存在非预期属主创建的 -init 文件或恶意 .jar 文件及异常 JVM 启动子进程（公开披露细节已发布）。",

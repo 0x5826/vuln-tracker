@@ -1,8 +1,536 @@
 {
   "month": "2026-10",
-  "generated_at": "2026-12-23T09:39:40+08:00",
-  "count": 4,
+  "generated_at": "2026-12-24T07:13:19+08:00",
+  "count": 14,
   "vulnerabilities": [
+    {
+      "cve_id": "CVE-2015-20128",
+      "title": "FooSun DotNetCMS 1.0 / 2.0 City_ajax.aspx 未认证 SQL 注入漏洞",
+      "vendor": "FooSun",
+      "product": "DotNetCMS",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "epss": 0.00339,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "DotNetCMS 1.0\nDotNetCMS 2.0",
+      "summary": "FooSun DotNetCMS 1.0 和 2.0 存在未认证 SQL 注入漏洞。/user/City_ajax.aspx 中的 getCityList 函数未校验访问权限，也未对 CityId 参数进行过滤，即调用 Foosun.CMS.News.GetProvinceOrCityList 将输入直接拼接进 sys_City 表 MSSQL 查询语句。攻击者可发送包含 UNION SELECT 或堆叠语句的 GET 请求提取数据库敏感信息或篡改数据，Shadowserver Foundation 于 2023-10-14 首次观测到在野利用证据。",
+      "remediation": "由于 FooSun DotNetCMS 1.0/2.0 已停止维护且官方未发布修复补丁，建议下线该老旧 CMS 或迁移至仍在维护的替代系统；若业务确需保留且具备源码，须对 /user/City_ajax.aspx（getCityList 及 GetProvinceOrCityList）中的 CityId 参数改用参数化查询或强类型校验并补充访问控制。",
+      "published_date": "2026-10-20",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标系统部署了受影响的 FooSun DotNetCMS 1.0 或 2.0 版本；\n2. /user/City_ajax.aspx 接口暴露于网络且未在前端或 WAF 处对 CityId 参数实施严格过滤。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2015-20128",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Web 资产清单中运行 FooSun DotNetCMS 1.0/2.0（ASPX 架构）的站点及目录是否存在 /user/City_ajax.aspx 文件；\n2. 互联网暴露面核查：检查公网 Web 暴露面及页面特征（如 dotnetcms 标识），确认 /user/City_ajax.aspx 是否可被未认证访问；\n3. 入侵日志与 IOC 排查：回溯 IIS/WAF 访问日志中对 /user/City_ajax.aspx 的 GET 请求，重点排查 CityId 参数含 UNION SELECT、sys.fn_sqlvarbasetostr、HashBytes、CREATE TABLE 或分号堆叠语句的记录，并检查 MSSQL 数据库是否出现异常新建表或异常账号。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法改造源码或下线系统时：\n1. 在 WAF 或反向代理层拦截对 /user/City_ajax.aspx 的异常请求，限制 CityId 仅允许数字或短字符格式，阻断包含 UNION、SELECT、CREATE、;、-- 等 SQL 关键字的载荷；\n2. 若业务无需省市联动查询功能，可直接移除或禁用 /user/City_ajax.aspx 文件的外部访问。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://www.cnblogs.com/rebeyond/p/4951418.html",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/dotnetcms-sqli.yaml",
+        "https://web.archive.org/web/20150203014116/http://www.foosun.net/",
+        "https://www.vulncheck.com/advisories/foosun-dotnetcms-1.0-2.0-sql-injection-via-city-ajax-aspx"
+      ],
+      "poc_urls": [
+        "https://www.cnblogs.com/rebeyond/p/4951418.html"
+      ],
+      "asset_key": "foosun--dotnetcms",
+      "asset_vendor": "FooSun",
+      "asset_product": "DotNetCMS",
+      "asset_label": "FooSun · DotNetCMS",
+      "timeline": [
+        {
+          "event_date": "2026-10-20",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
+          "detail": "披露 FooSun DotNetCMS 1.0/2.0 的 /user/City_ajax.aspx（CityId 参数）未认证 SQL 注入漏洞；Shadowserver Foundation 于 2023-10-14 首次观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2015-20128"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2024-58393",
+      "title": "i-Netsolution Readymade Unilevel Ecommerce MLM product-details.php 未认证 SQL 注入漏洞",
+      "vendor": "i-Netsolution",
+      "product": "Readymade Unilevel Ecommerce MLM",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "epss": 0.00339,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "Readymade Unilevel Ecommerce MLM 2024-03-15 build",
+      "summary": "i-Netsolution Readymade Unilevel Ecommerce MLM（2024-03-15 build）存在未认证 SQL 注入漏洞。/product-details.php 页面未对 GET 参数 id 进行充分过滤与参数化处理，未认证远程攻击者可发送包含布尔盲注、时间盲注（SLEEP）或堆叠查询载荷的请求操控后端数据库查询并窃取敏感数据，Shadowserver Foundation 于 2024-09-14 首次观测到在野利用证据。",
+      "remediation": "联系厂商 i-Netsolution 获取包含输入校验修复的更新构建版本；若具备 PHP 源码，需将 /product-details.php 中处理 id 参数的 SQL 拼接改为 PDO/MySQLi 参数化预处理语句，并对 id 实施整数类型强制校验。",
+      "published_date": "2026-10-22",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标站点运行受影响的 i-Netsolution Readymade Unilevel Ecommerce MLM 2024-03-15 构建版本；\n2. /product-details.php 页面可直接通过网络访问且未对 id 参数实施整数强转或 WAF 拦截。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2024-58393",
+      "detection_and_hunting": "1. 受影响资产排查：核查电商/分销 PHP 站点中是否部署 i-Netsolution Readymade Unilevel Ecommerce MLM（2024-03-15 build）及 /product-details.php 页面；\n2. 互联网暴露面核查：确认面向公网的 /product-details.php 接口是否处于未受 WAF 约束的直接暴露状态；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志与数据库慢查询日志，检索对 /product-details.php?id= 携带 SLEEP(、AND (SELECT、UNION SELECT 或异常长耗时（>= 6 秒）的请求记录。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级或修改源码时：\n1. 在 WAF 或 Web 服务器（Nginx/Apache）层对 /product-details.php 的 id 参数设置强正则白名单（仅允许纯数字 ^[0-9]+$），拦截含 SLEEP、SELECT、UNION、AND 等 SQL 关键字的请求；\n2. 对数据库运行账号实施最小权限隔离，禁止 Web 数据库账号执行高危或跨库查询。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://packetstorm.news/files/id/179886/",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/readymade-unilevel-sqli.yaml",
+        "https://i-netsolution.com/product-details/readymade-unilevel-ecommerce-mlm",
+        "https://www.vulncheck.com/advisories/i-netsolution-readymade-unilevel-ecommerce-mlm-sql-injection-via-product-details-php"
+      ],
+      "poc_urls": [
+        "https://packetstorm.news/files/id/179886/"
+      ],
+      "asset_key": "i-netsolution--readymade-unilevel-ecommerce-mlm",
+      "asset_vendor": "i-Netsolution",
+      "asset_product": "Readymade Unilevel Ecommerce MLM",
+      "asset_label": "i-Netsolution · Readymade Unilevel Ecommerce MLM",
+      "timeline": [
+        {
+          "event_date": "2026-10-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
+          "detail": "披露 i-Netsolution Readymade Unilevel Ecommerce MLM（2024-03-15 build）在 /product-details.php（id 参数）中的未认证 SQL 注入漏洞；Shadowserver Foundation 于 2024-09-14 首次观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2024-58393"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2018-25439",
+      "title": "MetInfo CMS (< 6.1.1) /include/thumb.php 未授权路径遍历任意文件读取漏洞",
+      "vendor": "MetInfo",
+      "product": "MetInfo",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00558,
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "MetInfo >= 6.0.0, < 6.1.1（修复于 6.1.1）",
+      "summary": "MetInfo CMS 6.0.0 至 6.1.0（< 6.1.1）版本的 /include/thumb.php 文件中 dir 参数存在未授权路径遍历漏洞。由于过滤逻辑仅采用简单的 str_replace 替换，未授权攻击者可通过构造包含 ...../// 或反斜杠（..\\..\\，适用于 Windows 环境）及 http 关键字的路径穿越载荷绕过过滤，直接读取服务器上的 config/config_db.php 等配置文件获取数据库凭据。官方已在 6.1.1 版本修复，Shadowserver 基金会自 2023-10-14 起监测到在野利用，漏洞已被收录至 VulnCheck KEV。",
+      "remediation": "将 MetInfo CMS 升级至官方安全版本 6.1.1 或更高版本。",
+      "published_date": "2026-10-22",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:13:05+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标站点运行 MetInfo CMS >= 6.0.0, < 6.1.1（6.0.0 至 6.1.0）版本；\n2. /include/thumb.php 接口允许未授权访问，攻击者在 dir 参数中携带 http 关键字即可绕过前置判断并触发文件读取逻辑。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2018-25439",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Web 资产台账与站点后台版本，定位运行 MetInfo >= 6.0.0, < 6.1.1 的业务实例；\n2. 互联网暴露面核查：检查面向互联网开放的 MetInfo 站点及 /include/thumb.php 接口可达性；\n3. 入侵日志与 IOC 排查：回溯自 2023-10-14 以来的 Web 访问日志，检索 /include/thumb.php?dir= 请求中携带 .....///、..././、..\\..\\ 或 config_db.php 的记录及 200 响应，若疑似泄露应立即重置数据库凭据。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 在 /include/thumb.php 或底层 old_thumb.class.php 的 doshow 方法中对 dir 参数实施 realpath() 路径规范化校验并限定仅允许读取 upload/ 等指定资源目录，拒绝包含 ..、\\ 及 :/ 的请求；\n2. 在 WAF 层拦截对 /include/thumb.php 的请求中 dir 参数包含 ..、.....///、..././、..\\..\\ 或 config_db.php 等敏感路径特征的流量。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://web.archive.org/web/20190916061234/https://paper.seebug.org/676/",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/metinfo-lfi.yaml",
+        "https://www.metinfo.cn/",
+        "https://www.vulncheck.com/advisories/metinfo-cms-6.1.1-unauthenticated-path-traversal-via-thumb-php-dir-parameter"
+      ],
+      "poc_urls": [
+        "https://web.archive.org/web/20190916061234/https://paper.seebug.org/676/"
+      ],
+      "asset_key": "metinfo--metinfo",
+      "asset_vendor": "MetInfo",
+      "asset_product": "MetInfo",
+      "asset_label": "MetInfo",
+      "timeline": [
+        {
+          "event_date": "2026-10-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org 公开披露（CVSS 8.7 · 含公开利用代码）",
+          "detail": "MetInfo CMS 6.0.0 至 6.1.0（< 6.1.1）的 /include/thumb.php 接口 dir 参数存在未授权路径遍历漏洞，可通过反斜杠或变形序列绕过 str_replace 过滤读取 config_db.php 等敏感文件；Shadowserver 自 2023-10-14 起监测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2018-25439"
+        },
+        {
+          "event_date": "2023-10-14",
+          "event_type": "EXPLOITED",
+          "title": "Shadowserver 监测到在野利用（VulnCheck KEV）",
+          "detail": "Shadowserver 基金会自 2023-10-14 起观测到针对 /include/thumb.php 接口 dir 参数的在野路径遍历利用活动。",
+          "source_url": "https://www.vulncheck.com/advisories/metinfo-cms-6.1.1-unauthenticated-path-traversal-via-thumb-php-dir-parameter"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2021-48017",
+      "title": "OrbiTeam BSCW Server (< 5.2.5 / < 7.4.4) bscw.cgi 未授权路径遍历漏洞",
+      "vendor": "OrbiTeam",
+      "product": "BSCW Server",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00508,
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "BSCW Server >= 5.0.0, < 5.2.5（修复于 5.2.5）\nBSCW Server >= 7.0.0, < 7.4.4（修复于 7.4.4）",
+      "summary": "OrbiTeam BSCW Server 5.x（< 5.2.5）及 7.x（< 7.4.4）版本在 /pub/bscw.cgi/<id>?op=theme 接口的 style_name 参数中存在未授权路径遍历漏洞。远程攻击者可通过在 style_name 中构造 ../ 遍历序列，未授权读取服务器上的 /etc/passwd 等本地敏感文件。官方已在 5.2.5 与 7.4.4 版本修复该缺陷，Shadowserver 基金会自 2023-10-22 起监测到在野利用，漏洞已被收录至 VulnCheck KEV。",
+      "remediation": "立即将 OrbiTeam BSCW Server 升级至官方安全版本 5.2.5（5.x 分支）或 7.4.4（7.x 分支）及更高版本。",
+      "published_date": "2026-10-22",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:13:05+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标运行 OrbiTeam BSCW Server >= 5.0.0, < 5.2.5 或 >= 7.0.0, < 7.4.4 版本（官方确认受影响构建包含 5.0.11、5.1.9、5.2.4、7.3.2 及 <= 7.4.3）；\n2. 公共接口 /pub/bscw.cgi/ 可被未授权网络访问。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2021-48017",
+      "detection_and_hunting": "1. 受影响资产排查：核查协同办公平台 OrbiTeam BSCW Server 版本号，识别仍处于 >= 5.0.0, < 5.2.5 或 >= 7.0.0, < 7.4.4 的受影响实例；\n2. 互联网暴露面核查：检查 /pub/bscw.cgi/ 公共路径是否暴露于公网及反向代理转发配置；\n3. 入侵日志与 IOC 排查：回溯自 2023-10-22 以来的 HTTP 访问日志，检索 /pub/bscw.cgi/ 路径下携带 op=theme 与 style_name=../../ 等遍历序列且返回状态码 200（Content-Type 常为 text/css）的异常请求。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "官方通告未提供内置配置级 Workaround，无法立即升级时：\n1. 在反向代理或 WAF 层面拦截所有请求 /pub/bscw.cgi/ 且包含 op=theme 及 style_name 含 ..、/、\\ 或 %2e%2e 等路径穿越特征的流量；\n2. 通过网络 ACL 或防火墙限制 BSCW Server 仅对受信任内网或 VPN 开放，避免直接暴露于互联网。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://web.archive.org/web/20260421125237/https://sec-consult.com/vulnerability-lab/advisory/multiple-vulnerabilities-in-bscw-server/",
+        "https://packetstorm.news/files/id/165156/",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/orbiteam-bscw-server-lfi.yaml",
+        "https://www.vulncheck.com/advisories/orbiteam-bscw-server-5.2.5-7.4.4-path-traversal-via-bscw-cgi"
+      ],
+      "poc_urls": [
+        "https://web.archive.org/web/20260421125237/https://sec-consult.com/vulnerability-lab/advisory/multiple-vulnerabilities-in-bscw-server/",
+        "https://packetstorm.news/files/id/165156/"
+      ],
+      "asset_key": "orbiteam--bscw-server",
+      "asset_vendor": "OrbiTeam",
+      "asset_product": "BSCW Server",
+      "asset_label": "OrbiTeam · BSCW Server",
+      "timeline": [
+        {
+          "event_date": "2026-10-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org 公开披露（CVSS 8.7 · 含公开利用代码）",
+          "detail": "OrbiTeam BSCW Server 5.x（< 5.2.5）与 7.x（< 7.4.4）在 /pub/bscw.cgi/<id>?op=theme 的 style_name 参数存在未授权路径遍历漏洞，可读取 /etc/passwd 等本地文件；Shadowserver 自 2023-10-22 起监测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2021-48017"
+        },
+        {
+          "event_date": "2023-10-22",
+          "event_type": "EXPLOITED",
+          "title": "Shadowserver 监测到在野利用（VulnCheck KEV）",
+          "detail": "Shadowserver 基金会自 2023-10-22 起观测到针对 /pub/bscw.cgi 接口 op=theme&style_name= 参数的在野路径遍历利用活动。",
+          "source_url": "https://www.vulncheck.com/advisories/orbiteam-bscw-server-5.2.5-7.4.4-path-traversal-via-bscw-cgi"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2024-58396",
+      "title": "友数聚 CPAS 审计管理系统 V4 downPlugs 未授权路径遍历任意文件读取漏洞",
+      "vendor": "YouDataSum",
+      "product": "CPAS Audit Management System",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00498,
+      "status": "EXPLOITED",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "CPAS Audit Management System V4（官方未公开精确修复版本）",
+      "summary": "北京友数聚科技（YouDataSum）CPAS 审计管理系统 V4 的 /cpasm4/plugInManController/downPlugs 接口存在未授权路径遍历漏洞。远程攻击者无需身份认证，即可通过向 fileId 参数传入 ../ 序列遍历文件系统并读取 /etc/passwd 等服务器敏感文件。Shadowserver 基金会自 2025-01-13 起已监测到针对该漏洞的在野利用行为，漏洞已被收录至 VulnCheck KEV。",
+      "remediation": "联系北京友数聚科技有限公司（YouDataSum）官方技术支持获取最新安全补丁或升级至已修复该漏洞的平台版本，并在后端为 /cpasm4/plugInManController/downPlugs 接口补充强制鉴权与文件路径白名单校验。",
+      "published_date": "2026-10-22",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:13:05+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标部署友数聚 CPAS 审计管理系统 V4 版本；\n2. /cpasm4/plugInManController/downPlugs 接口未对访问者实施登录会话校验，且未对 fileId 参数过滤目录穿越序列。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2024-58396",
+      "detection_and_hunting": "1. 受影响资产排查：盘点企业内部及外部部署的友数聚 CPAS 审计管理系统 V4 实例（可结合图标指纹 icon_hash=\"-58141038\" 辅助识别）；\n2. 互联网暴露面核查：核查网关映射与公网端口开放情况，确认 /cpasm4/plugInManController/downPlugs 接口是否公网可达；\n3. 入侵日志与 IOC 排查：回溯自 2025-01-13 以来的 Web 访问日志，检索包含 /cpasm4/plugInManController/downPlugs、fileId=.. 且响应头含 multipart/form-data 与 fileName=、状态码 200 的异常请求，评估应用配置文件及数据库凭据是否可能已泄露。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 在 WAF 或反向代理层面拦截未携带有效登录会话的对 /cpasm4/plugInManController/downPlugs 接口的请求，并阻断 fileId 参数含 ..、%2e%2e、/etc/ 等遍历特征的流量；\n2. 通过防火墙或网关限制 CPAS 审计系统仅对企业内网或 VPN 办公网段开放，避免公网直接暴露。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/gelusus/wxvl/blob/main/doc/2024-12/%E3%80%8C%E6%BC%8F%E6%B4%9E%E5%A4%8D%E7%8E%B0%E3%80%8D%E5%8F%8B%E6%95%B0%E8%81%9A%20CPAS%E5%AE%A1%E8%AE%A1%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9FV4%20downPlugs%20%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
+        "https://github.com/eeeeeeeeee-code/POC/blob/main/wpoc/%E5%8C%97%E4%BA%AC%E5%8F%8B%E6%95%B0%E8%81%9A%E7%A7%91%E6%8A%80/CPAS%E5%AE%A1%E8%AE%A1%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F%E5%AD%98%E5%9C%A8%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/cpas-managment-lfi.yaml",
+        "https://www.youdatasum.com/",
+        "https://www.vulncheck.com/advisories/youdatasum-cpas-audit-management-system-v4-path-traversal-via-downplugs-fileid"
+      ],
+      "poc_urls": [
+        "https://github.com/gelusus/wxvl/blob/main/doc/2024-12/%E3%80%8C%E6%BC%8F%E6%B4%9E%E5%A4%8D%E7%8E%B0%E3%80%8D%E5%8F%8B%E6%95%B0%E8%81%9A%20CPAS%E5%AE%A1%E8%AE%A1%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9FV4%20downPlugs%20%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
+        "https://github.com/eeeeeeeeee-code/POC/blob/main/wpoc/%E5%8C%97%E4%BA%AC%E5%8F%8B%E6%95%B0%E8%81%9A%E7%A7%91%E6%8A%80/CPAS%E5%AE%A1%E8%AE%A1%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F%E5%AD%98%E5%9C%A8%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md"
+      ],
+      "asset_key": "youdatasum--cpas-audit-management-system",
+      "asset_vendor": "YouDataSum",
+      "asset_product": "CPAS Audit Management System",
+      "asset_label": "YouDataSum · CPAS Audit Management System",
+      "timeline": [
+        {
+          "event_date": "2026-10-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org 公开披露（CVSS 8.7 · 含公开利用代码）",
+          "detail": "友数聚 CPAS 审计管理系统 V4 的 /cpasm4/plugInManController/downPlugs 接口 fileId 参数存在未授权路径遍历漏洞，可读取 /etc/passwd 等敏感系统文件；Shadowserver 自 2025-01-13 起监测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2024-58396"
+        },
+        {
+          "event_date": "2025-01-13",
+          "event_type": "EXPLOITED",
+          "title": "Shadowserver 监测到在野利用（VulnCheck KEV）",
+          "detail": "Shadowserver 基金会自 2025-01-13 起观测到针对 /cpasm4/plugInManController/downPlugs 接口 fileId 参数的在野路径遍历利用活动。",
+          "source_url": "https://www.vulncheck.com/advisories/youdatasum-cpas-audit-management-system-v4-path-traversal-via-downplugs-fileid"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2016-20104",
+      "title": "EyeLock nano NXT (< 3.06.1260) logdownload.php 未认证路径遍历漏洞",
+      "vendor": "EyeLock",
+      "product": "nano NXT",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.01913,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "nano NXT 3.01.646（ICM 3.1.13，需升级至 NXT Firmware 3.06.1260）\nnano NXT 3.03.944（ICM 3.3.2，需升级至 NXT Firmware 3.06.1260）\nnano NXT 3.04.1108（ICM 3.4.13，需升级至 NXT Firmware 3.06.1260）\nnano NXT 3.05.1193（ICM 3.5.1，需升级至 NXT Firmware 3.06.1260）",
+      "summary": "EyeLock nano NXT 虹膜生物识别设备多个固件版本（3.01.646、3.03.944、3.04.1108、3.05.1193）在 /scripts/logdownload.php 中存在未认证路径遍历与任意文件读取漏洞。该脚本未对 GET 参数 path 进行路径校验即直接调用 readfile($_GET['path']) 输出文件内容，未认证远程攻击者可传入目录遍历序列读取 /etc/passwd 等设备本地敏感文件，Shadowserver Foundation 于 2023-10-19 首次观测到在野利用证据。",
+      "remediation": "将 EyeLock nano NXT 设备固件升级至官方已修复版本 NXT Firmware 3.06.1260（ICM 3.5.1）或更高版本。",
+      "published_date": "2026-10-20",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标设备运行受影响的 EyeLock nano NXT 固件（3.01.646、3.03.944、3.04.1108 或 3.05.1193）；\n2. 设备 Web 管理界面及 /scripts/logdownload.php 接口在网络中可达且无前置访问控制。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2016-20104",
+      "detection_and_hunting": "1. 受影响资产排查：核查物理门禁与生物识别设备台账中 EyeLock nano NXT 的固件与 ICM 版本，确认是否仍停留在 3.01.646 / 3.03.944 / 3.04.1108 / 3.05.1193；\n2. 互联网暴露面核查：排查设备 Web 接口（lighttpd）是否意外映射至公网或跨网段开放访问；\n3. 入侵日志与 IOC 排查：检查设备 Web 访问日志及网络流量记录中对 /scripts/logdownload.php 的请求，重点识别 path= 参数包含 ../、/etc/passwd、/etc/shadow 或 SQLite 数据库路径的异常访问，并轮换设备上存储的管理员凭据。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法刷写固件升级时：\n1. 将虹膜门禁设备隔离至专用物理安防/门禁管理 VLAN，严禁暴露于公网或普通办公网段；\n2. 在前置反向代理、lighttpd 配置或防火墙中限制仅授权运维主机可访问设备 Web 管理口及 /scripts/logdownload.php。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://www.zeroscience.mk/advisories/ZSL-2016-5356.html",
+        "https://www.exploit-db.com/exploits/40227",
+        "https://packetstorm.news/files/id/138274/",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/eyelock-nano-lfd.yaml",
+        "https://www.vulncheck.com/advisories/eyelock-nano-nxt-3.05.1193-path-traversal-via-logdownload-php"
+      ],
+      "poc_urls": [
+        "https://www.exploit-db.com/exploits/40227",
+        "https://packetstorm.news/files/id/138274/",
+        "https://www.zeroscience.mk/advisories/ZSL-2016-5356.html"
+      ],
+      "asset_key": "eyelock--nano-nxt",
+      "asset_vendor": "EyeLock",
+      "asset_product": "nano NXT",
+      "asset_label": "EyeLock · nano NXT",
+      "timeline": [
+        {
+          "event_date": "2026-10-20",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "披露 EyeLock nano NXT（3.05.1193 等 4 个固件版本）在 /scripts/logdownload.php（path 参数）中的未认证路径遍历漏洞（厂商已于 NXT Firmware 3.06.1260 修复）；Shadowserver Foundation 于 2023-10-19 首次观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2016-20104"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2018-25438",
+      "title": "Intermesh Group-Office (< 3.5.5) compress.php 路径遍历任意文件读取漏洞",
+      "vendor": "Intermesh",
+      "product": "Group-Office",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00636,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "Group-Office >= 3.3.0, < 3.5.5（修复于 3.5.5）",
+      "summary": "Intermesh Group-Office 3.3.0 至 3.5.5 之前版本存在未认证路径遍历漏洞（CWE-22）。/compress.php 脚本直接将 file 参数拼接至缓存目录路径并交由 readfile() 输出，未作路径遍历过滤。未认证远程攻击者可通过向 /compress.php 发送包含 ../ 序列的 file 参数读取服务器任意文件（如 /etc/passwd）。The Shadowserver Foundation 最早于 2023-10-21 监测到该漏洞在野利用证据。",
+      "remediation": "将 Intermesh Group-Office 升级至官方安全版本 3.5.5 或更高受支持版本。",
+      "published_date": "2026-10-22",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标系统运行 Intermesh Group-Office 3.3.0 至 3.5.5 之前版本；\n2. Web 根目录下的 /compress.php 可通过网络匿名访问，且 PHP 进程具备目标敏感文件读取权限。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2018-25438",
+      "detection_and_hunting": "1. 受影响资产排查：核查邮件与群件服务器中部署的 Intermesh Group-Office 版本是否处于 3.3.0 至 3.5.5 之间（不含 3.5.5）；\n2. 互联网暴露面核查：检测面向公网开放的 Group-Office Web 服务，确认 /compress.php 端点是否可达；\n3. 入侵日志与 IOC 排查：审计 Apache/Nginx 访问日志，检索针对 /compress.php?file= 且包含 ../、/etc/passwd 或配置文件路径的 HTTP 200 响应记录。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 在 Apache、Nginx 或 WAF 层面限制或阻断对 /compress.php 的外部请求，或配置规则拦截 file 参数含有 '../'、'..\\' 及 URL 编码遍历序列的流量；\n2. 在 php.ini 中配置 open_basedir 严格限制 PHP 进程可访问的文件系统目录范围。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://cxsecurity.com/issue/WLB-2018020249",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/groupoffice-lfi.yaml",
+        "https://www.group-office.com/",
+        "https://www.vulncheck.com/advisories/intermesh-group-office-3.5.5-path-traversal-via-compress-php"
+      ],
+      "poc_urls": [
+        "https://cxsecurity.com/issue/WLB-2018020249"
+      ],
+      "asset_key": "intermesh--group-office",
+      "asset_vendor": "Intermesh",
+      "asset_product": "Group-Office",
+      "asset_label": "Intermesh · Group-Office",
+      "timeline": [
+        {
+          "event_date": "2026-10-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "Intermesh Group-Office 3.3.0 至 3.5.5 之前版本在 compress.php 的 file 参数处理中存在路径遍历漏洞，未认证攻击者可读取 /etc/passwd 等任意文件，Shadowserver 最早于 2023-10-21 观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2018-25438"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2021-48013",
+      "title": "Weaver E-cology (<= 8.0) 未认证路径遍历任意文件读取漏洞",
+      "vendor": "Weaver Network Co., Ltd.",
+      "product": "E-cology",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00873,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "E-cology <= 8.0",
+      "summary": "Weaver Network 旗下 E-cology 8.0 及更早版本协同办公系统存在未认证路径遍历漏洞（CWE-22）。未认证远程攻击者可向 /weaver/ln.FileDownload 接口发送构造的 GET 请求，在 fpath 参数中传入目录遍历序列（如 ../ecology/WEB-INF/web.xml），从而读取服务器配置文件及敏感系统文件。The Shadowserver Foundation 最早于 2023-10-18 监测到该漏洞在野利用证据。",
+      "remediation": "登录泛微官方安全补丁下载中心获取对应 E-cology 版本的安全全量或增量补丁包，或升级至官方已修复该路径遍历漏洞的受支持版本。",
+      "published_date": "2026-10-22",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标系统运行 Weaver E-cology 8.0 或受影响更早版本；\n2. /weaver/ln.FileDownload 接口暴露于网络且未配置访问鉴权或路径遍历拦截。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2021-48013",
+      "detection_and_hunting": "1. 受影响资产排查：盘点企业内网及分支机构部署的 Weaver E-cology OA 系统，确认其版本是否为 8.0 及以下受影响版本及是否已打官方补丁；\n2. 互联网暴露面核查：检查互联网边界、VPN 及反向代理中开放的 E-cology OA 站点，验证 /weaver/ln.FileDownload 接口是否可被未授权访问；\n3. 入侵日志与 IOC 排查：审计 OA 与网关访问日志，检索包含 /weaver/ln.FileDownload 与 fpath=..、WEB-INF/web.xml、weaver.properties 或 /etc/passwd 的请求及 HTTP 200 响应记录。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 在 Nginx、反向代理或 WAF 上阻断或限制外部访问 /weaver/ln.FileDownload 接口（如无业务依赖可直接配置返回 403）；\n2. 在边界网关配置规则过滤 fpath 参数中的 '../'、'..\\' 及 URL 编码变形路径遍历字符。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/oa/%E6%B3%9B%E5%BE%AEOA/%E6%B3%9B%E5%BE%AEOA%20E-Weaver%20ln.FileDownload%20%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/weaver/ecology/ecology-filedownload-directory-traversal.yaml",
+        "https://www.vulncheck.com/advisories/weaver-e-cology-8.0-unauthenticated-path-traversal-via-ln-filedownload"
+      ],
+      "poc_urls": [
+        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/oa/%E6%B3%9B%E5%BE%AEOA/%E6%B3%9B%E5%BE%AEOA%20E-Weaver%20ln.FileDownload%20%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md"
+      ],
+      "asset_key": "weaver-network-co.-ltd.--e-cology",
+      "asset_vendor": "Weaver Network Co., Ltd.",
+      "asset_product": "E-cology",
+      "asset_label": "Weaver Network Co., Ltd. · E-cology",
+      "timeline": [
+        {
+          "event_date": "2026-10-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "Weaver E-cology 8.0 存在路径遍历漏洞，未认证攻击者可通过 /weaver/ln.FileDownload 接口的 fpath 参数读取 WEB-INF/web.xml 等敏感文件，Shadowserver 最早于 2023-10-18 观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2021-48013"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2021-48015",
+      "title": "JeeWMS (< commit 0a610e8) 权限绕过及任意文件读取漏洞",
+      "vendor": "erzhongxmu",
+      "product": "JeeWMS",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00668,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "JeeWMS >= 194f221776cfcfd838abab7107b1a8352ea2bc59, < 0a610e8178a0a1197e9c6615b58faf67c406d2bc",
+      "summary": "erzhongxmu JeeWMS 仓库管理系统在 commit 0a610e8178a0a1197e9c6615b58faf67c406d2bc 之前存在未认证路径遍历漏洞（CWE-22）。/systemController/showOrDownByurl.do 接口（对应 SystemController.getImgByurl）可绕过 AuthInterceptor 权限校验，且直接将 dbPath 参数拼接至 webUploadpath 后读取文件，未认证远程攻击者可在 dbPath 中构造 ../ 路径遍历序列读取服务器任意文件（如 /etc/passwd 或 Windows/win.ini）。The Shadowserver Foundation 最早于 2023-10-17 监测到在野利用证据。",
+      "remediation": "将 JeeWMS 更新至包含官方修复提交 0a610e8178a0a1197e9c6615b58faf67c406d2bc 及之后的最新版本；建议在代码中进一步使用 getCanonicalPath() 校验目标文件规范路径是否严格位于 webUploadpath 目录内。",
+      "published_date": "2026-10-22",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标系统运行 commit 0a610e8178a0a1197e9c6615b58faf67c406d2bc 之前的 JeeWMS 版本；\n2. /systemController/showOrDownByurl.do 接口暴露于网络且处于 AuthInterceptor 放行白名单中。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2021-48015",
+      "detection_and_hunting": "1. 受影响资产排查：盘点内部及供应链仓库管理系统中部署的 JeeWMS，核对 SystemController.java 中 getImgByurl 方法及 Git 提交基线是否早于 0a610e8；\n2. 互联网暴露面核查：核查公网映射或分支互联的 JeeWMS Web 端口，确认 /systemController/showOrDownByurl.do 是否无需登录即可返回 HTTP 200；\n3. 入侵日志与 IOC 排查：检索 Web 访问日志与 WAF 审计记录中对 /systemController/showOrDownByurl.do 携带 dbPath=../、/etc/passwd、win.ini 或数据库配置文件的请求及响应状态码。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 在 Nginx、反向代理或 WAF 上拦截针对 /systemController/showOrDownByurl.do 且 dbPath 参数含 '..'、'../' 或 '..\\' 的请求；\n2. 修改 AuthInterceptor 配置取消该接口的匿名放行，或限制其仅对内网受信来源 IP 开放。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/MrWQ/vulnerability-paper/blob/master/bugs/JEEWMS_%E4%BB%93%E5%BA%93%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F%E5%AD%98%E5%9C%A8%E6%9D%83%E9%99%90%E7%BB%95%E8%BF%87%E6%BC%8F%E6%B4%9E%E5%92%8C%E6%9C%AA%E6%8E%88%E6%9D%83%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96.md",
+        "https://github.com/tzwlhack/Vulnerability/blob/main/JEEWMS%20%E6%9C%AA%E6%8E%88%E6%9D%83%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
+        "https://github.com/erzhongxmu/JeeWMS/commit/0a610e8178a0a1197e9c6615b58faf67c406d2bc",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/jeewms-lfi.yaml",
+        "https://www.vulncheck.com/advisories/jeewms-path-traversal-via-showordownbyurl-do"
+      ],
+      "poc_urls": [
+        "https://github.com/MrWQ/vulnerability-paper/blob/master/bugs/JEEWMS_%E4%BB%93%E5%BA%93%E7%AE%A1%E7%90%86%E7%B3%BB%E7%BB%9F%E5%AD%98%E5%9C%A8%E6%9D%83%E9%99%90%E7%BB%95%E8%BF%87%E6%BC%8F%E6%B4%9E%E5%92%8C%E6%9C%AA%E6%8E%88%E6%9D%83%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96.md",
+        "https://github.com/tzwlhack/Vulnerability/blob/main/JEEWMS%20%E6%9C%AA%E6%8E%88%E6%9D%83%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md"
+      ],
+      "asset_key": "erzhongxmu--jeewms",
+      "asset_vendor": "erzhongxmu",
+      "asset_product": "JeeWMS",
+      "asset_label": "erzhongxmu · JeeWMS",
+      "timeline": [
+        {
+          "event_date": "2026-10-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "JeeWMS 在 commit 0a610e8 之前存在未认证路径遍历漏洞，攻击者可通过绕过 AuthInterceptor 的 /systemController/showOrDownByurl.do 接口及 dbPath 参数读取服务器任意文件，Shadowserver 最早于 2023-10-17 观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2021-48015"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2022-51024",
+      "title": "Kareadita Kavita (< 0.5.4.1) 未认证路径遍历任意文件读取漏洞",
+      "vendor": "Kareadita",
+      "product": "Kavita",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00613,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "Kavita >= 0.5.2, < 0.5.4.1（修复于 0.5.4.1）",
+      "summary": "Kareadita Kavita 开源电子书与漫画阅读服务器 0.5.2 至 0.5.4.1 之前版本存在未认证路径遍历漏洞（CWE-22）。ImageController.GetCoverUploadImage（路由 /api/image/cover-upload）直接将 filename 参数与 TempDirectory 拼接，未拦截 '..' 遍历序列。未认证远程攻击者可通过发送 GET /api/image/cover-upload?filename=../appsettings.json 请求读取临时目录之外的敏感配置文件（包含 ConnectionStrings、TokenKey 等凭据）。The Shadowserver Foundation 最早于 2023-10-18 监测到该漏洞在野利用证据。",
+      "remediation": "将 Kavita 升级至官方安全版本 0.5.4.1 或更高版本（已在 commit 88b5ebeb6 中于 ImageController.GetCoverUploadImage 添加 '..' 校验并返回 BadRequest）。",
+      "published_date": "2026-10-22",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": true,
+      "exploit_conditions": "1. 目标系统运行 Kavita 0.5.2 至 0.5.4.1 之前版本；\n2. /api/image/cover-upload 接口可通过网络直接访问，且前端反向代理未拦截 '../' 路径参数。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2022-51024",
+      "detection_and_hunting": "1. 受影响资产排查：检查自建媒体服务器及容器镜像中运行的 Kareadita Kavita 版本是否位于 0.5.2 至 0.5.4.1 之间（不含 0.5.4.1）；\n2. 互联网暴露面核查：排查公网直接映射的 Kavita 默认端口（如 5000）及反向代理站点，验证 /api/image/cover-upload 是否可匿名访问；\n3. 入侵日志与 IOC 排查：回溯 Web 与反向代理日志，检索包含 /api/image/cover-upload?filename=..、appsettings.json 或 /etc/passwd 的 HTTP 200 请求，若存在成功读取记录需立即轮换 TokenKey 与数据库凭据。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 在反向代理（Nginx/Caddy/Traefik）或 WAF 上拦截针对 /api/image/cover-upload 且 filename 查询参数包含 '..' 或 '%2e%2e' 的请求；\n2. 通过内网隔离或前置认证网关限制 Kavita 实例对公网的直接暴露，并在排查后轮换 appsettings.json 中的 TokenKey。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://huntr.com/bounties/2eef332b-65d2-4f13-8c39-44a8771a6f18",
+        "https://github.com/Kareadita/Kavita/commit/88b5ebeb6",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/kavita-lfi.yaml",
+        "https://www.vulncheck.com/advisories/kavita-0.5.4.1-unauthenticated-path-traversal-via-cover-upload-endpoint"
+      ],
+      "poc_urls": [
+        "https://huntr.com/bounties/2eef332b-65d2-4f13-8c39-44a8771a6f18"
+      ],
+      "asset_key": "kareadita--kavita",
+      "asset_vendor": "Kareadita",
+      "asset_product": "Kavita",
+      "asset_label": "Kareadita · Kavita",
+      "timeline": [
+        {
+          "event_date": "2026-10-22",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "Kavita 0.5.2 至 0.5.4.1 之前版本在 /api/image/cover-upload 接口的 filename 参数处理中存在路径遍历漏洞，未认证攻击者可读取 appsettings.json 等敏感配置文件，Shadowserver 最早于 2023-10-18 观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51024"
+        }
+      ]
+    },
     {
       "cve_id": "CVE-2026-113897",
       "title": "Apple Safari Web Content 沙箱逃逸漏洞",
