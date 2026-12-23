@@ -18,23 +18,45 @@
 
 ## 架构流程
 
-系统采用「零依赖本地 SQLite 事实源 + 渐进式调度 + 外置无损证据缓存 + 微批次流式入库」的闭环流水线：
+系统将**确定性 Python 脚本（0% AI）**与 **AI Agent 研判环节**清晰拆层：脚本负责采集、分片队列、网页证据缓存、SQLite Diff 合并、QA 门禁与发布；AI Agent 仅聚焦噪音甄别、高保真中文化、0-Day/线索核实与排查指引编写：
 
 ```mermaid
 flowchart LR
-    A["多源采集<br/>fetch_feeds.py"] --> B["渐进式分发<br/>intel_cli.py summary/queue"]
-    B --> C["无损证据缓存<br/>fetch_evidence.py"]
-    C --> D["微批次落盘<br/>staging/*.jsonl"]
-    D --> E["流式入库与归档<br/>ingest_intel.py --export-daily"]
-    E --> F["零异常验收<br/>intel_cli.py qa"]
-    F --> G["看板发布与白名单同步<br/>build_dashboard.py --publish --push-github"]
+    subgraph Script["确定性脚本层（0% AI）"]
+        S1["多源采集：fetch_feeds.py"]
+        S2["队列分发：intel_cli.py summary / queue"]
+        S3["证据缓存与索引：fetch_evidence.py"]
+        S4["流式合库与验收：ingest_intel.py + qa"]
+        S5["看板发布与白名单推送：build_dashboard.py"]
+    end
+
+    subgraph AI["AI Agent 研判层（渐进式取证与补全）"]
+        A1["1. 消费级噪音复核与剔除"]
+        A2["2. 全文与时间线技术中文化"]
+        A3["3. THN 线索与外部 0-Day 筛查"]
+        A4["4. 联网核实版本、缓解与三段排查指引"]
+        A5["5. 输出 JSONL 分片至 staging/*.jsonl"]
+    end
+
+    S1 --> S2 --> A1 --> A2 --> A3
+    A3 -->|"fetch / read 按需取证"| S3
+    S3 --> A4 --> A5 --> S4 --> S5
+    S4 -.->|"若 QA 非零则回修"| A2
 ```
 
-1. **多源采集**：`scripts/fetch_feeds.py` 增量拉取 CISA KEV、CVEListV5、NVD、GHSA、EPSS 与 THN 线索，经 Diff 引擎写入 `data/vulns.db` 与 `data/raw/`。
-2. **渐进式队列调度**：`scripts/intel_cli.py` 按「L0 计数 (`summary`) → L1 分页队列 (`queue`/`clues`) → L2 按需单条 (`show`)」分发待办，消除默认大文本截断盲区并跳过重叠条目（`--exclude-updated`）。
-3. **无损证据外置**：`scripts/fetch_evidence.py` 抓取外部公告/PoC 并剔除页面壳噪声，完整正文存盘于 `data/evidence/YYYY-MM-DD/`，仅向会话返回紧凑索引与硬事实摘要，按 `--lines`/`--grep`/`--section` 按需读取。
-4. **微批次流式入库与验收**：研判补丁以 `.jsonl` 分片落盘 `data/staging/YYYY-MM-DD/`，由 `scripts/ingest_intel.py` 单事务按字段级合并入库、生成日报与归档版 `data/daily_YYYY-MM-DD.json`，并经 `intel_cli.py qa` 验收（`BAD_VER=0`、`BAD_META=0`、`EN_VULN=0`、`EN_TL=0`）。
-5. **发布与白名单同步**：`scripts/build_dashboard.py --publish --push-github` 导出活跃/归档 JSON 与离线看板，发布至 Cloudflare 并由 `scripts/publish_daily_data.py` 按路径白名单提交每日数据至 GitHub。
+### 职责分工说明
+
+- **确定性脚本层（0% AI）**：
+  1. `scripts/fetch_feeds.py`：拉取 CISA KEV、CVEListV5、NVD、GHSA、EPSS 与 THN 线索，经 Diff 引擎写入 `data/vulns.db` 与 `data/raw/`。
+  2. `scripts/intel_cli.py`：按「L0 总览 (`summary`) → L1 分页队列 (`queue`/`clues`) → L2 单条 (`show`)」输出待办；对 `translate` 队列保持原文不截断，对 `enrich` 支持 `--exclude-updated` 去重，并承担 `qa` 正则验收（`BAD_VER=0`、`BAD_META=0`、`EN_VULN=0`、`EN_TL=0`）。
+  3. `scripts/fetch_evidence.py`：抓取外部公告并剔除页面壳噪声，完整正文存盘于 `data/evidence/YYYY-MM-DD/`，仅向会话返回紧凑索引与硬事实摘要，支持按 `--lines`/`--grep`/`--section` 无损读取。
+  4. `scripts/ingest_intel.py` 与 `scripts/build_dashboard.py`：按字段级合并 `data/staging/YYYY-MM-DD/` 微批次 `.jsonl` 并生成 `data/daily_YYYY-MM-DD.json` 与日报，随后导出静态产物发布至 Cloudflare，并经 `scripts/publish_daily_data.py` 按路径白名单推送每日数据至 GitHub。
+- **AI Agent 研判层（核心人工替代环节）**：
+  1. **噪音复核与剔除**：审核 `queue --type noise` 候选，确认非企业级消费组件后调用 `intel_cli.py delete-cves` 清理。
+  2. **高保真技术中文化**：基于 `queue --type translate` 完整原文翻译漏洞标题、概要、修复方案与时间线进展，同时保留组件名、精确版本号、命令与 IOC 原文。
+  3. **既有进展与外部 0-Day 核查**：核验 `queue --type updated` 新曝光的 KEV/PoC 动向，排查 `clues`（THN）与外部 24–48h 0-Day 情报以决定是否以 `force_include` 纳入。
+  4. **联网取证与三段式排查编写**：调用 `fetch_evidence.py`（遇到 JS/WAF 阻断时回退搜索或浏览器）核实一手厂商通告，补全精确受影响版本边界、拆分官方补丁与临时止血措施、标注利用前提条件，并编写递进式 `detection_and_hunting`（资产排查 → 暴露面核查 → 入侵日志/IOC）。
+  5. **分片落盘与 QA 闭环**：按待办规模直出或扇出子代理写出分片 `.jsonl` 至 `data/staging/YYYY-MM-DD/`；若 `qa` 报出脏版本格式或未译文本，回溯修正直至全量清零。
 
 ## 目录结构
 
