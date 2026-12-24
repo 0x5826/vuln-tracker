@@ -1,160 +1,8 @@
 {
   "month": "2026-11",
-  "generated_at": "2026-12-24T07:13:19+08:00",
-  "count": 15,
+  "generated_at": "2026-12-25T07:09:53+08:00",
+  "count": 16,
   "vulnerabilities": [
-    {
-      "cve_id": "CVE-2019-25784",
-      "title": "dayrui FineCMS (< 5.0.11) api data2 接口未认证 SQL 注入漏洞",
-      "vendor": "dayrui",
-      "product": "FineCMS",
-      "severity": "HIGH",
-      "cvss": 8.8,
-      "epss": 0.00311,
-      "status": "POC_PUBLIC",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "FineCMS >= 5.0.4, < 5.0.11（修复于 5.0.11）",
-      "summary": "FineCMS 5.0.4 至 5.0.11 之前版本存在未认证 SQL 注入漏洞。libraries/Template.php 中的 list_tag 在处理 data2 API 操作时，未对传入的 param 参数进行充分过滤，未认证攻击者可利用有效 auth 校验值向 index.php?c=api&m=data2 发送包含 action=sql sql='...' 的 GET 请求，执行任意 SELECT 查询并窃取数据库信息，Shadowserver Foundation 于 2023-10-14 首次观测到在野利用证据。",
-      "remediation": "将 FineCMS 升级至官方 5.0.11 或更高版本；若无法整站升级，需排查 libraries/Template.php 中 list_tag 对 action=sql 的支持，移除或严格限制外部通过 data2 接口直接执行自定义 SQL 的逻辑。",
-      "published_date": "2026-11-18",
-      "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:02:46+08:00",
-      "has_recent_update": true,
-      "exploit_conditions": "1. 目标系统部署了 FineCMS 5.0.4 至 5.0.10 版本；\n2. index.php?c=api&m=data2 接口暴露于网络且攻击者持有有效 auth 校验值（如默认或公开密钥派生值）。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2019-25784",
-      "detection_and_hunting": "1. 受影响资产排查：核查 PHP CMS 资产中 FineCMS 的版本号，确认是否位于 5.0.4 至 5.0.10 受影响区间，并检查 libraries/Template.php；\n2. 互联网暴露面核查：确认 FineCMS 前台 index.php?c=api&m=data2 接口是否对公网开放；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中请求 index.php?c=api&m=data2 的记录，重点关注包含 auth=、action=sql 及 SELECT、md5( 等 SQL 片段的请求，并核查后台管理员密码及敏感表是否异常泄露。",
-      "cpe_purl": "cpe:2.3:a:finecms:finecms:*:*:*:*:*:*:*:*",
-      "agent_prompt": "",
-      "mitigation": "暂无法升级版本时：\n1. 在 WAF 或 Nginx/Apache 路由规则中拦截包含 c=api 且 m=data2（或参数中含 action=sql）的外部请求；\n2. 排查并修改站点配置中的通信加密密钥（auth 相关密钥），避免使用默认或公开密钥。",
-      "attack_vector": "NETWORK",
-      "matched_subs": [],
-      "references": [
-        "http://www.cnblogs.com/ichunqiu/p/10944669.html",
-        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/finecms-sqli.yaml",
-        "https://www.vulncheck.com/advisories/finecms-5.0.4-before-5.0.11-sql-injection-via-api-data2-param",
-        "https://www.vulncheck.com/advisories/finecms-5.0.4-5.0.11-sql-injection-via-api-data2-param"
-      ],
-      "poc_urls": [
-        "http://www.cnblogs.com/ichunqiu/p/10944669.html"
-      ],
-      "asset_key": "dayrui--finecms",
-      "asset_vendor": "dayrui",
-      "asset_product": "FineCMS",
-      "asset_label": "dayrui · FineCMS",
-      "timeline": [
-        {
-          "event_date": "2026-11-18",
-          "event_type": "POC_PUBLIC",
-          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
-          "detail": "披露 FineCMS >= 5.0.4, < 5.0.11 在 index.php?c=api&m=data2（libraries/Template.php 的 list_tag）中的未认证 SQL 注入漏洞；Shadowserver Foundation 于 2023-10-14 首次观测到在野利用。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2019-25784"
-        }
-      ]
-    },
-    {
-      "cve_id": "CVE-2022-51028",
-      "title": "CmsEasy (<= 7.7.5_20210919) crossall_act.php 未认证 SQL 注入漏洞",
-      "vendor": "CmsEasy",
-      "product": "CmsEasy",
-      "severity": "HIGH",
-      "cvss": 8.8,
-      "epss": 0.00311,
-      "status": "POC_PUBLIC",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "CmsEasy <= 7.7.5_20210919",
-      "summary": "CmsEasy 7.7.5_20210919 及之前版本在 lib/default/crossall_act.php 的 execsql_action 函数中存在未认证 SQL 注入漏洞。/?case=crossall&act=execsql 接口接收 sql 参数后使用 lib/table/service.php 中的硬编码密钥 cmseasy_sql 进行解密并直接作为 SQL 语句执行。攻击者可使用公开加解密算法构造密文载荷读取或修改数据库内容（如转储管理员账号与密码哈希），Shadowserver Foundation 于 2023-10-22 首次观测到在野利用证据。",
-      "remediation": "从 CmsEasy 官方网站升级至最新稳定版本，移除直接接收外部加密 SQL 执行的高危逻辑或加强身份鉴权与密钥随机化。",
-      "published_date": "2026-11-18",
-      "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:02:46+08:00",
-      "has_recent_update": true,
-      "exploit_conditions": "1. 目标站点部署了受影响的 CmsEasy 7.7.5_20210919 或含硬编码密钥 cmseasy_sql 的版本；\n2. /?case=crossall&act=execsql 接口可被未认证外部请求访问且未替换默认加解密密钥。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2022-51028",
-      "detection_and_hunting": "1. 受影响资产排查：核查 Web 资产中 CmsEasy 版本（是否 <= 7.7.5_20210919）及源码中是否存在 lib/default/crossall_act.php 与硬编码密钥 cmseasy_sql；\n2. 互联网暴露面核查：确认 CmsEasy 站点（如含 cmseasyedit 特征）是否暴露于公网并可访问 /?case=crossall&act=execsql；\n3. 入侵日志与 IOC 排查：检索 Web 访问日志中含 case=crossall、act=execsql、act=execsqls 或 act=execupdate 及 sql= 参数的请求，核查管理员账号密码哈希是否泄露或被新增/篡改。",
-      "cpe_purl": "cpe:2.3:a:cmseasy:cmseasy:7.7.5_20210919:*:*:*:*:*:*:*",
-      "agent_prompt": "",
-      "mitigation": "暂无法升级版本时：\n1. 若业务无需跨站同步等 crossall 能力，直接删除或重命名 lib/default/crossall_act.php 文件，或在代码中注释/禁用 execsql_action、execsqls_action 与 execupdate_action 方法；\n2. 在 WAF 或 Web 服务器层阻断所有包含 case=crossall 或 act=execsql 的外部请求，并修改默认密钥 cmseasy_sql。",
-      "attack_vector": "NETWORK",
-      "matched_subs": [],
-      "references": [
-        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/cms/CmsEasy/CmsEasy%20crossall_act.php%20SQL%E6%B3%A8%E5%85%A5%E6%BC%8F%E6%B4%9E.md",
-        "https://cn-sec.com/archives/1580677.html",
-        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/cmseasy-crossall-act-sqli.yaml",
-        "https://www.vulncheck.com/advisories/cmseasy-7.7-5-20210919-unauthenticated-sql-injection-via-crossall-execsql"
-      ],
-      "poc_urls": [
-        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/cms/CmsEasy/CmsEasy%20crossall_act.php%20SQL%E6%B3%A8%E5%85%A5%E6%BC%8F%E6%B4%9E.md",
-        "https://cn-sec.com/archives/1580677.html"
-      ],
-      "asset_key": "cmseasy--cmseasy",
-      "asset_vendor": "CmsEasy",
-      "asset_product": "CmsEasy",
-      "asset_label": "CmsEasy",
-      "timeline": [
-        {
-          "event_date": "2026-11-18",
-          "event_type": "POC_PUBLIC",
-          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
-          "detail": "披露 CmsEasy 7.7.5_20210919 在 /?case=crossall&act=execsql（硬编码密钥 cmseasy_sql 解密执行 sql 参数）中的未认证 SQL 注入漏洞；Shadowserver Foundation 于 2023-10-22 首次观测到在野利用。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51028"
-        }
-      ]
-    },
-    {
-      "cve_id": "CVE-2022-51034",
-      "title": "唐山平升电子 水库安全监管平台 SIMMaintainService.asmx 未认证 SQL 注入漏洞",
-      "vendor": "Tangshan Pingsheng Electronic Technology Development Co., Ltd.",
-      "product": "Reservoir Safety Supervision Platform",
-      "severity": "HIGH",
-      "cvss": 8.8,
-      "epss": 0.00311,
-      "status": "POC_PUBLIC",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "Reservoir Safety Supervision Platform <= 2022-11-30",
-      "summary": "唐山平升电子技术开发有限公司水库安全监管平台（2022-11-30 及之前构建版本）在 /WebServices/SIMMaintainService.asmx/GetAllRechargeRecordsBySIMCardId 接口存在未认证 SQL 注入漏洞。simcardId 参数未经过滤即拼接至 MSSQL 查询，未认证攻击者可发送 POST 请求并构造时间盲注或堆叠查询载荷窃取数据库用户、版本、库名等敏感信息，Shadowserver Foundation 于 2024-07-30 首次观测到在野利用证据。",
-      "remediation": "联系唐山平升电子技术开发有限公司获取官方安全补丁或最新构建版本，对 SIMMaintainService.asmx 中的 simcardId 等参数全面改用 MSSQL 参数化查询并补充接口访问鉴权。",
-      "published_date": "2026-11-18",
-      "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:02:46+08:00",
-      "has_recent_update": true,
-      "exploit_conditions": "1. 目标系统运行 2022-11-30 及之前构建的唐山平升水库安全监管平台；\n2. /WebServices/SIMMaintainService.asmx WebService 接口暴露于网络且未实施认证或 SQL 注入拦截。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2022-51034",
-      "detection_and_hunting": "1. 受影响资产排查：核查水利及政企资产中是否部署唐山平升水库安全监管平台（特征含 js/PSExtend.js 及 /WebServices/SIMMaintainService.asmx）且版本不晚于 2022-11-30；\n2. 互联网暴露面核查：检查该平台及 .asmx WebService 接口是否直接暴露在公网或可被未认证网段访问；\n3. 入侵日志与 IOC 排查：回溯 IIS 访问日志中对 /WebServices/SIMMaintainService.asmx/GetAllRechargeRecordsBySIMCardId 的 POST 请求及耗时异常，重点排查 simcardId 参数含 WAITFOR DELAY、'; 或 SQL 查询语句的记录。",
-      "cpe_purl": "",
-      "agent_prompt": "",
-      "mitigation": "暂无法获取或部署官方补丁时：\n1. 通过防火墙或 VPN 将水库安全监管平台与公网隔离，禁止非授权外部地址访问 /WebServices/SIMMaintainService.asmx；\n2. 若业务无需 SIM 卡充值记录查询接口，可在 IIS 中禁用或限制该 .asmx 处理器映射，并在 WAF 拦截 simcardId 参数中的 WAITFOR DELAY、;、-- 等 SQL 注入特征。",
-      "attack_vector": "NETWORK",
-      "matched_subs": [],
-      "references": [
-        "https://github.com/zan8in/pxplan/blob/main/goby_pocs/10-13-crack/redteam_20230316121609/CVD-2022-5560.go",
-        "https://github.com/y1hub/poc_exp/blob/main/20231228%E6%9F%90%E7%94%B5%E5%AD%90%E6%B0%B4%E5%BA%93%E5%AE%89%E5%85%A8%E7%9B%91%E7%AE%A1%E5%B9%B3%E5%8F%B0sql%E6%B3%A8%E5%85%A5/readme.md",
-        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/pingsheng-electronic-sqli.yaml",
-        "https://www.vulncheck.com/advisories/reservoir-safety-supervision-platform-sql-injection-via-simmaintainservice-asmx"
-      ],
-      "poc_urls": [
-        "https://github.com/zan8in/pxplan/blob/main/goby_pocs/10-13-crack/redteam_20230316121609/CVD-2022-5560.go",
-        "https://github.com/y1hub/poc_exp/blob/main/20231228%E6%9F%90%E7%94%B5%E5%AD%90%E6%B0%B4%E5%BA%93%E5%AE%89%E5%85%A8%E7%9B%91%E7%AE%A1%E5%B9%B3%E5%8F%B0sql%E6%B3%A8%E5%85%A5/readme.md"
-      ],
-      "asset_key": "tangshan-pingsheng-electronic-technology-development-co.-ltd.--reservoir-safety-supervision-platform",
-      "asset_vendor": "Tangshan Pingsheng Electronic Technology Development Co., Ltd.",
-      "asset_product": "Reservoir Safety Supervision Platform",
-      "asset_label": "Tangshan Pingsheng Electronic Technology Development Co., Ltd. · Reservoir Safety Supervision Platform",
-      "timeline": [
-        {
-          "event_date": "2026-11-18",
-          "event_type": "POC_PUBLIC",
-          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
-          "detail": "披露唐山平升电子水库安全监管平台（<= 2022-11-30）在 /WebServices/SIMMaintainService.asmx/GetAllRechargeRecordsBySIMCardId（simcardId 参数）中的未认证 SQL 注入漏洞；Shadowserver Foundation 于 2024-07-30 首次观测到在野利用。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51034"
-        }
-      ]
-    },
     {
       "cve_id": "CVE-2019-25785",
       "title": "帆软 FineReport (<= 8.0) ReportServer get_geo_json 未授权任意文件读取漏洞",
@@ -172,7 +20,7 @@
       "remediation": "由于 FineReport 8.0 已停止常规维护支持，建议立即下线或升级迁移至帆软官方当前受支持的安全版本（如 FineReport 10.0 / 11.0 及以上版本），或联系帆软官方技术支持获取历史版本专项安全补丁。",
       "published_date": "2026-11-18",
       "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:13:05+08:00",
+      "last_updated_at": "2026-12-25T07:02:36+08:00",
       "has_recent_update": true,
       "exploit_conditions": "1. 目标部署帆软 FineReport <= 8.0 受影响版本（含 fr-applet-8.0.jar 组件）；\n2. /WebReport/ReportServer 或 /report/ReportServer 接口对攻击者网络可达，且未在网关层拦截 op=chart&cmd=get_geo_json 的未授权调用。",
       "official_url": "https://www.cve.org/CVERecord?id=CVE-2019-25785",
@@ -200,6 +48,13 @@
         {
           "event_date": "2026-11-18",
           "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "帆软 FineReport 8.0 的 /WebReport/ReportServer 接口 resourcepath 参数存在路径遍历漏洞，未认证攻击者发送恶意 GET 请求即可读取服务器任意文件。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2019-25785"
+        },
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
           "title": "CVE.org 公开披露（CVSS 8.7 · 含公开利用代码）",
           "detail": "FineReport 8.0 的 /WebReport/ReportServer 接口（op=chart&cmd=get_geo_json）通过 resourcepath 参数存在未授权任意文件读取漏洞，可读取 privilege.xml 提取管理员凭据；Shadowserver 自 2023-10-19 起监测到在野利用。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2019-25785"
@@ -210,116 +65,6 @@
           "title": "Shadowserver 监测到在野利用（VulnCheck KEV）",
           "detail": "Shadowserver 基金会自 2023-10-19 起观测到针对 /WebReport/ReportServer 接口 get_geo_json（resourcepath）的在野文件读取利用活动。",
           "source_url": "https://www.vulncheck.com/advisories/finereport-8.0-unauthenticated-file-read-via-reportserver-resourcepath"
-        }
-      ]
-    },
-    {
-      "cve_id": "CVE-2022-51030",
-      "title": "QiboCMS (<= V7) /do/job.php 未授权任意文件下载漏洞",
-      "vendor": "Qibosoft",
-      "product": "QiboCMS",
-      "severity": "HIGH",
-      "cvss": 8.7,
-      "epss": 0.00523,
-      "status": "EXPLOITED",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "QiboCMS <= V7（官方未公开精确修复版本）",
-      "summary": "齐博（Qibosoft）QiboCMS V7 及以下版本的 inc/job/download.php（经由 /do/job.php?job=download 调用）存在未授权任意文件下载漏洞。攻击者可对目标路径进行 Base64 编码后通过 url 参数提交，在 Windows 环境下结合 ph< 通配符绕过 .php 后缀检测（如 url=ZGF0YS9jb25maWcucGg8 即 data/config.ph<），从而下载 data/config.php 等敏感配置文件并获取数据库凭据。Shadowserver 基金会自 2023-10-18 起已监测到在野利用，漏洞已被收录至 VulnCheck KEV。",
-      "remediation": "1. 联系齐博软件（Qibosoft）官方升级至已修复该漏洞的安全版本；若 V7 分支已停止官方维护，建议迁移至受支持版本或对 inc/job/download.php 实施源码级加固；\n2. 在 inc/job/download.php 中增加管理员或合法用户鉴权，对 Base64 解码后的 url 参数执行 realpath() 路径规范化与允许下载目录白名单校验，禁止 .. 及 < > \" ' 等特殊通配符。",
-      "published_date": "2026-11-18",
-      "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:13:05+08:00",
-      "has_recent_update": true,
-      "exploit_conditions": "1. 目标站点运行 QiboCMS V7 或更低版本且 /do/job.php?job=download 接口对未授权用户可达；\n2. 绕过 .php 后缀限制下载 data/config.php 等服务端 PHP 文件时，通常要求目标服务器运行于支持 ph< 通配符匹配的 Windows 平台。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2022-51030",
-      "detection_and_hunting": "1. 受影响资产排查：核查内部及托管 Web 站点中的 QiboCMS 部署实例，确认版本是否为 V7 及以下并识别 Windows 运行环境；\n2. 互联网暴露面核查：排查公网可访问的 QiboCMS 站点及 /do/job.php 接口暴露面；\n3. 入侵日志与 IOC 排查：回溯自 2023-10-18 以来的访问日志，检索 /do/job.php?job=download&url= 请求（重点关注 ZGF0YS9jb25maWcucGg8 等 Base64 载荷及响应头含 filename=config 的 200 记录），如发现异常下载须立即轮换 data/config.php 中的数据库与后台凭据。",
-      "cpe_purl": "",
-      "agent_prompt": "",
-      "mitigation": "暂无法升级或修改源码时：\n1. 在 WAF 或 Web 服务器层拦截对 /do/job.php?job=download 的未授权请求，或拦截 url 参数 Base64 解码后包含 ..、config、ph< 等特征的下载请求；\n2. 按最小权限原则严格限制 Web 服务运行账号对网站配置文件目录的读取权限。",
-      "attack_vector": "NETWORK",
-      "matched_subs": [],
-      "references": [
-        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/cms/%E9%BD%90%E5%8D%9ACMS/%E9%BD%90%E5%8D%9ACMS%20V7%20job.php%20%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
-        "https://github.com/qingchenhh/qc_poc/blob/main/Goby/qibo_CMS_V7_job.php_file_read.go",
-        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/qibocms-file-download.yaml",
-        "https://www.vulncheck.com/advisories/qibocms-v7-arbitrary-file-download-via-job-php-download-endpoint"
-      ],
-      "poc_urls": [
-        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/cms/%E9%BD%90%E5%8D%9ACMS/%E9%BD%90%E5%8D%9ACMS%20V7%20job.php%20%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
-        "https://github.com/qingchenhh/qc_poc/blob/main/Goby/qibo_CMS_V7_job.php_file_read.go"
-      ],
-      "asset_key": "qibosoft--qibocms",
-      "asset_vendor": "Qibosoft",
-      "asset_product": "QiboCMS",
-      "asset_label": "Qibosoft · QiboCMS",
-      "timeline": [
-        {
-          "event_date": "2026-11-18",
-          "event_type": "POC_PUBLIC",
-          "title": "CVE.org 公开披露（CVSS 8.7 · 含公开利用代码）",
-          "detail": "QiboCMS V7 的 inc/job/download.php（/do/job.php?job=download）存在未授权任意文件下载漏洞，可利用 Base64 编码 url 参数及 Windows ph< 通配符绕过 .php 校验读取数据库配置文件；Shadowserver 自 2023-10-18 起监测到在野利用。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51030"
-        },
-        {
-          "event_date": "2023-10-18",
-          "event_type": "EXPLOITED",
-          "title": "Shadowserver 监测到在野利用（VulnCheck KEV）",
-          "detail": "Shadowserver 基金会自 2023-10-18 起观测到针对 /do/job.php?job=download 接口 url 参数的在野文件下载利用活动。",
-          "source_url": "https://www.vulncheck.com/advisories/qibocms-v7-arbitrary-file-download-via-job-php-download-endpoint"
-        }
-      ]
-    },
-    {
-      "cve_id": "CVE-2016-20106",
-      "title": "NUUO NVRmini 2 (<= 3.0.8) css_parser.php 未认证文件读取漏洞",
-      "vendor": "NUUO",
-      "product": "NVRmini 2",
-      "severity": "HIGH",
-      "cvss": 8.7,
-      "epss": 0.01489,
-      "status": "POC_PUBLIC",
-      "is_kev": false,
-      "kev_date": "",
-      "poc_available": true,
-      "affected_versions": "NVRmini 2 <= 3.0.8",
-      "summary": "NUUO NVRmini 2（3.0.8 及之前版本，ZSL 通告亦波及 NVRmini、Crystal 与 NVRSolo）在 css_parser.php 中存在未认证任意文件读取漏洞。脚本未充分校验 GET 参数 css 即包含并输出 Web 根目录文件，未认证攻击者可读取 css_parser.php、__nvr_dat_tool___.php 等 PHP 源码文件并获取硬编码凭据与敏感应用逻辑，Shadowserver Foundation 于 2023-10-17 首次观测到在野利用证据。",
-      "remediation": "NUUO NVRmini 2 已停止支持（EOL）且官方未针对此漏洞发布修复固件，建议将设备升级或替换为仍在维护的 NVR/安防监控产品；如继续使用，须评估设备下线或强制网络隔离方案。",
-      "published_date": "2026-11-18",
-      "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:02:46+08:00",
-      "has_recent_update": true,
-      "exploit_conditions": "1. 目标设备运行受影响的 NUUO NVRmini 2（<= 3.0.8）固件版本；\n2. 设备 Web 管理界面及 /css_parser.php 接口在网络中处于未认证可达状态。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2016-20106",
-      "detection_and_hunting": "1. 受影响资产排查：盘点安防视频监控网络中的 NUUO NVRmini 2（及同源 NVRmini/Crystal/NVRSolo）设备，核对固件版本是否 <= 3.0.8；\n2. 互联网暴露面核查：检查 NUUO NVR 设备是否开启自动端口映射或直接暴露 Web 管理端口至公网；\n3. 入侵日志与 IOC 排查：审计访问日志及网络流量中对 /css_parser.php 的 GET 请求，重点排查 css= 参数指向 .php 文件（如 css_parser.php、__nvr_dat_tool___.php）的读取行为，并核查设备账号登录日志及配置是否被篡改。",
-      "cpe_purl": "cpe:2.3:o:nuuo:nvrmini_2:*:*:*:*:*:*:*:*",
-      "agent_prompt": "",
-      "mitigation": "暂无法替换设备时：\n1. 立即切断设备 Web 管理口（HTTP/HTTPS）的公网端口映射并关闭内置自动端口转发，将管理访问严格限制在独立监控专网或 VPN 内；\n2. 在前置防火墙或 WAF 拦截对 /css_parser.php 的外部请求（尤其是含 .php 后缀的 css 参数）；\n3. 鉴于漏洞可泄露 Web 目录中的硬编码凭据，若设备曾暴露于外部网络，须立即轮换设备及关联监控系统口令。",
-      "attack_vector": "NETWORK",
-      "matched_subs": [],
-      "references": [
-        "https://www.exploit-db.com/exploits/40211",
-        "https://www.zeroscience.mk/en/vulnerabilities/ZSL-2016-5350.php",
-        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/nuuo-file-inclusion.yaml",
-        "https://www.vulncheck.com/advisories/nuuo-nvrmini-2-through-3.0.8-file-disclosure-via-css-parser-php",
-        "https://www.vulncheck.com/advisories/nuuo-nvrmini-3.0.8-file-disclosure-via-css-parser-php"
-      ],
-      "poc_urls": [
-        "https://www.exploit-db.com/exploits/40211",
-        "https://www.zeroscience.mk/en/vulnerabilities/ZSL-2016-5350.php"
-      ],
-      "asset_key": "nuuo--nvrmini-2",
-      "asset_vendor": "NUUO",
-      "asset_product": "NVRmini 2",
-      "asset_label": "NUUO · NVRmini 2",
-      "timeline": [
-        {
-          "event_date": "2026-11-18",
-          "event_type": "POC_PUBLIC",
-          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
-          "detail": "披露 NUUO NVRmini 2（<= 3.0.8）在 css_parser.php（css 参数）中的未认证 Web 根目录文件读取漏洞；Shadowserver Foundation 于 2023-10-17 首次观测到在野利用。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2016-20106"
         }
       ]
     },
@@ -340,7 +85,7 @@
       "remediation": "1. 立即将 Rocket.Chat 升级至官方安全版本 3.11.4、3.12.4、3.13.2 或更高受支持版本。",
       "published_date": "2026-11-18",
       "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-25T07:02:36+08:00",
       "has_recent_update": true,
       "exploit_conditions": "1. 目标运行 Rocket.Chat 0.61.0–3.11.3、3.12.0–3.12.3 或 3.13.0–3.13.1 版本；\n2. /api/v1/method.callAnon 接口对攻击者网络可达（即便未显式启用界面 LiveChat 入口，服务端匿名方法仍可被直接调用）。",
       "official_url": "https://www.cve.org/CVERecord?id=CVE-2021-48022",
@@ -368,6 +113,13 @@
         {
           "event_date": "2026-11-18",
           "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "Rocket.Chat 0.61.0 至 3.11.4 之前、3.12.x 至 3.12.4 之前及 3.13.x 至 3.13.2 之前版本存在权限校验缺失漏洞，未认证攻击者可通过 livechat:loadH 相关接口读取任意房间消息。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2021-48022"
+        },
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
           "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含在野与公开 PoC 标记）",
           "detail": "VulnCheck 披露 Rocket.Chat（< 3.11.4 / < 3.12.4 / < 3.13.2）存在 /api/v1/method.callAnon livechat:loadHistory 未授权越权读取任意频道消息漏洞，The Shadowserver Foundation 于 2025-02-13 观测到在野利用且已公开 PoC/Nuclei 模板。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2021-48022"
@@ -391,7 +143,7 @@
       "remediation": "1. 访问三汇（Synway）官方下载中心或联系技术支持，将 SMG 网关管理软件及设备固件升级至 2022-03-15 之后的最新稳定安全版本。",
       "published_date": "2026-11-18",
       "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-25T07:02:36+08:00",
       "has_recent_update": true,
       "exploit_conditions": "1. 目标设备运行 Synway SMG Gateway Management Software 2022-03-15 或更早构建版本；\n2. /down.php 接口对攻击者网络可达且未前置身份认证拦截。",
       "official_url": "https://www.cve.org/CVERecord?id=CVE-2022-51029",
@@ -419,6 +171,13 @@
         {
           "event_date": "2026-11-18",
           "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "三汇 Synway SMG Gateway Management Software 截至 2022-03-15 构建版本的 /down.php 接口 downfile 参数存在路径遍历漏洞，未认证攻击者可读取服务器任意文件。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51029"
+        },
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
           "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含在野与公开 PoC 标记）",
           "detail": "VulnCheck 披露 Synway SMG Gateway Management Software（<= 2022-03-15）存在 /down.php downfile 参数路径遍历任意文件读取漏洞，The Shadowserver Foundation 于 2023-10-20 观测到在野利用且已公开 PoC/Nuclei 模板。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51029"
@@ -426,51 +185,67 @@
       ]
     },
     {
-      "cve_id": "CVE-2023-54420",
-      "title": "LiveBOS (<= 2023-08-16) 未认证路径遍历任意文件读取漏洞",
-      "vendor": "Fujian Apex Software Co., Ltd.",
-      "product": "LiveBOS",
+      "cve_id": "CVE-2022-51030",
+      "title": "QiboCMS (<= V7) /do/job.php 未授权任意文件下载漏洞",
+      "vendor": "Qibosoft",
+      "product": "QiboCMS",
       "severity": "HIGH",
       "cvss": 8.7,
-      "epss": 0.00921,
-      "status": "POC_PUBLIC",
+      "epss": 0.00523,
+      "status": "EXPLOITED",
       "is_kev": false,
       "kev_date": "",
       "poc_available": true,
-      "affected_versions": "LiveBOS <= 2023-08-16",
-      "summary": "Fujian Apex Software 旗下 LiveBOS 灵动业务架构平台（2023-08-16 及更早构建版本）存在未认证路径遍历漏洞（CWE-22）。未认证远程攻击者可向 /feed/ShowImage.do 发送构造的 GET 请求，利用 imgName 参数配合 ';.js.jsp' 后缀绕过路径校验，读取服务器任意文件（如 /etc/passwd）。The Shadowserver Foundation 最早于 2023-10-30 监测到该漏洞在野利用证据。",
-      "remediation": "联系厂商 Fujian Apex Software Co., Ltd. 获取 2023-08-16 之后发布的官方安全补丁或最新稳定版本并完成升级，对 ShowImage.do 接口参数实施严格的路径规范化与目录边界校验。",
+      "affected_versions": "QiboCMS <= V7（官方未公开精确修复版本）",
+      "summary": "齐博（Qibosoft）QiboCMS V7 及以下版本的 inc/job/download.php（经由 /do/job.php?job=download 调用）存在未授权任意文件下载漏洞。攻击者可对目标路径进行 Base64 编码后通过 url 参数提交，在 Windows 环境下结合 ph< 通配符绕过 .php 后缀检测（如 url=ZGF0YS9jb25maWcucGg8 即 data/config.ph<），从而下载 data/config.php 等敏感配置文件并获取数据库凭据。Shadowserver 基金会自 2023-10-18 起已监测到在野利用，漏洞已被收录至 VulnCheck KEV。",
+      "remediation": "1. 联系齐博软件（Qibosoft）官方升级至已修复该漏洞的安全版本；若 V7 分支已停止官方维护，建议迁移至受支持版本或对 inc/job/download.php 实施源码级加固；\n2. 在 inc/job/download.php 中增加管理员或合法用户鉴权，对 Base64 解码后的 url 参数执行 realpath() 路径规范化与允许下载目录白名单校验，禁止 .. 及 < > \" ' 等特殊通配符。",
       "published_date": "2026-11-18",
       "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-25T07:02:36+08:00",
       "has_recent_update": true,
-      "exploit_conditions": "1. 目标系统运行 LiveBOS 2023-08-16 或更早构建版本；\n2. /feed/ShowImage.do 接口可通过网络直接访问，且网关或应用层未拦截 ';.js.jsp' 后缀绕过及 '../' 目录遍历序列。",
-      "official_url": "https://www.cve.org/CVERecord?id=CVE-2023-54420",
-      "detection_and_hunting": "1. 受影响资产排查：核查业务系统是否部署 Fujian Apex Software LiveBOS 框架及版本构建日期是否处于 2023-08-16 及之前；\n2. 互联网暴露面核查：排查公网及边界代理暴露的 LiveBOS 管理控制台或业务端口（可通过页面特征 'Power by LiveBOS' 辅助识别），确认 /feed/ShowImage.do 是否可匿名访问；\n3. 入侵日志与 IOC 排查：回溯 Web 访问日志与 WAF 拦截记录，重点检索针对 /feed/ShowImage.do;.js.jsp 或携带 imgName=../、/etc/passwd、win.ini 等参数的 HTTP 200 响应记录。",
+      "exploit_conditions": "1. 目标站点运行 QiboCMS V7 或更低版本且 /do/job.php?job=download 接口对未授权用户可达；\n2. 绕过 .php 后缀限制下载 data/config.php 等服务端 PHP 文件时，通常要求目标服务器运行于支持 ph< 通配符匹配的 Windows 平台。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2022-51030",
+      "detection_and_hunting": "1. 受影响资产排查：核查内部及托管 Web 站点中的 QiboCMS 部署实例，确认版本是否为 V7 及以下并识别 Windows 运行环境；\n2. 互联网暴露面核查：排查公网可访问的 QiboCMS 站点及 /do/job.php 接口暴露面；\n3. 入侵日志与 IOC 排查：回溯自 2023-10-18 以来的访问日志，检索 /do/job.php?job=download&url= 请求（重点关注 ZGF0YS9jb25maWcucGg8 等 Base64 载荷及响应头含 filename=config 的 200 记录），如发现异常下载须立即轮换 data/config.php 中的数据库与后台凭据。",
       "cpe_purl": "",
       "agent_prompt": "",
-      "mitigation": "暂无法升级时：\n1. 在 WAF、反向代理或网关层面拦截针对 /feed/ShowImage.do 且 imgName 参数含 '../'、'..\\' 及 ';.js.jsp' 等分号路径绕过特征的请求；\n2. 若业务无需匿名访问图片预览接口，通过访问控制策略限制 /feed/ShowImage.do 仅允许已认证会话或内网受信来源 IP 访问。",
+      "mitigation": "暂无法升级或修改源码时：\n1. 在 WAF 或 Web 服务器层拦截对 /do/job.php?job=download 的未授权请求，或拦截 url 参数 Base64 解码后包含 ..、config、ph< 等特征的下载请求；\n2. 按最小权限原则严格限制 Web 服务运行账号对网站配置文件目录的读取权限。",
       "attack_vector": "NETWORK",
       "matched_subs": [],
       "references": [
-        "https://github.com/luck-ying/Library-POC/blob/master/2023HW/20238.16/LiveBOS_howImage.do%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.py",
-        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/livebos-file-read.yaml",
-        "https://www.vulncheck.com/advisories/livebos-unauthenticated-path-traversal-file-read-via-showimage-do"
+        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/cms/%E9%BD%90%E5%8D%9ACMS/%E9%BD%90%E5%8D%9ACMS%20V7%20job.php%20%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
+        "https://github.com/qingchenhh/qc_poc/blob/main/Goby/qibo_CMS_V7_job.php_file_read.go",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/qibocms-file-download.yaml",
+        "https://www.vulncheck.com/advisories/qibocms-v7-arbitrary-file-download-via-job-php-download-endpoint"
       ],
       "poc_urls": [
-        "https://github.com/luck-ying/Library-POC/blob/master/2023HW/20238.16/LiveBOS_howImage.do%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.py"
+        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/cms/%E9%BD%90%E5%8D%9ACMS/%E9%BD%90%E5%8D%9ACMS%20V7%20job.php%20%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.md",
+        "https://github.com/qingchenhh/qc_poc/blob/main/Goby/qibo_CMS_V7_job.php_file_read.go"
       ],
-      "asset_key": "fujian-apex-software-co.-ltd.--livebos",
-      "asset_vendor": "Fujian Apex Software Co., Ltd.",
-      "asset_product": "LiveBOS",
-      "asset_label": "Fujian Apex Software Co., Ltd. · LiveBOS",
+      "asset_key": "qibosoft--qibocms",
+      "asset_vendor": "Qibosoft",
+      "asset_product": "QiboCMS",
+      "asset_label": "Qibosoft · QiboCMS",
       "timeline": [
         {
           "event_date": "2026-11-18",
           "event_type": "POC_PUBLIC",
           "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
-          "detail": "LiveBOS（<= 2023-08-16 构建版本）存在路径遍历漏洞，未认证攻击者可通过 /feed/ShowImage.do 的 imgName 参数配合 ';.js.jsp' 后缀绕过读取服务器任意文件，Shadowserver 最早于 2023-10-30 观测到在野利用。",
-          "source_url": "https://www.cve.org/CVERecord?id=CVE-2023-54420"
+          "detail": "齐博 QiboCMS V7 的 inc/job/download.php 存在任意文件下载漏洞，未认证攻击者可向 /do/job.php?job=download 提交 Base64 编码的 url 参数读取服务器文件。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51030"
+        },
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org 公开披露（CVSS 8.7 · 含公开利用代码）",
+          "detail": "QiboCMS V7 的 inc/job/download.php（/do/job.php?job=download）存在未授权任意文件下载漏洞，可利用 Base64 编码 url 参数及 Windows ph< 通配符绕过 .php 校验读取数据库配置文件；Shadowserver 自 2023-10-18 起监测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51030"
+        },
+        {
+          "event_date": "2023-10-18",
+          "event_type": "EXPLOITED",
+          "title": "Shadowserver 监测到在野利用（VulnCheck KEV）",
+          "detail": "Shadowserver 基金会自 2023-10-18 起观测到针对 /do/job.php?job=download 接口 url 参数的在野文件下载利用活动。",
+          "source_url": "https://www.vulncheck.com/advisories/qibocms-v7-arbitrary-file-download-via-job-php-download-endpoint"
         }
       ]
     },
@@ -491,7 +266,7 @@
       "remediation": "1. 联系爱数（Aishu）官方技术支持获取修复补丁或升级至 2024-11 之后发布的安全版本，对 /api/ShareMgnt/Usrm_GetAllUsers 等管理接口实施强制身份认证与权限校验。",
       "published_date": "2026-11-18",
       "first_seen_at": "2026-12-24T07:02:46+08:00",
-      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-25T07:02:36+08:00",
       "has_recent_update": true,
       "exploit_conditions": "1. 目标部署 AnyShare 2024-11 或更早构建版本；\n2. /api/ShareMgnt/Usrm_GetAllUsers 接口处于未授权可访问状态且对攻击者网络可达。",
       "official_url": "https://www.cve.org/CVERecord?id=CVE-2024-58403",
@@ -514,6 +289,13 @@
       "asset_product": "AnyShare",
       "asset_label": "Shanghai Aishu Information Technology Co., Ltd. · AnyShare",
       "timeline": [
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "爱数 AnyShare 截至 2024-11 构建版本的 /api/ShareMgnt/Usrm_GetAllUsers 接口存在身份认证缺失漏洞，未认证攻击者发送 POST 请求即可获取含密码字段在内的用户记录。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2024-58403"
+        },
         {
           "event_date": "2026-11-18",
           "event_type": "POC_PUBLIC",
@@ -617,6 +399,311 @@
           "title": "CVE.org (CNA) 公开披露（CVSS 9.3 · 含 Exploit 标记）",
           "detail": "CVE.org (CNA) 同步披露技术细节：WWBN AVideo 29.7.0 之前版本的默认 Node Socket 服务会直接转发 `autoEvalCodeOnHTML` 消息，导致未认证攻击者可向访问者浏览器注入任意 JavaScript 代码（CVSS 9.3）。",
           "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-130650"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-65320",
+      "title": "AnswerDotAI fastcore (<= 2.3.20) untar_dir Tar 解压路径遍历代码执行漏洞（公开 PoC）",
+      "vendor": "AnswerDotAI",
+      "product": "fastcore",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "epss": 0.01455,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "fastcore <= 2.3.20（Python < 3.14 运行环境受影响）",
+      "summary": "AnswerDotAI `fastcore` 2.3.20 及更早版本的 `untar_dir()` 内部调用 `shutil.unpack_archive()` 时未配置 tar 解压过滤与路径包容校验（CVSS 9.2）。在 Python 3.14 之前版本上处理恶意 tar 包时可向目录外任意可写位置覆盖文件或代码，GitHub 已公开 PoC。",
+      "remediation": "及时升级 `fastcore` 至包含 PR #973 修复的新版本，或升级至 Python 3.14+ 并显式配置安全 tar 提取过滤器。",
+      "published_date": "2026-11-24",
+      "first_seen_at": "2026-12-18T07:03:31+08:00",
+      "last_updated_at": "2026-12-18T07:03:31+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. Python 应用运行于 Python 3.14 之前版本并使用 `fastcore.xtras.untar_dir()` 解压外部不可信 `.tar` 归档文件；\n2. 归档成员路径包含绝对路径或 `../` 目录穿越序列。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-65320",
+      "detection_and_hunting": "1. 受影响资产排查：盘点 Python 项目中 `fastcore` 依赖版本（<= 2.3.20）与 Python 运行时版本；\n2. 互联网暴露面核查：核查允许上传并自动解压外部压缩包的 API 与机器学习模型/数据集导入管道；\n3. 入侵日志与 IOC 排查：审计应用文件目录及 Python 模块路径中是否被覆盖写入非预期文件。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时，在调用 `untar_dir()` 前预先校验 tar 归档全部成员路径，拒绝绝对路径与 `..` 遍历条目。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/rahulreddykarne/CVE-2026-65320-fastcore",
+        "https://github.com/AnswerDotAI/fastcore/pull/973",
+        "https://github.com/AnswerDotAI/fastcore/issues/974",
+        "https://www.vulncheck.com/advisories/fastcore-through-2.2.44-path-traversal-via-untar-dir-tar-extraction",
+        "https://www.cve.org/CVERecord?id=CVE-2026-65320"
+      ],
+      "poc_urls": [
+        "https://github.com/rahulreddykarne/CVE-2026-65320-fastcore",
+        "https://github.com/AnswerDotAI/fastcore/issues/974"
+      ],
+      "asset_key": "answerdotai--fastcore",
+      "asset_vendor": "AnswerDotAI",
+      "asset_product": "fastcore",
+      "asset_label": "AnswerDotAI · fastcore",
+      "timeline": [
+        {
+          "event_date": "2026-11-24",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 9.2 · 含 Exploit 标记）",
+          "detail": "AnswerDotAI `fastcore` 2.3.20 及更早版本的 `untar_dir()` 内部调用 `shutil.unpack_archive()` 时未配置 tar 解压过滤与路径包容校验（CVSS 9.2）。在 Python 3.14 之前版本上处理恶意 tar 包时可向目录外任意可写位置覆盖文件或代码，GitHub 已公开 PoC。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2026-65320"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2019-25784",
+      "title": "dayrui FineCMS (< 5.0.11) api data2 接口未认证 SQL 注入漏洞",
+      "vendor": "dayrui",
+      "product": "FineCMS",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "epss": 0.00311,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "FineCMS >= 5.0.4, < 5.0.11（修复于 5.0.11）",
+      "summary": "FineCMS 5.0.4 至 5.0.11 之前版本存在未认证 SQL 注入漏洞。libraries/Template.php 中的 list_tag 在处理 data2 API 操作时，未对传入的 param 参数进行充分过滤，未认证攻击者可利用有效 auth 校验值向 index.php?c=api&m=data2 发送包含 action=sql sql='...' 的 GET 请求，执行任意 SELECT 查询并窃取数据库信息，Shadowserver Foundation 于 2023-10-14 首次观测到在野利用证据。",
+      "remediation": "将 FineCMS 升级至官方 5.0.11 或更高版本；若无法整站升级，需排查 libraries/Template.php 中 list_tag 对 action=sql 的支持，移除或严格限制外部通过 data2 接口直接执行自定义 SQL 的逻辑。",
+      "published_date": "2026-11-18",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 目标系统部署了 FineCMS 5.0.4 至 5.0.10 版本；\n2. index.php?c=api&m=data2 接口暴露于网络且攻击者持有有效 auth 校验值（如默认或公开密钥派生值）。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2019-25784",
+      "detection_and_hunting": "1. 受影响资产排查：核查 PHP CMS 资产中 FineCMS 的版本号，确认是否位于 5.0.4 至 5.0.10 受影响区间，并检查 libraries/Template.php；\n2. 互联网暴露面核查：确认 FineCMS 前台 index.php?c=api&m=data2 接口是否对公网开放；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中请求 index.php?c=api&m=data2 的记录，重点关注包含 auth=、action=sql 及 SELECT、md5( 等 SQL 片段的请求，并核查后台管理员密码及敏感表是否异常泄露。",
+      "cpe_purl": "cpe:2.3:a:finecms:finecms:*:*:*:*:*:*:*:*",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级版本时：\n1. 在 WAF 或 Nginx/Apache 路由规则中拦截包含 c=api 且 m=data2（或参数中含 action=sql）的外部请求；\n2. 排查并修改站点配置中的通信加密密钥（auth 相关密钥），避免使用默认或公开密钥。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "http://www.cnblogs.com/ichunqiu/p/10944669.html",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/finecms-sqli.yaml",
+        "https://www.vulncheck.com/advisories/finecms-5.0.4-before-5.0.11-sql-injection-via-api-data2-param",
+        "https://www.vulncheck.com/advisories/finecms-5.0.4-5.0.11-sql-injection-via-api-data2-param"
+      ],
+      "poc_urls": [
+        "http://www.cnblogs.com/ichunqiu/p/10944669.html"
+      ],
+      "asset_key": "dayrui--finecms",
+      "asset_vendor": "dayrui",
+      "asset_product": "FineCMS",
+      "asset_label": "dayrui · FineCMS",
+      "timeline": [
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
+          "detail": "披露 FineCMS >= 5.0.4, < 5.0.11 在 index.php?c=api&m=data2（libraries/Template.php 的 list_tag）中的未认证 SQL 注入漏洞；Shadowserver Foundation 于 2023-10-14 首次观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2019-25784"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2022-51028",
+      "title": "CmsEasy (<= 7.7.5_20210919) crossall_act.php 未认证 SQL 注入漏洞",
+      "vendor": "CmsEasy",
+      "product": "CmsEasy",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "epss": 0.00311,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "CmsEasy 7.7.5_20210919",
+      "summary": "CmsEasy 7.7.5_20210919 及之前版本在 lib/default/crossall_act.php 的 execsql_action 函数中存在未认证 SQL 注入漏洞。/?case=crossall&act=execsql 接口接收 sql 参数后使用 lib/table/service.php 中的硬编码密钥 cmseasy_sql 进行解密并直接作为 SQL 语句执行。攻击者可使用公开加解密算法构造密文载荷读取或修改数据库内容（如转储管理员账号与密码哈希），Shadowserver Foundation 于 2023-10-22 首次观测到在野利用证据。",
+      "remediation": "从 CmsEasy 官方网站升级至最新稳定版本，移除直接接收外部加密 SQL 执行的高危逻辑或加强身份鉴权与密钥随机化。",
+      "published_date": "2026-11-18",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 目标站点部署了受影响的 CmsEasy 7.7.5_20210919 或含硬编码密钥 cmseasy_sql 的版本；\n2. /?case=crossall&act=execsql 接口可被未认证外部请求访问且未替换默认加解密密钥。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2022-51028",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Web 资产中 CmsEasy 版本（是否 <= 7.7.5_20210919）及源码中是否存在 lib/default/crossall_act.php 与硬编码密钥 cmseasy_sql；\n2. 互联网暴露面核查：确认 CmsEasy 站点（如含 cmseasyedit 特征）是否暴露于公网并可访问 /?case=crossall&act=execsql；\n3. 入侵日志与 IOC 排查：检索 Web 访问日志中含 case=crossall、act=execsql、act=execsqls 或 act=execupdate 及 sql= 参数的请求，核查管理员账号密码哈希是否泄露或被新增/篡改。",
+      "cpe_purl": "cpe:2.3:a:cmseasy:cmseasy:7.7.5_20210919:*:*:*:*:*:*:*",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级版本时：\n1. 若业务无需跨站同步等 crossall 能力，直接删除或重命名 lib/default/crossall_act.php 文件，或在代码中注释/禁用 execsql_action、execsqls_action 与 execupdate_action 方法；\n2. 在 WAF 或 Web 服务器层阻断所有包含 case=crossall 或 act=execsql 的外部请求，并修改默认密钥 cmseasy_sql。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/cms/CmsEasy/CmsEasy%20crossall_act.php%20SQL%E6%B3%A8%E5%85%A5%E6%BC%8F%E6%B4%9E.md",
+        "https://cn-sec.com/archives/1580677.html",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/cmseasy-crossall-act-sqli.yaml",
+        "https://www.vulncheck.com/advisories/cmseasy-7.7-5-20210919-unauthenticated-sql-injection-via-crossall-execsql"
+      ],
+      "poc_urls": [
+        "https://github.com/PeiQi0/PeiQi-WIKI-Book/blob/main/docs/wiki/cms/CmsEasy/CmsEasy%20crossall_act.php%20SQL%E6%B3%A8%E5%85%A5%E6%BC%8F%E6%B4%9E.md",
+        "https://cn-sec.com/archives/1580677.html"
+      ],
+      "asset_key": "cmseasy--cmseasy",
+      "asset_vendor": "CmsEasy",
+      "asset_product": "CmsEasy",
+      "asset_label": "CmsEasy",
+      "timeline": [
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
+          "detail": "披露 CmsEasy 7.7.5_20210919 在 /?case=crossall&act=execsql（硬编码密钥 cmseasy_sql 解密执行 sql 参数）中的未认证 SQL 注入漏洞；Shadowserver Foundation 于 2023-10-22 首次观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51028"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2022-51034",
+      "title": "唐山平升电子 水库安全监管平台 SIMMaintainService.asmx 未认证 SQL 注入漏洞",
+      "vendor": "Tangshan Pingsheng Electronic Technology Development Co., Ltd.",
+      "product": "Reservoir Safety Supervision Platform",
+      "severity": "HIGH",
+      "cvss": 8.8,
+      "epss": 0.00311,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "Reservoir Safety Supervision Platform <= 2022-11-30",
+      "summary": "唐山平升电子技术开发有限公司水库安全监管平台（2022-11-30 及之前构建版本）在 /WebServices/SIMMaintainService.asmx/GetAllRechargeRecordsBySIMCardId 接口存在未认证 SQL 注入漏洞。simcardId 参数未经过滤即拼接至 MSSQL 查询，未认证攻击者可发送 POST 请求并构造时间盲注或堆叠查询载荷窃取数据库用户、版本、库名等敏感信息，Shadowserver Foundation 于 2024-07-30 首次观测到在野利用证据。",
+      "remediation": "联系唐山平升电子技术开发有限公司获取官方安全补丁或最新构建版本，对 SIMMaintainService.asmx 中的 simcardId 等参数全面改用 MSSQL 参数化查询并补充接口访问鉴权。",
+      "published_date": "2026-11-18",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 目标系统运行 2022-11-30 及之前构建的唐山平升水库安全监管平台；\n2. /WebServices/SIMMaintainService.asmx WebService 接口暴露于网络且未实施认证或 SQL 注入拦截。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2022-51034",
+      "detection_and_hunting": "1. 受影响资产排查：核查水利及政企资产中是否部署唐山平升水库安全监管平台（特征含 js/PSExtend.js 及 /WebServices/SIMMaintainService.asmx）且版本不晚于 2022-11-30；\n2. 互联网暴露面核查：检查该平台及 .asmx WebService 接口是否直接暴露在公网或可被未认证网段访问；\n3. 入侵日志与 IOC 排查：回溯 IIS 访问日志中对 /WebServices/SIMMaintainService.asmx/GetAllRechargeRecordsBySIMCardId 的 POST 请求及耗时异常，重点排查 simcardId 参数含 WAITFOR DELAY、'; 或 SQL 查询语句的记录。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法获取或部署官方补丁时：\n1. 通过防火墙或 VPN 将水库安全监管平台与公网隔离，禁止非授权外部地址访问 /WebServices/SIMMaintainService.asmx；\n2. 若业务无需 SIM 卡充值记录查询接口，可在 IIS 中禁用或限制该 .asmx 处理器映射，并在 WAF 拦截 simcardId 参数中的 WAITFOR DELAY、;、-- 等 SQL 注入特征。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/zan8in/pxplan/blob/main/goby_pocs/10-13-crack/redteam_20230316121609/CVD-2022-5560.go",
+        "https://github.com/y1hub/poc_exp/blob/main/20231228%E6%9F%90%E7%94%B5%E5%AD%90%E6%B0%B4%E5%BA%93%E5%AE%89%E5%85%A8%E7%9B%91%E7%AE%A1%E5%B9%B3%E5%8F%B0sql%E6%B3%A8%E5%85%A5/readme.md",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/pingsheng-electronic-sqli.yaml",
+        "https://www.vulncheck.com/advisories/reservoir-safety-supervision-platform-sql-injection-via-simmaintainservice-asmx"
+      ],
+      "poc_urls": [
+        "https://github.com/zan8in/pxplan/blob/main/goby_pocs/10-13-crack/redteam_20230316121609/CVD-2022-5560.go",
+        "https://github.com/y1hub/poc_exp/blob/main/20231228%E6%9F%90%E7%94%B5%E5%AD%90%E6%B0%B4%E5%BA%93%E5%AE%89%E5%85%A8%E7%9B%91%E7%AE%A1%E5%B9%B3%E5%8F%B0sql%E6%B3%A8%E5%85%A5/readme.md"
+      ],
+      "asset_key": "tangshan-pingsheng-electronic-technology-development-co.-ltd.--reservoir-safety-supervision-platform",
+      "asset_vendor": "Tangshan Pingsheng Electronic Technology Development Co., Ltd.",
+      "asset_product": "Reservoir Safety Supervision Platform",
+      "asset_label": "Tangshan Pingsheng Electronic Technology Development Co., Ltd. · Reservoir Safety Supervision Platform",
+      "timeline": [
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）",
+          "detail": "披露唐山平升电子水库安全监管平台（<= 2022-11-30）在 /WebServices/SIMMaintainService.asmx/GetAllRechargeRecordsBySIMCardId（simcardId 参数）中的未认证 SQL 注入漏洞；Shadowserver Foundation 于 2024-07-30 首次观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2022-51034"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2016-20106",
+      "title": "NUUO NVRmini 2 (<= 3.0.8) css_parser.php 未认证文件读取漏洞",
+      "vendor": "NUUO",
+      "product": "NVRmini 2",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.01489,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "NVRmini 2 <= 3.0.8",
+      "summary": "NUUO NVRmini 2（3.0.8 及之前版本，ZSL 通告亦波及 NVRmini、Crystal 与 NVRSolo）在 css_parser.php 中存在未认证任意文件读取漏洞。脚本未充分校验 GET 参数 css 即包含并输出 Web 根目录文件，未认证攻击者可读取 css_parser.php、__nvr_dat_tool___.php 等 PHP 源码文件并获取硬编码凭据与敏感应用逻辑，Shadowserver Foundation 于 2023-10-17 首次观测到在野利用证据。",
+      "remediation": "NUUO NVRmini 2 已停止支持（EOL）且官方未针对此漏洞发布修复固件，建议将设备升级或替换为仍在维护的 NVR/安防监控产品；如继续使用，须评估设备下线或强制网络隔离方案。",
+      "published_date": "2026-11-18",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 目标设备运行受影响的 NUUO NVRmini 2（<= 3.0.8）固件版本；\n2. 设备 Web 管理界面及 /css_parser.php 接口在网络中处于未认证可达状态。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2016-20106",
+      "detection_and_hunting": "1. 受影响资产排查：盘点安防视频监控网络中的 NUUO NVRmini 2（及同源 NVRmini/Crystal/NVRSolo）设备，核对固件版本是否 <= 3.0.8；\n2. 互联网暴露面核查：检查 NUUO NVR 设备是否开启自动端口映射或直接暴露 Web 管理端口至公网；\n3. 入侵日志与 IOC 排查：审计访问日志及网络流量中对 /css_parser.php 的 GET 请求，重点排查 css= 参数指向 .php 文件（如 css_parser.php、__nvr_dat_tool___.php）的读取行为，并核查设备账号登录日志及配置是否被篡改。",
+      "cpe_purl": "cpe:2.3:o:nuuo:nvrmini_2:*:*:*:*:*:*:*:*",
+      "agent_prompt": "",
+      "mitigation": "暂无法替换设备时：\n1. 立即切断设备 Web 管理口（HTTP/HTTPS）的公网端口映射并关闭内置自动端口转发，将管理访问严格限制在独立监控专网或 VPN 内；\n2. 在前置防火墙或 WAF 拦截对 /css_parser.php 的外部请求（尤其是含 .php 后缀的 css 参数）；\n3. 鉴于漏洞可泄露 Web 目录中的硬编码凭据，若设备曾暴露于外部网络，须立即轮换设备及关联监控系统口令。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://www.exploit-db.com/exploits/40211",
+        "https://www.zeroscience.mk/en/vulnerabilities/ZSL-2016-5350.php",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/nuuo-file-inclusion.yaml",
+        "https://www.vulncheck.com/advisories/nuuo-nvrmini-2-through-3.0.8-file-disclosure-via-css-parser-php",
+        "https://www.vulncheck.com/advisories/nuuo-nvrmini-3.0.8-file-disclosure-via-css-parser-php"
+      ],
+      "poc_urls": [
+        "https://www.exploit-db.com/exploits/40211",
+        "https://www.zeroscience.mk/en/vulnerabilities/ZSL-2016-5350.php"
+      ],
+      "asset_key": "nuuo--nvrmini-2",
+      "asset_vendor": "NUUO",
+      "asset_product": "NVRmini 2",
+      "asset_label": "NUUO · NVRmini 2",
+      "timeline": [
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "披露 NUUO NVRmini 2（<= 3.0.8）在 css_parser.php（css 参数）中的未认证 Web 根目录文件读取漏洞；Shadowserver Foundation 于 2023-10-17 首次观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2016-20106"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2023-54420",
+      "title": "LiveBOS (<= 2023-08-16) 未认证路径遍历任意文件读取漏洞",
+      "vendor": "Fujian Apex Software Co., Ltd.",
+      "product": "LiveBOS",
+      "severity": "HIGH",
+      "cvss": 8.7,
+      "epss": 0.00921,
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "kev_date": "",
+      "poc_available": true,
+      "affected_versions": "LiveBOS <= 2023-08-16",
+      "summary": "Fujian Apex Software 旗下 LiveBOS 灵动业务架构平台（2023-08-16 及更早构建版本）存在未认证路径遍历漏洞（CWE-22）。未认证远程攻击者可向 /feed/ShowImage.do 发送构造的 GET 请求，利用 imgName 参数配合 ';.js.jsp' 后缀绕过路径校验，读取服务器任意文件（如 /etc/passwd）。The Shadowserver Foundation 最早于 2023-10-30 监测到该漏洞在野利用证据。",
+      "remediation": "联系厂商 Fujian Apex Software Co., Ltd. 获取 2023-08-16 之后发布的官方安全补丁或最新稳定版本并完成升级，对 ShowImage.do 接口参数实施严格的路径规范化与目录边界校验。",
+      "published_date": "2026-11-18",
+      "first_seen_at": "2026-12-24T07:02:46+08:00",
+      "last_updated_at": "2026-12-24T07:02:46+08:00",
+      "has_recent_update": false,
+      "exploit_conditions": "1. 目标系统运行 LiveBOS 2023-08-16 或更早构建版本；\n2. /feed/ShowImage.do 接口可通过网络直接访问，且网关或应用层未拦截 ';.js.jsp' 后缀绕过及 '../' 目录遍历序列。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2023-54420",
+      "detection_and_hunting": "1. 受影响资产排查：核查业务系统是否部署 Fujian Apex Software LiveBOS 框架及版本构建日期是否处于 2023-08-16 及之前；\n2. 互联网暴露面核查：排查公网及边界代理暴露的 LiveBOS 管理控制台或业务端口（可通过页面特征 'Power by LiveBOS' 辅助识别），确认 /feed/ShowImage.do 是否可匿名访问；\n3. 入侵日志与 IOC 排查：回溯 Web 访问日志与 WAF 拦截记录，重点检索针对 /feed/ShowImage.do;.js.jsp 或携带 imgName=../、/etc/passwd、win.ini 等参数的 HTTP 200 响应记录。",
+      "cpe_purl": "",
+      "agent_prompt": "",
+      "mitigation": "暂无法升级时：\n1. 在 WAF、反向代理或网关层面拦截针对 /feed/ShowImage.do 且 imgName 参数含 '../'、'..\\' 及 ';.js.jsp' 等分号路径绕过特征的请求；\n2. 若业务无需匿名访问图片预览接口，通过访问控制策略限制 /feed/ShowImage.do 仅允许已认证会话或内网受信来源 IP 访问。",
+      "attack_vector": "NETWORK",
+      "matched_subs": [],
+      "references": [
+        "https://github.com/luck-ying/Library-POC/blob/master/2023HW/20238.16/LiveBOS_howImage.do%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.py",
+        "https://github.com/projectdiscovery/nuclei-templates/blob/main/http/vulnerabilities/other/livebos-file-read.yaml",
+        "https://www.vulncheck.com/advisories/livebos-unauthenticated-path-traversal-file-read-via-showimage-do"
+      ],
+      "poc_urls": [
+        "https://github.com/luck-ying/Library-POC/blob/master/2023HW/20238.16/LiveBOS_howImage.do%E4%BB%BB%E6%84%8F%E6%96%87%E4%BB%B6%E8%AF%BB%E5%8F%96%E6%BC%8F%E6%B4%9E.py"
+      ],
+      "asset_key": "fujian-apex-software-co.-ltd.--livebos",
+      "asset_vendor": "Fujian Apex Software Co., Ltd.",
+      "asset_product": "LiveBOS",
+      "asset_label": "Fujian Apex Software Co., Ltd. · LiveBOS",
+      "timeline": [
+        {
+          "event_date": "2026-11-18",
+          "event_type": "POC_PUBLIC",
+          "title": "CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）",
+          "detail": "LiveBOS（<= 2023-08-16 构建版本）存在路径遍历漏洞，未认证攻击者可通过 /feed/ShowImage.do 的 imgName 参数配合 ';.js.jsp' 后缀绕过读取服务器任意文件，Shadowserver 最早于 2023-10-30 观测到在野利用。",
+          "source_url": "https://www.cve.org/CVERecord?id=CVE-2023-54420"
         }
       ]
     },

@@ -1,0 +1,430 @@
+{
+  "generated_at": "2026-12-25T07:02:38+08:00",
+  "window_days": 3,
+  "sources": [
+    "The Hacker News"
+  ],
+  "count": 30,
+  "items": [
+    {
+      "source": "The Hacker News",
+      "title": "PaperCut Warns of Active Exploitation of Multiple Unpatched Flaws in Internet-Facing NG/MF Servers",
+      "url": "https://thehackernews.com/2026/12/papercut-warns-of-ai-generated-attacks.html",
+      "published_date": "2026-12-24",
+      "published_at": "Thu, 24 Dec 2026 21:32:30 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "zero-day"
+      ],
+      "summary_excerpt": "PaperCut has warned that threat actors are actively exploiting multiple zero-day vulnerabilities in internet-facing instances of its NG/MF print management software through what it describes as artificial intelligence (AI)-generated, multi-step attacks.\nThe software company said it has received confidential briefings from security intelligence groups and Anthropic's security research lab about"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Plant Card-Skimming Loaders on 300+ Payment Pages, Including Tax and Social Security Portals",
+      "url": "https://thehackernews.com/2026/12/hackers-plant-card-skimming-loaders-on.html",
+      "published_date": "2026-12-24",
+      "published_at": "Thu, 24 Dec 2026 19:39:37 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "The card stealer that was discovered last month on dozens of U.S. newspaper checkout pages has been identified as a single deployment that's part of a much broader operation that spans more than 300 payment pages in eight countries.\nGuardio Labs, which shared its findings with The Hacker News ahead of publication, said the payment pages are associated with portals for parking fines, utility"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "ThreatsDay: Signal Tip Line Hijack, Malicious AI Model Repo, 83-Country Botnet and 17 More Stories",
+      "url": "https://thehackernews.com/2026/12/threatsday-signal-tip-line-hijack.html",
+      "published_date": "2026-12-24",
+      "published_at": "Thu, 24 Dec 2026 19:36:20 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "A few government websites in Australia are getting Christmas off. Some even have a date and time to be back at work.\nThe people suspected of hijacking a newsroom's confidential tip line seem to have kept regular office hours, too. For several weeks, researchers were able to get a pretty good idea of which time zone they worked in just by keeping track of when they replied.\nThat leaves the"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Researchers Uncover 40+ Hugging Face Repositories Used to Test Attacks on AI Infrastructure",
+      "url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
+      "published_date": "2026-12-24",
+      "published_at": "Thu, 24 Dec 2026 14:54:19 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a coordinated campaign that's abusing Hugging Face repositories to devise various ways to target artificial intelligence (AI) model infrastructure.\nAccording to JFrog, the campaign involves more than 40 systematically named repositories featuring malicious pickle payloads, crafted model files, malformed SafeTensors objects, and probes for"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Attackers Exploit 3 Critical Trellix HX Flaws, Including a CVSS 10.0 Command Execution Flaw",
+      "url": "https://thehackernews.com/2026/12/attackers-exploit-3-critical-trellix-hx.html",
+      "published_date": "2026-12-24",
+      "published_at": "Thu, 24 Dec 2026 14:54:16 +0530",
+      "cve_ids": [
+        "CVE-2026-107101"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-107101"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit",
+        "cvss",
+        "vulnerability",
+        "flaw",
+        "authentication bypass"
+      ],
+      "summary_excerpt": "Multiple security vulnerabilities impacting Trellix HX appliances have come under active exploitation, European cybersecurity agencies have warned.\nThe three critical-severity security flaws are listed below -\n CVE-2026-107101 (CVSS score: 9.2) - An authentication bypass via host header injection vulnerability that could allow an attacker to gain access to protected information."
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Microsoft Warns of Unpatched SMB Flaw That Defeats Signing in Windows 11 and Windows Server",
+      "url": "https://thehackernews.com/2026/12/microsoft-warns-of-unpatched-smb-flaw.html",
+      "published_date": "2026-12-24",
+      "published_at": "Thu, 24 Dec 2026 12:02:03 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "Windows 11 and Windows Server carry an unpatched flaw in SMB signing, the protection meant to stop file-sharing traffic from being tampered with in transit, Microsoft warned yesterday.\nAn attacker who can intercept a session signed with the AES-GMAC algorithm could forge session traffic and read, change, or delete any files the signed-in user can access, without having an account on the server."
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Exploit Two Quantum CatDV Zero-Days to Create Admin Accounts and Write Files",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-two-quantum-catdv-zero.html",
+      "published_date": "2026-12-24",
+      "published_at": "Thu, 24 Dec 2026 11:18:28 +0530",
+      "cve_ids": [
+        "CVE-2026-156441"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-156441"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit",
+        "exploited",
+        "cvss",
+        "cisa",
+        "kev"
+      ],
+      "summary_excerpt": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Wednesday added four vulnerabilities impacting Six Apart Movable Type and Quantum CatDV Server to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation.\nThe vulnerabilities are listed below -\n CVE-2026-156441 (CVSS v3 score: 9.1) - A missing authentication for critical function"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Anthropic Says Open-Source Maintainers Patched 21,337 Flaws Found by Its AI Scanner",
+      "url": "https://thehackernews.com/2026/12/anthropic-says-open-source-maintainers.html",
+      "published_date": "2026-12-24",
+      "published_at": "Thu, 24 Dec 2026 01:06:16 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "vulnerability"
+      ],
+      "summary_excerpt": "Anthropic on Tuesday released an updated version of its OSS Scanner tool, stating open-source maintainers fixed 21,337 vulnerabilities reported using the opt-in vulnerability scanner since it was launched in October 2026.\nIn total, OSS Scanner is estimated to have sent 85,077 vulnerability reports as of December 15, 2026. Across all patches, the median time to fix was 6.6 days across all"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "New WA Sync Malware Steals WhatsApp Web Sessions, Browser Cookies, and Saved Passwords",
+      "url": "https://thehackernews.com/2026/12/new-wa-sync-malware-steals-whatsapp-web.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 22:20:51 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a large WhatsApp account-theft operation targeting small and medium businesses in the Asia-Pacific region, particularly in Southeast Asia.\n\"Via a single corrupted agent, a single or small group of threat actors are taking over corporate WhatsApp accounts, sending fake invoices to customers and stealing further email, cloud and bank account"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Critical MongoDB Ops Manager Flaw Lets Unauthenticated Attackers Reset Admin Passwords",
+      "url": "https://thehackernews.com/2026/12/critical-mongodb-ops-manager-flaw-lets.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 21:39:00 +0530",
+      "cve_ids": [
+        "CVE-2026-155101"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-155101"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "A critical flaw in MongoDB Ops Manager lets an attacker without a login set the password of another local user account, including the Global Owner, the management console's most privileged account.\nMongoDB disclosed the flaw, tracked as CVE-2026-155101, yesterday and says it affects installations that let new users register themselves, a setting the company calls the default.\nOps Manager is"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Grafana Patches Critical SQL Expressions Flaw That Could Let Viewers Execute Arbitrary Code",
+      "url": "https://thehackernews.com/2026/12/grafana-patches-critical-sql.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 21:13:25 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "Grafana Labs has patched a critical vulnerability in Grafana, its monitoring and dashboard software, that could crash a server and \"could be used to execute arbitrary code as the Grafana process,\" the company said in an advisory yesterday.\nThe flaw is reachable by any user with the Viewer role, which lets someone view dashboards but not edit them, and by visitors without accounts on"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Attacker Uses AI to Hijack Five Gaming and Software Download Sites to Spread Windows Malware",
+      "url": "https://thehackernews.com/2026/12/attacker-uses-ai-to-hijack-five-gaming.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 20:59:06 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a campaign in which a Russian-language operator used an artificial intelligence (AI)-powered penetration testing tool to compromise five gaming and software download websites and replace legitimate downloads with malware that grants the attacker remote access to infected computers.\nThe five affected sites are Vimm's Lair, MyRealGames, Ziperto,"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "DNSSEC Flaw Let Attackers Trick Major DNS Resolvers Into Authenticating Forged Answers",
+      "url": "https://thehackernews.com/2026/12/dnssec-flaw-let-attackers-trick-major.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 18:26:04 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "A flaw in DNSSEC validation allowed three widely used DNS resolvers, BIND, Knot Resolver, and PowerDNS Recursor, to return forged addresses for nonexistent names and mark the answers as authenticated.\nAn attacker needed only a DNSSEC-signed domain of their own to make a vulnerable resolver serve forged answers for nonexistent names in the parent zone above it, without intercepted traffic or"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "548 Linux Kernel CVEs Land in One Day, Led by 14-Year-Old Local Kernel Memory Read Vulnerability",
+      "url": "https://thehackernews.com/2026/12/548-linux-kernel-cves-land-in-one-day.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 17:46:48 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "The Linux kernel project announced 548 CVEs in a single day yesterday, 71% more than in the previous two weeks combined.\nAmong them is a 14-year-old flaw in the TUN network driver that allows an unprivileged local user to read kernel memory on systems that allow that user to create the namespaces and virtual network devices the attack requires.\nThe fix is already in the stable kernels released"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Redis Confirms Stolen Credentials Were Used to Gain Unauthorized Access After Breach",
+      "url": "https://thehackernews.com/2026/12/redis-confirms-stolen-credentials-were.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 17:39:21 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Credentials exposed in last week's breach of Redis's development systems have been used to gain unauthorized access, the company said yesterday.\nIt has restricted the access it found, is still seeing attempts to use the exposed credentials, and has identified no additional affected customers.\nWhich systems the credentials unlocked, when the access began, and who was behind it remain"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Why Helpdesk Verification Has to Work Both Ways",
+      "url": "https://thehackernews.com/2026/12/why-helpdesk-verification-has-to-work.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 17:13:04 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "A Teams message arrives from \"IT Service Desk.\" Teams marks the sender as external, but the request sounds routine. There's a problem with the employee's mailbox, and IT needs a quick remote session to fix it. Could they open Quick Assist and enter the code IT is about to send?\nAdd the time pressure most social engineering relies on, and it's the kind of request that can catch even a careful"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Deploy DarkSword on News Sites to Steal iPhone Passwords, Messages and Crypto Wallets",
+      "url": "https://thehackernews.com/2026/12/hackers-deploy-darksword-on-news-sites.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 17:11:17 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit"
+      ],
+      "summary_excerpt": "A cluster of nine news sites in the U.A.E., Turkey, Argentina, Venezuela, Nigeria, and Georgia has been observed serving the Coruna and DarkSword exploit chains.\nThis includes the website of Khaleej Times (\"khaleejtimes[.]com\"), one of the Gulf's largest English-language newspapers and digital news outlets.\n\"Add the ten media brands reached by November's Optimizely supply-chain attack,"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Scylla Attacker Got Back In Using Stolen Credentials ScyllaDB Had Already Deleted From Jenkins",
+      "url": "https://thehackernews.com/2026/12/scylla-attacker-got-back-in-using.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 15:30:46 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "The attacker who broke into Scylla Cloud last week got back in on Saturday, using stolen credentials that ScyllaDB had already deleted from its Jenkins build server, according to NebuSec, the incident response firm the database company hired to investigate. The services that had issued those credentials still accepted them.\nThe attacker got into the cloud database service last week through a"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "WhatsApp Begins Rolling Out Hybrid Post-Quantum Encryption for One-on-One Chats",
+      "url": "https://thehackernews.com/2026/12/whatsapp-begins-rolling-out-hybrid-post.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 13:51:46 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "WhatsApp has begun rolling out hybrid post-quantum protection for the end-to-end encryption of one-on-one chats on mobile and the web, parent company Meta said on Monday.\nThe upgrade pairs the existing encryption with newer methods designed to withstand future quantum computers. The risk it addresses is that chats recorded today could be decrypted years from now.\nThose chats are encrypted"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Behind Ivanti Breach Signed In to Microsoft Tenants Using App Secrets They Created",
+      "url": "https://thehackernews.com/2026/12/hackers-behind-ivanti-breach-signed-in.html",
+      "published_date": "2026-12-23",
+      "published_at": "Wed, 23 Dec 2026 13:36:55 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Attackers who gained access to customers' Microsoft environments using credentials stolen from Ivanti's cloud service desk created their own secrets for other applications there and signed in with them, Microsoft said.\nThat means replacing the stolen credentials alone can leave the attackers a way back in.\nThe company matched key IDs recorded in later successful sign-ins to client secrets that"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hacker Breaches W3C via Critical HTML Validator Flaw, Steals Account Password Hashes",
+      "url": "https://thehackernews.com/2026/12/hacker-breaches-w3c-via-critical-html.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 23:12:41 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "The World Wide Web Consortium (W3C), the web standards organization, has reset every account password after an attacker broke into its network through its public HTML validator and copied its store of hashed account passwords, the organization said yesterday.\nThe attacker got in late last week and moved through internal systems for 32 hours before being cut off.\nThe attacker also read or"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "New Demon Cookies Phishing Kit Enables Microsoft 365 Account Takeover Despite MFA",
+      "url": "https://thehackernews.com/2026/12/new-demon-cookies-phishing-kit-enables.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 23:01:20 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a previously unreported adversary-in-the-middle (AitM) phishing kit called Demon Cookies that's used to steal access to Microsoft 365 accounts even with multi-factor authentication (MFA) enabled.\nThe discovery, reported by ZeroBEC, comes after it identified a phishing campaign on December 11, 2026, disguised as an Adobe Sign request lure"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Abuse PyMilvus Release Pipeline to Target Cloud and AI Developer Credentials",
+      "url": "https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 20:23:38 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "supply chain"
+      ],
+      "summary_excerpt": "Cybersecurity researchers have disclosed a software supply chain attack targeting PyMilvus, the official Python SDK for Zilliz's open-source Milvus vector database. \nAccording to reports from Aikido, Endor Labs, JFrog, OX Security, SafeDep, Socket, and StepSecurity, version 3.0.6 of the PyPI package has been found to ship with a buggy credential stealer through the project's own release"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Anthropic and OpenAI Launch New AI Models With Stronger Offensive Cyber Capabilities",
+      "url": "https://thehackernews.com/2026/12/anthropic-and-openai-launch-new-ai.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 17:31:04 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Anthropic and OpenAI unveiled new artificial intelligence (AI) models with strong cybersecurity capabilities, days after Google released Gemini Titanium, its new frontier cybersecurity model.\nAnthropic, which unveiled Claude Opus 5.6 and Sonnet 5.6, said both models are major improvements over their predecessors, Claude Opus 5.5 and Sonnet 5.5.\n\"Like previous models, Opus 5.6 and Sonnet 5.6"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Tophant's MopMonk Security LLM Lifts DeepSeek Score by 58% on ExploitGym",
+      "url": "https://thehackernews.com/2026/12/tophants-mopmonk-security-llm-lifts.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 17:30:00 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "vulnerability"
+      ],
+      "summary_excerpt": "Shanghai-based cybersecurity and AI security firm Tophant Technology has detailed the technical architecture and dual-use safeguards behind MopMonk-DS-1.0-Preview—a domain-specific large language model developed by its MopMonk AI research unit for offensive security, specifically engineered for authorized red-teaming, penetration testing, and automated binary and web vulnerability validation."
+    },
+    {
+      "source": "The Hacker News",
+      "title": "OpenWrt Patches 13-Year-Old Router Web Interface Flaw That Can Give Attackers Root Access",
+      "url": "https://thehackernews.com/2026/12/openwrt-patches-13-year-old-router-web.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 14:21:20 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "OpenWrt released version 25.12.7 this week to fix a critical flaw that lets anyone able to reach a router's web interface run commands as root without logging in, the project said.\nThe flaw is in uhttpd, the web server enabled by default alongside LuCI, the browser interface for managing OpenWrt routers.\nThe default firewall blocks access to the web server from the internet, so with standard"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "U.S. Unseals ShinyHunters Indictment Over Alleged Hacks of More Than 60 Companies",
+      "url": "https://thehackernews.com/2026/12/us-unseals-shinyhunters-indictment-over.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 13:03:08 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "The U.S. Department of Justice (DoJ) on Monday unsealed an indictment revealing the identities of two members of the notorious ShinyHunters hacking and extortion group.\nThe indictment, originally returned in December 2025, has charged Adel Zohair El Mainy (aka Yuro and YuroSH), 23, of Bolbec, France, and Rafael Lenoir (aka Hollow, Clown Piece, and Trihash), 27, of Valdalliere, France, with two"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks",
+      "url": "https://thehackernews.com/2026/12/apple-patches-iphone-zero-day.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 08:09:40 +0530",
+      "cve_ids": [
+        "CVE-2026-145459"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-145459"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "zero-day",
+        "exploited",
+        "cvss",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "Apple on Monday released a new version of iOS and iPadOS to address a security flaw that it said may have been exploited in sophisticated attacks.\nThe vulnerability, tracked as CVE-2026-145459 (CVSS score: 7.0), impacts MobileBackup and could allow arbitrary code execution when processing a maliciously crafted SQLite database.\nThe iPhone maker said the issue was addressed by restricting"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Microsoft Links Ivanti Credential Abuse to Suspected AI-Assisted Storm-3429 Campaign",
+      "url": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 07:58:11 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Microsoft on Monday disclosed details of an artificial intelligence (AI)-assisted campaign that has targeted Ivanti's service principals and application integrations created under Entra ID tenants since December 19, 2026.\nThe campaign is being tracked by the tech giant under the moniker Storm-3429.\n\"The activity involved unauthorized access and use of application credentials used to access"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "ClickDimensions Takes Platform Offline as Hackers Abuse App Secrets Across 18 Tenants",
+      "url": "https://thehackernews.com/2026/12/clickdimensions-takes-platform-offline.html",
+      "published_date": "2026-12-22",
+      "published_at": "Tue, 22 Dec 2026 07:56:28 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Marketing automation platform Click (formerly ClickDimensions) has taken its service offline amid reports of \"unauthorized abuse\" of customer application secrets.\n\"As a precautionary measure, we have temporarily taken our platform offline while our technical teams investigate and assess unusual activity,\" Click said in an alert.\n\"We are treating this matter as a high priority and are working"
+    }
+  ]
+}
