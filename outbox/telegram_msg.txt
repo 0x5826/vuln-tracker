@@ -1,5 +1,5 @@
 🛡️ *漏洞情报日报 (2026-12-25)*
-新增: 42 | 进展更新: 92
+新增: 56 | 进展更新: 125
 
 *🆕 新增收录*
 • `CVE-2020-37295` (CVSS 9.8) node-git-lib through 1.6.0 OS Command Injection via add() files Argument
@@ -44,6 +44,20 @@
 • `CVE-2025-49113` (CVSS 9.9 [公开PoC]) CVE-2025-49113 (GitHub 公开 PoC)
 • `CVE-2026-126983` (CVSS 7.4 [公开PoC]) CVE-2026-126983 (GitHub 公开 PoC)
 • `ITW-2026-PAPERCUT` (CVSS N/A) PaperCut NG/MF <= 26.0.7 / <= 25.0.14 未修补多步骤零日利用链（在野利用）
+• `CVE-2026-113346` (CVSS 9.3) CVE-2026-113346 (UC Suite Contact Center, UC Suite InControl)
+• `CVE-2026-154723` (CVSS 8.5 [公开PoC]) PeakRDL-python 2.0.0 before 4.0.1 Code Injection via Multi-line Enum desc
+• `CVE-2026-154832` (CVSS 8.5 [公开PoC]) libmpeg3 through 1.8 Heap-based Buffer Overflow via get_program_payload()
+• `CVE-2026-155165` (CVSS 8.7 [公开PoC]) Html2Markdown 8.0.0.21 before 8.1.5.39 Denial of Service via Deeply Nested HTML
+• `CVE-2026-155357` (CVSS 8.6 [公开PoC]) Shelfmark 1.1.0 before 1.7.1 Insufficient Session Expiration via Cached Admin Flag
+• `CVE-2026-155365` (CVSS 8.5 [公开PoC]) ComfyUI-Apt_Preset before 9.2.11 Code Injection via math_calculate Expression
+• `CVE-2026-159629` (CVSS 9.1) ccsds CFDP module 0.4.0 through 1.0.8 Path Traversal via FilesystemBasedFilestore constructTarget
+• `CVE-2026-159640` (CVSS 9.9) Dokploy 0.28.0 before 0.31.0 OS Command Injection via Patch filePath
+• `CVE-2026-159612` (CVSS 9.6) Ops Manager Backup API Returns Backing-Store Credentials in Cleartext to Global Read-Only Users
+• `CVE-2026-143802` (CVSS 9.3) CVE-2026-143802 (NVD Disclosure)
+• `CVE-2026-44573` (CVSS 7.5 [公开PoC]) Next.js Pages Router i18n - Middleware Authorization Bypass
+• `CVE-2026-95858` (CVSS 9.0 [公开PoC]) CircleCI MCP Server - Remote Code Execution
+• `CVE-2026-64854` (CVSS 9.8 [公开PoC]) Versity Gateway - LDAP Injection
+• `CVE-2026-138269` (CVSS 7.1 [公开PoC]) CVE-2026-138269 (GitHub 公开 PoC)
 
 *🔄 已有漏洞新进展*
 • `CVE-2026-156442`: CVE.org (CNA) 公开披露（CVSS 7.7）；NVD 修订更新（CVSS 8.1）
@@ -138,3 +152,36 @@
 • `CVE-2026-102883`: 状态变更: NEW → PATCHED；GitHub 安全公告 GHSA-qcj6-wfc2-w359 公开原理与 PoC；esm.sh 发布 v138 安全版本
 • `CVE-2026-155576`: 状态变更: NEW → PATCHED；官方发布 JoomCCK 6.4.9 修复版本
 • `CVE-2026-128953`: 状态变更: NEW → PATCHED
+• `CVE-2026-138442`: GitHub 出现公开 PoC 利用代码
+• `CVE-2026-142383`: GitHub 出现公开 PoC 利用代码
+• `CVE-2026-154719`: CVE.org (CNA) 公开披露（CVSS 9.8）
+• `CVE-2026-154822`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
+• `CVE-2026-154827`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
+• `CVE-2026-93417`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.0 · 含 Exploit 标记）
+• `CVE-2020-37295`: 状态变更: POC_PUBLIC → PATCHED；CVE.org (CNA) 公开披露（CVSS 9.8）
+• `CVE-2025-71325`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
+• `CVE-2026-102883`: NVD 公开披露（CVSS 9.2）
+• `CVE-2026-126983`: CVE.org (CNA) 公开披露（CVSS 7.4 · 含 Exploit 标记）
+• `CVE-2026-128953`: NVD 公开披露（CVSS 9.0）
+• `CVE-2026-128955`: CVE.org (CNA) 公开披露（CVSS 9.8）
+• `CVE-2026-140389`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-154786`: CVE.org (CNA) 公开披露（CVSS 9.6）
+• `CVE-2026-155099`: CVE.org (CNA) 公开披露（CVSS 9.5）
+• `CVE-2026-155576`: NVD 公开披露（CVSS 9.2）
+• `CVE-2026-159194`: CVE.org (CNA) 公开披露（CVSS 9.9）
+• `CVE-2026-159263`: NVD 公开披露（CVSS 9.2）
+• `CVE-2026-159278`: NVD 公开披露（CVSS 9.2）
+• `CVE-2026-159417`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-159420`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-159421`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-159425`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-159426`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-159443`: NVD 公开披露（CVSS 10.0）
+• `CVE-2026-159562`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-159564`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-159568`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-159580`: NVD 公开披露（CVSS 9.0）
+• `CVE-2026-14284`: GitHub 出现公开 PoC 利用代码
+• `CVE-2026-155818`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-127507`: EPSS 利用概率上升: 0.07 → 0.51
+• `CVE-2026-138269`: 状态变更: POC_PUBLIC → EXPLOITED

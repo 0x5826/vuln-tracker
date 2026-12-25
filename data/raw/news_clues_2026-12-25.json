@@ -1,11 +1,53 @@
 {
-  "generated_at": "2026-12-25T07:02:38+08:00",
+  "generated_at": "2026-12-25T16:21:08+08:00",
   "window_days": 3,
   "sources": [
     "The Hacker News"
   ],
-  "count": 30,
+  "count": 29,
   "items": [
+    {
+      "source": "The Hacker News",
+      "title": "iOS Certificate Flaw Could Let Nearby Attackers Force iPhones to Open AirDrop PDFs Without a Tap",
+      "url": "https://thehackernews.com/2026/12/researchers-exploit-ios-certificate.html",
+      "published_date": "2026-12-25",
+      "published_at": "Fri, 25 Dec 2026 12:23:34 +0530",
+      "cve_ids": [
+        "CVE-2026-114015"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-114015"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "A certificate flaw in iOS let a nearby attacker pose as an iPhone's owner via AirDrop and push a file that opened without a tap, even on phones set to receive only from contacts, security firm Calif reported yesterday.\nApple fixed the flaw, tracked as CVE-2026-114015, on Monday in iOS 27.3.1. The advisory that accompanied the fix described only a risk of traffic interception.\nResearch by the"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Leaked Adoptium Key Used to Sign Temurin 17 Marketplace Listing with Altered Download URL",
+      "url": "https://thehackernews.com/2026/12/leaked-adoptium-key-used-to-sign.html",
+      "published_date": "2026-12-25",
+      "published_at": "Fri, 25 Dec 2026 11:39:38 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "A bot account belonging to Eclipse Adoptium pointed the marketplace download link for a Linux build of Eclipse Temurin 17, the project's widely used free Java development kit, at an outside web host for just over four minutes yesterday.The altered listing carried fresh signatures that verify against the project's marketplace signing key, researchers found, hours after that key and other CI"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Google Uncovers Linux Backdoor Hidden in Anacron Package Shipped with Ubuntu and Debian",
+      "url": "https://thehackernews.com/2026/12/google-uncovers-linux-backdoor-hidden.html",
+      "published_date": "2026-12-25",
+      "published_at": "Fri, 25 Dec 2026 11:16:28 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a backdoor inserted into Debian's anacron that's capable of running a small, preselected payload with root privileges.\nThe modification, which originally occurred in December 2025, affects versions 2.3-46 through 2.3-53, Google security researcher Charlie Schaezlein reported on the oss-security mailing list. Anacron is a Linux time-based job"
+    },
     {
       "source": "The Hacker News",
       "title": "PaperCut Warns of Active Exploitation of Multiple Unpatched Flaws in Internet-Facing NG/MF Servers",
@@ -367,64 +409,6 @@
         "flaw"
       ],
       "summary_excerpt": "OpenWrt released version 25.12.7 this week to fix a critical flaw that lets anyone able to reach a router's web interface run commands as root without logging in, the project said.\nThe flaw is in uhttpd, the web server enabled by default alongside LuCI, the browser interface for managing OpenWrt routers.\nThe default firewall blocks access to the web server from the internet, so with standard"
-    },
-    {
-      "source": "The Hacker News",
-      "title": "U.S. Unseals ShinyHunters Indictment Over Alleged Hacks of More Than 60 Companies",
-      "url": "https://thehackernews.com/2026/12/us-unseals-shinyhunters-indictment-over.html",
-      "published_date": "2026-12-22",
-      "published_at": "Tue, 22 Dec 2026 13:03:08 +0530",
-      "cve_ids": [],
-      "already_tracked_cves": [],
-      "untracked_cves": [],
-      "signal_keywords": [],
-      "summary_excerpt": "The U.S. Department of Justice (DoJ) on Monday unsealed an indictment revealing the identities of two members of the notorious ShinyHunters hacking and extortion group.\nThe indictment, originally returned in December 2025, has charged Adel Zohair El Mainy (aka Yuro and YuroSH), 23, of Bolbec, France, and Rafael Lenoir (aka Hollow, Clown Piece, and Trihash), 27, of Valdalliere, France, with two"
-    },
-    {
-      "source": "The Hacker News",
-      "title": "Apple Patches iPhone Zero-Day Vulnerability Suspected of Exploitation in Targeted Attacks",
-      "url": "https://thehackernews.com/2026/12/apple-patches-iphone-zero-day.html",
-      "published_date": "2026-12-22",
-      "published_at": "Tue, 22 Dec 2026 08:09:40 +0530",
-      "cve_ids": [
-        "CVE-2026-145459"
-      ],
-      "already_tracked_cves": [
-        "CVE-2026-145459"
-      ],
-      "untracked_cves": [],
-      "signal_keywords": [
-        "zero-day",
-        "exploited",
-        "cvss",
-        "vulnerability",
-        "flaw"
-      ],
-      "summary_excerpt": "Apple on Monday released a new version of iOS and iPadOS to address a security flaw that it said may have been exploited in sophisticated attacks.\nThe vulnerability, tracked as CVE-2026-145459 (CVSS score: 7.0), impacts MobileBackup and could allow arbitrary code execution when processing a maliciously crafted SQLite database.\nThe iPhone maker said the issue was addressed by restricting"
-    },
-    {
-      "source": "The Hacker News",
-      "title": "Microsoft Links Ivanti Credential Abuse to Suspected AI-Assisted Storm-3429 Campaign",
-      "url": "https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html",
-      "published_date": "2026-12-22",
-      "published_at": "Tue, 22 Dec 2026 07:58:11 +0530",
-      "cve_ids": [],
-      "already_tracked_cves": [],
-      "untracked_cves": [],
-      "signal_keywords": [],
-      "summary_excerpt": "Microsoft on Monday disclosed details of an artificial intelligence (AI)-assisted campaign that has targeted Ivanti's service principals and application integrations created under Entra ID tenants since December 19, 2026.\nThe campaign is being tracked by the tech giant under the moniker Storm-3429.\n\"The activity involved unauthorized access and use of application credentials used to access"
-    },
-    {
-      "source": "The Hacker News",
-      "title": "ClickDimensions Takes Platform Offline as Hackers Abuse App Secrets Across 18 Tenants",
-      "url": "https://thehackernews.com/2026/12/clickdimensions-takes-platform-offline.html",
-      "published_date": "2026-12-22",
-      "published_at": "Tue, 22 Dec 2026 07:56:28 +0530",
-      "cve_ids": [],
-      "already_tracked_cves": [],
-      "untracked_cves": [],
-      "signal_keywords": [],
-      "summary_excerpt": "Marketing automation platform Click (formerly ClickDimensions) has taken its service offline amid reports of \"unauthorized abuse\" of customer application secrets.\n\"As a precautionary measure, we have temporarily taken our platform offline while our technical teams investigate and assess unusual activity,\" Click said in an alert.\n\"We are treating this matter as a high priority and are working"
     }
   ]
 }
