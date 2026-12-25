@@ -2249,8 +2249,10 @@
 
     function renderMeta() {
       const gen = DATA.generated_at ? DATA.generated_at.replace("T", " ").slice(0, 16) : "未知";
-      const lastRun = DATA.runs?.[0];
-      const delta = lastRun ? ` · 最近更新：新增 ${lastRun.new_count} / 进展变更 ${lastRun.updated_count}` : "";
+      const vulns = DATA.vulnerabilities || [];
+      const new24Count = vulns.filter(isNew24h).length;
+      const upd24Count = vulns.filter(isUpdated24h).length;
+      const delta = ` · 近 24 小时：新增 ${new24Count} / 进展变更 ${upd24Count}`;
       document.getElementById("generated-meta").textContent = `数据更新时间：${gen}${delta}`;
     }
 
