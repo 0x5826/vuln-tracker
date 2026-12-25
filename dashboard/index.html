@@ -1240,6 +1240,13 @@
       margin-bottom: 5px;
     }
 
+    .prompt-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     .prompt-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -1249,9 +1256,28 @@
       font-size: 11.5px;
       line-height: 1.6;
       white-space: pre-wrap;
-      max-height: 240px;
-      overflow-y: auto;
+      word-break: break-word;
+      overflow-wrap: anywhere;
       color: var(--text);
+    }
+
+    .prompt-box.is-collapsed {
+      position: relative;
+      max-height: 62px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .prompt-box.is-collapsed::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      background: linear-gradient(to bottom, transparent, var(--surface-2));
+      pointer-events: none;
     }
 
     .ref-list {
@@ -3114,6 +3140,26 @@
       });
     }
 
+    function bindPromptToggles(container) {
+      container.querySelectorAll("[data-prompt-toggle]").forEach(btn => {
+        const box = document.getElementById(btn.dataset.promptToggle);
+        if (!box) return;
+        const setCollapsed = collapsed => {
+          box.classList.toggle("is-collapsed", collapsed);
+          btn.setAttribute("aria-expanded", String(!collapsed));
+          btn.textContent = collapsed ? "展开内容" : "收起内容";
+        };
+        btn.addEventListener("click", () => {
+          setCollapsed(!box.classList.contains("is-collapsed"));
+        });
+        box.addEventListener("click", () => {
+          if (box.classList.contains("is-collapsed")) {
+            setCollapsed(false);
+          }
+        });
+      });
+    }
+
     function findVulnerability(cveId) {
       const hit = (DATA.vulnerabilities || []).find(x => x.cve_id === cveId);
       if (hit) return hit;
@@ -3262,10 +3308,13 @@
 
         <div class="drawer-section">
           <div class="drawer-sec-head">
-            <h3>企业 AI 智能体排查指令（Agent Prompt）</h3>
-            <button class="copy-btn" data-copy="agent">复制指令</button>
+            <h3>企业 AI 智能体排查指令</h3>
+            <span class="prompt-actions">
+              <button type="button" class="copy-btn" data-prompt-toggle="drawer-agent-prompt" aria-expanded="false" aria-controls="drawer-agent-prompt">展开内容</button>
+              <button type="button" class="copy-btn" data-copy="agent">复制指令</button>
+            </span>
           </div>
-          <div class="prompt-box">${escapeHtml(agentPromptText)}</div>
+          <div class="prompt-box is-collapsed" id="drawer-agent-prompt">${escapeHtml(agentPromptText)}</div>
         </div>
 
         <div class="drawer-section">
@@ -3295,9 +3344,10 @@
         </div>
       `;
 
-      drawer.querySelectorAll(".copy-btn").forEach(btn => {
+      drawer.querySelectorAll(".copy-btn[data-copy]").forEach(btn => {
         btn.addEventListener("click", () => copyText(copyMap[btn.dataset.copy] || "", btn));
       });
+      bindPromptToggles(drawer);
       document.getElementById("drawer-close").addEventListener("click", () => closeDrawer(false));
       const backBtn = document.getElementById("btn-back-asset");
       if (backBtn) {
@@ -3583,15 +3633,19 @@
         <div class="drawer-section">
           <div class="drawer-sec-head">
             <h3>资产联合排查指令</h3>
-            <button class="copy-btn" data-copy="agent">复制指令</button>
+            <span class="prompt-actions">
+              <button type="button" class="copy-btn" data-prompt-toggle="asset-agent-prompt" aria-expanded="false" aria-controls="asset-agent-prompt">展开内容</button>
+              <button type="button" class="copy-btn" data-copy="agent">复制指令</button>
+            </span>
           </div>
-          <div class="prompt-box">${escapeHtml(agentPromptText)}</div>
+          <div class="prompt-box is-collapsed" id="asset-agent-prompt">${escapeHtml(agentPromptText)}</div>
         </div>
       `;
 
-      drawer.querySelectorAll(".copy-btn").forEach(btn => {
+      drawer.querySelectorAll(".copy-btn[data-copy]").forEach(btn => {
         btn.addEventListener("click", () => copyText(copyMap[btn.dataset.copy] || "", btn));
       });
+      bindPromptToggles(drawer);
       drawer.querySelectorAll(".asset-cve-card").forEach(card => {
         card.addEventListener("click", () => openDrawer(card.dataset.cve, group.asset_key));
       });
