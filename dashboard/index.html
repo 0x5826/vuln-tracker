@@ -1530,6 +1530,87 @@
       color: var(--text-muted);
     }
 
+    .shard-alert-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-left: 3px solid var(--accent);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .shard-alert-banner.is-high {
+      background: var(--high-soft);
+      border-color: var(--high);
+      border-left-color: var(--high);
+    }
+    .shard-alert-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .shard-alert-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .shard-alert-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .shard-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .shard-chip:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .shard-chip.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .shard-chip.primary:hover:not(:disabled) {
+      opacity: 0.92;
+      color: #fff;
+    }
+    .shard-chip.loaded {
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+    .shard-chip:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .b-shard {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
     .archive-months {
       display: flex;
       flex-wrap: wrap;
@@ -1735,6 +1816,8 @@
           </div>
         </div>
 
+        <div id="shard-search-alert" class="shard-alert-banner hidden" role="status" aria-live="polite"></div>
+
         <div class="table-wrap">
           <table>
             <thead id="vuln-thead">
@@ -1750,6 +1833,9 @@
             <tbody id="vuln-tbody"></tbody>
           </table>
           <div id="empty-state" class="empty-state hidden">当前筛选条件下无匹配漏洞。</div>
+        </div>
+        <div id="main-load-more-wrap" class="load-more-wrap hidden">
+          <button type="button" class="action-btn" id="btn-main-more">展开加载更多</button>
         </div>
         <div id="active-archive-hint" class="archive-footer-bar hidden"></div>
       </div>
@@ -1868,10 +1954,18 @@
   <!-- Print / PDF Export Container -->
   <div id="print-report"></div>
 
-  <script src="./data.js"></script>
+  <!-- INLINE_DATA_SCRIPT -->
   <script>
-    const DATA = window.VULN_TRACKER_DATA || { vulnerabilities: [], recent_events: [], watchlist: { subscriptions: [] }, runs: [] };
-    const SUB_MAP = Object.fromEntries((DATA.watchlist?.subscriptions || []).map(s => [s.id, s]));
+    let DATA = window.VULN_TRACKER_DATA || { vulnerabilities: [], recent_events: [], watchlist: { subscriptions: [] }, runs: [] };
+    let SUB_MAP = Object.fromEntries((DATA.watchlist?.subscriptions || []).map(s => [s.id, s]));
+    let SEARCH_INDEX = window.VULN_TRACKER_SEARCH_INDEX || null;
+    let searchIndexPromise = null;
+
+    const MAIN_PAGE_SIZE = 80;
+    let mainListLimit = MAIN_PAGE_SIZE;
+    const loadedSearchShards = new Set();
+    const loadingSearchShards = new Set();
+    let shardAlertError = "";
 
     const state = {
       view: "vuln",
@@ -2240,6 +2334,7 @@
       const menu = document.getElementById("sub-filter-menu");
       const subs = DATA.watchlist?.subscriptions || [];
       dd.classList.toggle("hidden", subs.length === 0);
+      menu.querySelectorAll(".filter-option:not([data-value=''])").forEach(el => el.remove());
       subs.forEach(s => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -2312,26 +2407,222 @@
       });
     }
 
-    function filteredVulns() {
-      const q = state.search.trim().toLowerCase();
-      const matched = (DATA.vulnerabilities || []).filter(v => {
-        const av = (v.attack_vector || "").toUpperCase();
-        if (state.vector === "REMOTE" && av !== "NETWORK") return false;
-        if (state.vector === "NON_REMOTE" && av === "NETWORK") return false;
-        if (state.sub && !(v.matched_subs || []).includes(state.sub)) return false;
-        if (state.sev && v.severity !== state.sev) return false;
-        if (state.status && v.status !== state.status) return false;
-        if (state.onlyKev && !v.is_kev) return false;
-        if (state.onlyPoc && !v.poc_available) return false;
+    function getBrowseDataset() {
+      const active = DATA.vulnerabilities || [];
+      if (!loadedSearchShards.size) return active;
+      const seen = new Set(active.map(v => v.cve_id));
+      const merged = [...active];
+      for (const month of loadedSearchShards) {
+        const items = archiveCache.get(month) || [];
+        for (const item of items) {
+          if (!seen.has(item.cve_id)) {
+            seen.add(item.cve_id);
+            merged.push(item.__archiveShard === month ? item : { ...item, __archiveShard: month });
+          }
+        }
+      }
+      return merged;
+    }
+
+    function matchesMainFilters(v, q, fromIndex = false) {
+      const av = (v.attack_vector || "").toUpperCase();
+      if (state.vector === "REMOTE" && av !== "NETWORK") return false;
+      if (state.vector === "NON_REMOTE" && av === "NETWORK") return false;
+      if (state.sub && !(v.matched_subs || []).includes(state.sub)) return false;
+      if (state.sev && v.severity !== state.sev) return false;
+      if (state.status && v.status !== state.status) return false;
+      if (state.onlyKev && !v.is_kev) return false;
+      if (state.onlyPoc && !v.poc_available) return false;
+      if (!fromIndex) {
         if (state.onlyNew24h && !isNew24h(v)) return false;
         if (state.onlyUpdated24h && !isUpdated24h(v)) return false;
-        if (q) {
-          const blob = [v.cve_id, v.title, v.vendor, v.product, v.summary, v.affected_versions, v.exploit_conditions, v.detection_and_hunting, v.cpe_purl].join(" ").toLowerCase();
-          if (!blob.includes(q)) return false;
-        }
-        return true;
-      });
+      } else {
+        if (state.onlyNew24h || state.onlyUpdated24h) return false;
+      }
+      if (q) {
+        const fields = fromIndex
+          ? [v.cve_id, v.title, v.vendor, v.product, v.asset_label, v.affected_versions, v.cpe_purl]
+          : [v.cve_id, v.title, v.vendor, v.product, v.asset_label, v.summary, v.affected_versions, v.exploit_conditions, v.detection_and_hunting, v.cpe_purl];
+        const blob = fields.join(" ").toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function filteredVulns() {
+      const q = state.search.trim().toLowerCase();
+      const matched = getBrowseDataset().filter(v => matchesMainFilters(v, q, false));
       return sortVulnRows(matched);
+    }
+
+    function ensureSearchIndexLoaded() {
+      if (SEARCH_INDEX) return Promise.resolve(SEARCH_INDEX);
+      if (window.location.protocol === "file:") return Promise.resolve(null);
+      if (!searchIndexPromise) {
+        searchIndexPromise = fetchArchiveJson("./search_index.json")
+          .then(data => {
+            SEARCH_INDEX = data;
+            return data;
+          })
+          .catch(() => {
+            searchIndexPromise = null;
+            return null;
+          });
+      }
+      return searchIndexPromise;
+    }
+
+    async function ensureArchiveShardLoaded(monthKey) {
+      const months = (SEARCH_INDEX?.months && SEARCH_INDEX.months.length)
+        ? SEARCH_INDEX.months
+        : (DATA.archive_meta?.months || []);
+      const target = months.find(m => m.month === monthKey);
+      if (!target) {
+        throw new Error(`未找到归档切片 ${monthKey}`);
+      }
+      if (!archiveCache.has(target.month)) {
+        const data = await fetchArchiveJson(`./archive/${target.file}`);
+        archiveCache.set(target.month, data.vulnerabilities || []);
+      }
+      return archiveCache.get(target.month) || [];
+    }
+
+    async function loadSearchShards(monthKeys) {
+      const targets = (monthKeys || []).filter(m => m && !loadedSearchShards.has(m));
+      if (!targets.length) return;
+      shardAlertError = "";
+      targets.forEach(m => loadingSearchShards.add(m));
+      renderShardSearchAlert();
+      try {
+        await Promise.all(targets.map(async m => {
+          await ensureArchiveShardLoaded(m);
+          loadedSearchShards.add(m);
+        }));
+      } catch (err) {
+        if (window.location.protocol === "file:") {
+          shardAlertError = "当前为本地文件直接打开，浏览器限制异步读取历史切片；请通过线上站点或本地 HTTP 服务加载。";
+        } else {
+          shardAlertError = `加载历史切片失败：${err.message}`;
+        }
+      } finally {
+        targets.forEach(m => loadingSearchShards.delete(m));
+        renderTable();
+      }
+    }
+
+    function renderShardSearchAlert() {
+      const box = document.getElementById("shard-search-alert");
+      if (!box) return;
+      const q = state.search.trim().toLowerCase();
+      const hasLoaded = loadedSearchShards.size > 0;
+
+      if (!q && !hasLoaded) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      if (q && !SEARCH_INDEX && window.location.protocol !== "file:") {
+        ensureSearchIndexLoaded().then(idx => {
+          if (idx) renderShardSearchAlert();
+        });
+      }
+
+      const activeIds = new Set((DATA.vulnerabilities || []).map(v => v.cve_id));
+      const items = SEARCH_INDEX?.items || [];
+      const pendingByMonth = new Map();
+      let pendingTotal = 0;
+      let pendingKev = 0;
+      let pendingCritical = 0;
+
+      if (q && items.length) {
+        for (const rec of items) {
+          if (activeIds.has(rec.cve_id)) continue;
+          const shard = rec.shard || "unknown";
+          if (loadedSearchShards.has(shard)) continue;
+          if (!matchesMainFilters(rec, q, true)) continue;
+          pendingTotal += 1;
+          if (rec.is_kev) pendingKev += 1;
+          if (String(rec.severity || "").toUpperCase() === "CRITICAL") pendingCritical += 1;
+          if (!pendingByMonth.has(shard)) {
+            pendingByMonth.set(shard, { month: shard, count: 0, kev: 0 });
+          }
+          const bucket = pendingByMonth.get(shard);
+          bucket.count += 1;
+          if (rec.is_kev) bucket.kev += 1;
+        }
+      }
+
+      if (pendingTotal === 0 && !hasLoaded && !shardAlertError) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      const sortedMonths = Array.from(pendingByMonth.values()).sort((a, b) => b.month.localeCompare(a.month));
+      const isHighRisk = pendingKev > 0 || pendingCritical > 0;
+      box.classList.remove("hidden");
+      box.classList.toggle("is-high", isHighRisk);
+
+      const summaryBadges = [];
+      if (pendingKev > 0) summaryBadges.push(`<span class="badge b-kev">KEV ${pendingKev}</span>`);
+      if (pendingCritical > 0) summaryBadges.push(`<span class="badge b-critical">严重 ${pendingCritical}</span>`);
+
+      const titleText = pendingTotal > 0
+        ? `历史切片关联预警：在 ${sortedMonths.length} 个未加载切片中命中 ${pendingTotal} 条相关漏洞`
+        : `已并入 ${loadedSearchShards.size} 个历史切片（${Array.from(loadedSearchShards).sort().reverse().join("、")}）参与当前检索`;
+
+      const chipsHtml = sortedMonths.map(m => {
+        const isLoading = loadingSearchShards.has(m.month);
+        return `
+          <button type="button" class="shard-chip" data-load-shard="${escapeHtml(m.month)}" ${isLoading ? "disabled" : ""}>
+            <span>${escapeHtml(m.month)}</span>
+            <span class="chip-count">${isLoading ? "加载中..." : `${m.count} 条${m.kev ? ` · KEV ${m.kev}` : ""}`}</span>
+          </button>
+        `;
+      }).join("");
+
+      const allPendingMonths = sortedMonths.map(m => m.month);
+      const anyLoading = loadingSearchShards.size > 0;
+      const actionButtons = [
+        allPendingMonths.length > 1
+          ? `<button type="button" class="shard-chip primary" id="btn-load-all-hit-shards" ${anyLoading ? "disabled" : ""}>${anyLoading ? "正在加载..." : `加载全部 ${allPendingMonths.length} 个命中切片`}</button>`
+          : (allPendingMonths.length === 1
+            ? `<button type="button" class="shard-chip primary" id="btn-load-all-hit-shards" ${anyLoading ? "disabled" : ""}>${anyLoading ? "正在加载..." : `一键加载 ${escapeHtml(allPendingMonths[0])}`}</button>`
+            : ""),
+        hasLoaded
+          ? `<button type="button" class="shard-chip loaded" id="btn-clear-loaded-shards">移除已并入切片 (${loadedSearchShards.size})</button>`
+          : "",
+      ].filter(Boolean).join("");
+
+      box.innerHTML = `
+        <div class="shard-alert-top">
+          <div class="shard-alert-title">
+            <span>${titleText}</span>
+            ${summaryBadges.join("")}
+          </div>
+          <div class="shard-alert-chips">${actionButtons}</div>
+        </div>
+        ${chipsHtml ? `<div class="shard-alert-chips">${chipsHtml}</div>` : ""}
+        ${shardAlertError ? `<div style="color:var(--critical);font-size:12px">${escapeHtml(shardAlertError)}</div>` : ""}
+      `;
+
+      box.querySelectorAll("[data-load-shard]").forEach(btn => {
+        btn.addEventListener("click", () => loadSearchShards([btn.dataset.loadShard]));
+      });
+      const loadAllBtn = document.getElementById("btn-load-all-hit-shards");
+      if (loadAllBtn) {
+        loadAllBtn.addEventListener("click", () => loadSearchShards(allPendingMonths));
+      }
+      const clearBtn = document.getElementById("btn-clear-loaded-shards");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          loadedSearchShards.clear();
+          shardAlertError = "";
+          mainListLimit = MAIN_PAGE_SIZE;
+          renderTable();
+        });
+      }
     }
 
     const SEVERITY_RANK = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1 };
@@ -2447,16 +2738,22 @@
     }
 
     function renderTable() {
-      const allTotal = (DATA.vulnerabilities || []).length;
+      const browseAll = getBrowseDataset();
+      const allTotal = browseAll.length;
       const rows = filteredVulns();
       const thead = document.getElementById("vuln-thead");
       const tbody = document.getElementById("vuln-tbody");
       const empty = document.getElementById("empty-state");
       const countEl = document.getElementById("list-count");
+      const moreWrap = document.getElementById("main-load-more-wrap");
+      const moreBtn = document.getElementById("btn-main-more");
+
+      renderShardSearchAlert();
 
       if (state.view === "asset") {
         const groups = aggregateByAsset(rows);
-        if (countEl) countEl.textContent = `显示 ${groups.length} 个资产 · ${rows.length} 条漏洞`;
+        const visibleGroups = groups.slice(0, mainListLimit);
+        if (countEl) countEl.textContent = `显示 ${visibleGroups.length} / ${groups.length} 个资产 · ${rows.length} 条漏洞`;
         thead.innerHTML = `
           <tr>
             <th style="width:210px">受影响资产</th>
@@ -2471,11 +2768,12 @@
         if (!groups.length) {
           tbody.innerHTML = "";
           empty.classList.remove("hidden");
+          if (moreWrap) moreWrap.classList.add("hidden");
           return;
         }
         empty.classList.add("hidden");
 
-        tbody.innerHTML = groups.map(g => {
+        tbody.innerHTML = visibleGroups.map(g => {
           const subBadges = g.matchedSubs.map(id => {
             const name = SUB_MAP[id]?.name || id;
             return `<span class="badge b-sub">${escapeHtml(name)}</span>`;
@@ -2521,10 +2819,19 @@
         tbody.querySelectorAll("tr").forEach(tr => {
           tr.addEventListener("click", () => openAssetDrawer(tr.dataset.asset));
         });
+        const remainingGroups = groups.length - visibleGroups.length;
+        if (moreWrap && moreBtn) {
+          moreWrap.classList.toggle("hidden", remainingGroups <= 0);
+          if (remainingGroups > 0) moreBtn.textContent = `展开加载更多资产（剩余 ${remainingGroups} 项）`;
+        }
         return;
       }
 
-      if (countEl) countEl.textContent = `显示 ${rows.length} / ${allTotal} 条`;
+      const visibleRows = rows.slice(0, mainListLimit);
+      if (countEl) {
+        const shardHint = loadedSearchShards.size ? ` · 含 ${loadedSearchShards.size} 个归档切片` : "";
+        countEl.textContent = `显示 ${visibleRows.length} / ${rows.length} 条（共 ${allTotal} 条${shardHint}）`;
+      }
       thead.innerHTML = `
         <tr>
           <th style="width:185px">编号 / 分级</th>
@@ -2539,6 +2846,7 @@
       if (!rows.length) {
         tbody.innerHTML = "";
         empty.classList.remove("hidden");
+        if (moreWrap) moreWrap.classList.add("hidden");
         return;
       }
       empty.classList.add("hidden");
@@ -2549,7 +2857,7 @@
         if (k) assetCounts.set(k, (assetCounts.get(k) || 0) + 1);
       }
 
-      tbody.innerHTML = rows.map(v => {
+      tbody.innerHTML = visibleRows.map(v => {
         const latestEv = v.timeline?.[0];
         const subBadges = (v.matched_subs || []).map(id => {
           const name = SUB_MAP[id]?.name || id;
@@ -2569,6 +2877,7 @@
               <div class="badge-row">
                 <span class="badge ${sevClass(v.severity)}">${escapeHtml(v.severity)}</span>
                 ${avLabel ? `<span class="badge ${av === 'NETWORK' ? 'b-sub' : 'b-status'}">${escapeHtml(avLabel)}</span>` : ""}
+                ${v.__archiveShard ? `<span class="badge b-shard">归档 ${escapeHtml(v.__archiveShard)}</span>` : ""}
                 ${renderNonCveBadge(v.cve_id)}
                 ${v.is_kev ? `<span class="badge b-kev">KEV</span>` : ""}
                 ${v.poc_available ? `<span class="badge b-poc">PoC</span>` : ""}
@@ -2606,6 +2915,12 @@
       tbody.querySelectorAll("tr").forEach(tr => {
         tr.addEventListener("click", () => openDrawer(tr.dataset.cve));
       });
+
+      const remaining = rows.length - visibleRows.length;
+      if (moreWrap && moreBtn) {
+        moreWrap.classList.toggle("hidden", remaining <= 0);
+        if (remaining > 0) moreBtn.textContent = `展开加载更多（剩余 ${remaining} 条）`;
+      }
     }
 
     function normalizeTimelineGroupTitle(ev) {
@@ -3130,7 +3445,7 @@
       let groups = aggregateByAsset(filtered);
       let group = groups.find(g => g.asset_key === assetKey);
       if (!group) {
-        groups = aggregateByAsset(DATA.vulnerabilities || []);
+        groups = aggregateByAsset(getBrowseDataset());
         group = groups.find(g => g.asset_key === assetKey);
       }
       if (!group) return;
@@ -3721,6 +4036,9 @@
       state.onlyPoc = false;
       state.onlyNew24h = false;
       state.onlyUpdated24h = false;
+      mainListLimit = MAIN_PAGE_SIZE;
+      loadedSearchShards.clear();
+      shardAlertError = "";
       syncControls();
       renderTable();
     }
@@ -3818,17 +4136,30 @@
 
     applyTheme();
 
-    document.getElementById("search-input").addEventListener("input", e => { state.search = e.target.value; syncControls(); renderTable(); });
+    document.getElementById("search-input").addEventListener("input", e => {
+      state.search = e.target.value;
+      mainListLimit = MAIN_PAGE_SIZE;
+      if (!state.search.trim()) shardAlertError = "";
+      syncControls();
+      renderTable();
+    });
     document.getElementById("search-clear").addEventListener("click", () => {
       state.search = "";
+      mainListLimit = MAIN_PAGE_SIZE;
+      shardAlertError = "";
       syncControls();
       renderTable();
       document.getElementById("search-input").focus();
+    });
+    document.getElementById("btn-main-more").addEventListener("click", () => {
+      mainListLimit += MAIN_PAGE_SIZE;
+      renderTable();
     });
     document.querySelectorAll("#view-segmented .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         if (state.view === btn.dataset.view) return;
         state.view = btn.dataset.view;
+        mainListLimit = MAIN_PAGE_SIZE;
         syncControls(true, { kind: "view", drawerDepth: 0 });
         renderTable();
       });
@@ -3836,6 +4167,7 @@
     document.querySelectorAll("#vector-segmented .seg-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         state.vector = btn.dataset.vector;
+        mainListLimit = MAIN_PAGE_SIZE;
         syncControls();
         renderTable();
       });
@@ -3873,16 +4205,17 @@
         }
         const key = dd.dataset.stateKey;
         state[key] = opt.dataset.value;
+        mainListLimit = MAIN_PAGE_SIZE;
         closeAllDropdowns();
         syncControls();
         renderTable();
       });
     });
     document.addEventListener("click", closeAllDropdowns);
-    document.getElementById("chip-kev").addEventListener("click", () => { state.onlyKev = !state.onlyKev; syncControls(); renderTable(); });
-    document.getElementById("chip-poc").addEventListener("click", () => { state.onlyPoc = !state.onlyPoc; syncControls(); renderTable(); });
-    document.getElementById("chip-new-24h").addEventListener("click", () => { state.onlyNew24h = !state.onlyNew24h; syncControls(); renderTable(); });
-    document.getElementById("chip-updated-24h").addEventListener("click", () => { state.onlyUpdated24h = !state.onlyUpdated24h; syncControls(); renderTable(); });
+    document.getElementById("chip-kev").addEventListener("click", () => { state.onlyKev = !state.onlyKev; mainListLimit = MAIN_PAGE_SIZE; syncControls(); renderTable(); });
+    document.getElementById("chip-poc").addEventListener("click", () => { state.onlyPoc = !state.onlyPoc; mainListLimit = MAIN_PAGE_SIZE; syncControls(); renderTable(); });
+    document.getElementById("chip-new-24h").addEventListener("click", () => { state.onlyNew24h = !state.onlyNew24h; mainListLimit = MAIN_PAGE_SIZE; syncControls(); renderTable(); });
+    document.getElementById("chip-updated-24h").addEventListener("click", () => { state.onlyUpdated24h = !state.onlyUpdated24h; mainListLimit = MAIN_PAGE_SIZE; syncControls(); renderTable(); });
     document.getElementById("chip-reset").addEventListener("click", resetFilters);
     document.getElementById("btn-export-batch-json").addEventListener("click", () => {
       const rows = filteredVulns().map(v => ({ ...v, agent_prompt: buildAgentPrompt(v) }));
@@ -3957,6 +4290,15 @@
           path: "/vulns.json",
           desc: "包含近 30 天披露或更新以及未修复 CISA KEV 漏洞完整字段、近 7 天全量进展时间线、订阅配置、运行记录与归档索引元数据。",
           fields: "generated_at / count / vulnerabilities / recent_events / watchlist / archive_meta / runs",
+        },
+        {
+          id: "search-index",
+          title: "历史切片轻量检索索引",
+          badge: `跨切片预警 · ${archivedTotal} 条`,
+          badgeClass: "b-poc",
+          path: "/search_index.json",
+          desc: "全量历史归档切片的紧凑元数据索引（不含长正文与时间线），用于前端跨切片检索关联预警与外部轻量化查重。",
+          fields: "generated_at / cutoff_date / count / months / items[].shard / items[].cve_id / items[].affected_versions",
         },
         {
           id: "archive-index",
@@ -4386,15 +4728,56 @@
       renderArchiveTable();
     });
 
-    // Initial render
-    populateSubFilter();
-    renderMeta();
-    renderKPIs();
-    renderRecentFeed();
-    renderFullTimeline();
-    renderSubscriptions();
-    renderActiveArchiveHint();
-    restoreUrlState();
+    function renderAllSections() {
+      SUB_MAP = Object.fromEntries((DATA.watchlist?.subscriptions || []).map(s => [s.id, s]));
+      populateSubFilter();
+      renderMeta();
+      renderKPIs();
+      renderRecentFeed();
+      renderFullTimeline();
+      renderSubscriptions();
+      renderActiveArchiveHint();
+      restoreUrlState();
+    }
+
+    async function bootstrapApp() {
+      if (window.VULN_TRACKER_DATA && Array.isArray(window.VULN_TRACKER_DATA.vulnerabilities)) {
+        DATA = window.VULN_TRACKER_DATA;
+        renderAllSections();
+        if (!SEARCH_INDEX && window.location.protocol !== "file:") {
+          ensureSearchIndexLoaded().then(() => {
+            if (state.search.trim()) renderShardSearchAlert();
+          });
+        }
+        return;
+      }
+
+      const emptyEl = document.getElementById("empty-state");
+      if (emptyEl) {
+        emptyEl.classList.remove("hidden");
+        emptyEl.textContent = "正在加载漏洞情报切片...";
+      }
+
+      try {
+        const [activeData, idxData] = await Promise.all([
+          fetchArchiveJson("./vulns.json"),
+          ensureSearchIndexLoaded(),
+        ]);
+        DATA = activeData || { vulnerabilities: [], recent_events: [], watchlist: { subscriptions: [] }, runs: [] };
+        if (idxData) SEARCH_INDEX = idxData;
+        if (emptyEl) emptyEl.textContent = "当前筛选条件下无匹配漏洞。";
+        renderAllSections();
+      } catch (err) {
+        if (emptyEl) {
+          emptyEl.classList.remove("hidden");
+          emptyEl.textContent = window.location.protocol === "file:"
+            ? "当前通过本地文件直接打开轻量页面，请打开 index_standalone.html 或通过本地 HTTP 服务访问。"
+            : `加载漏洞数据失败：${err.message}`;
+        }
+      }
+    }
+
+    bootstrapApp();
   </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deploys dashboard/index_standalone.html as index.html to Cloudflare via `cf deploy --prebuilt`."""
+"""Deploys dashboard/index.html and static JSON shards to Cloudflare via `cf deploy --prebuilt`."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_HTML_PATH = BASE_DIR / "dashboard" / "index_standalone.html"
+DEFAULT_HTML_PATH = BASE_DIR / "dashboard" / "index.html"
 DEFAULT_PROJECT_NAME = "vuln-tracker"
 DEFAULT_DOMAIN = "vuln-tracker.seckv.com"
 DEFAULT_COMPATIBILITY_DATE = "2026-12-15"
@@ -81,7 +81,7 @@ def stage_prebuilt_output(
     )
 
     shutil.copyfile(html_path, assets_dir / "index.html")
-    for json_name in ("vulns.json", "recent.json"):
+    for json_name in ("vulns.json", "recent.json", "search_index.json"):
         src = html_path.parent / json_name
         if src.is_file():
             shutil.copyfile(src, assets_dir / json_name)

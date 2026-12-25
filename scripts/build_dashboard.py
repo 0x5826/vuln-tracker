@@ -16,13 +16,39 @@ DASHBOARD_DIR = BASE_DIR / "dashboard"
 DATA_JS_PATH = DASHBOARD_DIR / "data.js"
 VULNS_JSON_PATH = DASHBOARD_DIR / "vulns.json"
 RECENT_JSON_PATH = DASHBOARD_DIR / "recent.json"
+SEARCH_INDEX_JSON_PATH = DASHBOARD_DIR / "search_index.json"
 INDEX_HTML_PATH = DASHBOARD_DIR / "index.html"
 STANDALONE_HTML_PATH = DASHBOARD_DIR / "index_standalone.html"
 ARCHIVE_DIR = DASHBOARD_DIR / "archive"
+DATA_SCRIPT_PLACEHOLDER = "<!-- INLINE_DATA_SCRIPT -->"
 DATA_SCRIPT_TAG = '<script src="./data.js"></script>'
 ACTIVE_WINDOW_DAYS = 30
 TIMELINE_WINDOW_DAYS = 7
 TIMELINE_MAX_EVENTS = 1000
+SEARCH_INDEX_FIELDS = (
+    "cve_id",
+    "title",
+    "vendor",
+    "product",
+    "asset_key",
+    "asset_label",
+    "severity",
+    "cvss",
+    "epss",
+    "status",
+    "is_kev",
+    "poc_available",
+    "published_date",
+    "last_updated_at",
+    "attack_vector",
+    "cpe_purl",
+    "affected_versions",
+    "matched_subs",
+)
+
+
+def _dump_compact_json(obj: object) -> str:
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
 def _slugify(text: str) -> str:
@@ -98,8 +124,18 @@ def is_active_vulnerability(vuln: dict, cutoff_date: str) -> bool:
     return latest_tl >= cutoff_date
 
 
-def write_monthly_archives(archived_vulns: list[dict], cutoff_date: str, generated_at: str) -> dict:
-    """Write 30d+ archived records into monthly JSON shards under dashboard/archive/."""
+def build_search_index_record(v: dict, shard: str) -> dict:
+    """Build a compact metadata record for cross-shard search alerts without full narrative fields."""
+    rec: dict = {"shard": shard}
+    for key in SEARCH_INDEX_FIELDS:
+        val = v.get(key)
+        if val not in (None, "", False, []):
+            rec[key] = val
+    return rec
+
+
+def write_monthly_archives(archived_vulns: list[dict], cutoff_date: str, generated_at: str) -> tuple[dict, list[dict]]:
+    """Write 30d+ archived records into compact monthly JSON shards under dashboard/archive/."""
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     for old_file in ARCHIVE_DIR.glob("*.json"):
         old_file.unlink()
@@ -111,6 +147,7 @@ def write_monthly_archives(archived_vulns: list[dict], cutoff_date: str, generat
         buckets[month].append(v)
 
     months_meta = []
+    search_index_items: list[dict] = []
     for month in sorted(buckets.keys(), reverse=True):
         items = buckets[month]
         filename = f"{month}.json"
@@ -121,9 +158,11 @@ def write_monthly_archives(archived_vulns: list[dict], cutoff_date: str, generat
             "vulnerabilities": items,
         }
         (ARCHIVE_DIR / filename).write_text(
-            json.dumps(shard_payload, ensure_ascii=False, indent=2) + "\n",
+            _dump_compact_json(shard_payload),
             encoding="utf-8",
         )
+        for item in items:
+            search_index_items.append(build_search_index_record(item, shard=month))
         months_meta.append({
             "month": month,
             "file": filename,
@@ -141,10 +180,10 @@ def write_monthly_archives(archived_vulns: list[dict], cutoff_date: str, generat
         "months": months_meta,
     }
     (ARCHIVE_DIR / "index.json").write_text(
-        json.dumps(archive_meta, ensure_ascii=False, indent=2) + "\n",
+        _dump_compact_json(archive_meta),
         encoding="utf-8",
     )
-    return archive_meta
+    return archive_meta, search_index_items
 
 
 def build_dashboard() -> Path:
@@ -213,7 +252,21 @@ def build_dashboard() -> Path:
     ]
     conn.close()
 
-    archive_meta = write_monthly_archives(archived_vulns, cutoff_date=cutoff_date, generated_at=generated_at)
+    archive_meta, search_index_items = write_monthly_archives(
+        archived_vulns,
+        cutoff_date=cutoff_date,
+        generated_at=generated_at,
+    )
+
+    search_index_payload = {
+        "generated_at": generated_at,
+        "cutoff_date": cutoff_date,
+        "window_days": ACTIVE_WINDOW_DAYS,
+        "count": len(search_index_items),
+        "months": archive_meta.get("months", []),
+        "items": search_index_items,
+    }
+    SEARCH_INDEX_JSON_PATH.write_text(_dump_compact_json(search_index_payload), encoding="utf-8")
 
     payload = {
         "generated_at": generated_at,
@@ -227,7 +280,7 @@ def build_dashboard() -> Path:
         "runs": runs,
     }
 
-    json_text = json.dumps(payload, ensure_ascii=False, indent=2)
+    json_text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     VULNS_JSON_PATH.write_text(json_text + "\n", encoding="utf-8")
 
     gen_dt = datetime.fromisoformat(generated_at)
@@ -270,21 +323,25 @@ def build_dashboard() -> Path:
         "recent_events": [ev for ev in recent_events if str(ev.get("event_date") or "")[:10] >= cutoff_24h_date],
         "runs": runs[:3],
     }
-    RECENT_JSON_PATH.write_text(json.dumps(recent_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    RECENT_JSON_PATH.write_text(_dump_compact_json(recent_payload), encoding="utf-8")
 
     js_content = f"window.VULN_TRACKER_DATA = {json_text};\n"
     DATA_JS_PATH.write_text(js_content, encoding="utf-8")
 
     if INDEX_HTML_PATH.exists():
         html_template = INDEX_HTML_PATH.read_text(encoding="utf-8")
-        if DATA_SCRIPT_TAG in html_template:
-            # Escape </ to <\/ so embedded strings like </script> never break the HTML script block
-            inline_js = js_content.replace("</", "<\\/")
-            standalone_html = html_template.replace(
-                DATA_SCRIPT_TAG,
-                f"<script>\n{inline_js}</script>",
-                1,
-            )
+        # Escape </ to <\/ so embedded strings like </script> never break the HTML script block
+        inline_js = js_content.replace("</", "<\\/")
+        inline_index_js = (
+            f"window.VULN_TRACKER_SEARCH_INDEX = "
+            f"{json.dumps(search_index_payload, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')};\n"
+        )
+        inline_block = f"<script>\n{inline_js}{inline_index_js}</script>"
+        if DATA_SCRIPT_PLACEHOLDER in html_template:
+            standalone_html = html_template.replace(DATA_SCRIPT_PLACEHOLDER, inline_block, 1)
+            STANDALONE_HTML_PATH.write_text(standalone_html, encoding="utf-8")
+        elif DATA_SCRIPT_TAG in html_template:
+            standalone_html = html_template.replace(DATA_SCRIPT_TAG, inline_block, 1)
             STANDALONE_HTML_PATH.write_text(standalone_html, encoding="utf-8")
 
     return DATA_JS_PATH
@@ -303,12 +360,14 @@ def main() -> None:
         print(f"Active vulnerabilities JSON exported to {VULNS_JSON_PATH}")
     if RECENT_JSON_PATH.exists():
         print(f"Recent vulnerabilities JSON exported to {RECENT_JSON_PATH}")
+    if SEARCH_INDEX_JSON_PATH.exists():
+        print(f"Cross-shard search index exported to {SEARCH_INDEX_JSON_PATH}")
     if STANDALONE_HTML_PATH.exists():
         print(f"Standalone dashboard exported to {STANDALONE_HTML_PATH}")
     if args.publish or (args.dry_run and not args.push_github):
-        deploy_standalone_dashboard(html_path=STANDALONE_HTML_PATH, dry_run=args.dry_run)
+        deploy_standalone_dashboard(html_path=INDEX_HTML_PATH, dry_run=args.dry_run)
         if not args.dry_run:
-            print(f"Published standalone dashboard to https://{DEFAULT_DOMAIN}/")
+            print(f"Published sharded dashboard to https://{DEFAULT_DOMAIN}/")
     if args.push_github:
         res = publish_daily_data(dry_run=args.dry_run)
         print(json.dumps(res, ensure_ascii=False, indent=2))

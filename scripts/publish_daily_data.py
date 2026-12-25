@@ -26,6 +26,7 @@ EXACT_ALLOWED_PATHS = frozenset({
     "dashboard/data.js",
     "dashboard/vulns.json",
     "dashboard/recent.json",
+    "dashboard/search_index.json",
     "dashboard/index_standalone.html",
 })
 
@@ -39,6 +40,7 @@ ALLOWED_PATH_PATTERNS = (
 REQUIRED_JSON_FILES = (
     "dashboard/vulns.json",
     "dashboard/recent.json",
+    "dashboard/search_index.json",
     "dashboard/archive/index.json",
 )
 
