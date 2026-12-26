@@ -1,187 +1,49 @@
-🛡️ *漏洞情报日报 (2026-12-25)*
-新增: 56 | 进展更新: 125
+🛡️ *漏洞情报日报 (2026-12-26)*
+新增: 20 | 进展更新: 23
 
 *🆕 新增收录*
-• `CVE-2020-37295` (CVSS 9.8) node-git-lib through 1.6.0 OS Command Injection via add() files Argument
-• `CVE-2025-71325` (CVSS 9.8 [公开PoC]) picklescan - Detection Bypass via STACK_GLOBAL Opcode Parsing Logic Flaw
-• `CVE-2026-102883` (CVSS 9.2) esm.sh: Path traversal via package.json main field reads arbitrary host files
-• `CVE-2026-128953` (CVSS 9.0) CVE-2026-128953 (NVD Disclosure)
-• `CVE-2026-128955` (CVSS 9.8) CVE-2026-128955 (NVD Disclosure)
-• `CVE-2026-140389` (CVSS 8.7 [公开PoC]) phpMyFAQ 4.1.11 Remember-Me Cookie Not Invalidated After Password Change
-• `CVE-2026-154786` (CVSS 9.6) Open WebUI: Previewed pages can reach the terminal server API via parent segments in the browser preview path
-• `CVE-2026-155099` (CVSS 9.5) Potential Memory-Safety Issue in Bundled Third-Party Java Runtime Base64 Decoding Affects MongoDB Ops Manager
-• `CVE-2026-155576` (CVSS 9.2) Joomla Extension - joomcoder.com - Unauthenticated remote code execution through file fields in JoomCCK extension 1.0-6.4.8
-• `CVE-2026-156914` (CVSS 8.7 [公开PoC]) Edimax BR-6428nS goform formUploadConfig out-of-bounds
-• `CVE-2026-157897` (CVSS 9.9) SeaDoc sdoc-server through 3.0.11 Prototype Pollution via update-document Operation Paths
-• `CVE-2026-158150` (CVSS 8.7 [公开PoC]) Netcore POWER 8L CGI Action plugin_local_debug_set.cgi plugin_local_debug_set_cgi null pointer dereference
-• `CVE-2026-159194` (CVSS 9.9) CVE-2026-159194 (NVD Disclosure)
-• `CVE-2026-159263` (CVSS 9.2) SSRF in LacusCore/Lacus via User-Provided Proxy Bypasses Private-IP Capture Restriction
-• `CVE-2026-159278` (CVSS 9.2) Lookyloo PlaywrightCapture Local File Access Bypass via Popup Window Route Scope
-• `CVE-2026-159417` (CVSS 9.3) Convex Auth before 0.0.99 Account Takeover via Phone Sign-in Provider
-• `CVE-2026-159420` (CVSS 9.1) Convex Auth before 0.0.100 Sign-in Rate Limit Bypass via Password Email Codes
-• `CVE-2026-159421` (CVSS 9.1) Convex Auth 0.0.25 before 0.0.98 Account Takeover via Verification Code Brute Force
-• `CVE-2026-159425` (CVSS 9.1) Certimate before 0.4.41 Improper Certificate Validation in Upload Node URL Download
-• `CVE-2026-159426` (CVSS 9.1) Certimate through 0.4.42 Missing SSH Host Key Verification in SSH Deployer
-• `CVE-2026-159443` (CVSS 10.0) facileManager before 6.0.11 Unauthenticated SQL Injection via admin-servers.php
-• `CVE-2026-159562` (CVSS 9.9) Argo CD 1.8.0 before 3.4.19, 3.5.0 before 3.5.13, and 3.6.0 before 3.6.7 RCE via Symlinks into .git
-• `CVE-2026-159564` (CVSS 9.9) Argo CD 2.1.0 before 3.4.19, 3.5.0 before 3.5.13, and 3.6.0 before 3.6.7 RCE via Kustomize Helm releaseName
-• `CVE-2026-159568` (CVSS 9.3) Argo CD 1.2.0 before 3.4.19, 3.5.0 before 3.5.13, and 3.6.0 before 3.6.7 Stored XSS via /api/badge
-• `CVE-2026-159580` (CVSS 9.0) Argo CD 2.8.0 before 2.10.0 Secret Exfiltration via ApplicationSet Pull Request Generator
-• `CVE-2026-54375` (CVSS 8.6 [公开PoC]) VitaFit Android < 2.8.1.0 Long-Lived Session Token Exposure
-• `CVE-2019-25779` (CVSS 8.7 [公开PoC]) WooThemes Diarise 1.5.9 Local File Disclosure via download.php
-• `CVE-2026-155818` (CVSS 9.8) Zbtlink WG3526 and Z8103AX webapi set_wifi_client Unauthenticated Command Injection
-• `CVE-2026-158149` (CVSS 8.7 [公开PoC]) Netcore POWER 8L CGI Action plugin_update_status_set.cgi plugin_update_status_set_cgi null pointer dereference
-• `CVE-2026-158151` (CVSS 8.7 [公开PoC]) Netcore POWER 8L Get WAN Type CGI Action get_wan_type.cgi nc_uiname2if null pointer dereference
-• `CVE-2026-158538` (CVSS 8.7 [公开PoC]) Intelbras iMX C/iM4 C/iM5 SC/iME 360 C/iM7+ FC Firmware Upgrade Endpoint Demo missing authentication
-• `CVE-2026-159138` (CVSS 9.3) Eloquent-power-joins before 4.4.0 SQL Injection via orderByPowerJoins() Aggregation
-• `CVE-2026-159152` (CVSS 10.0) facileManager before 6.0.11 Missing Authentication via admin-servers.php ssh Parameter
-• `CVE-2026-159153` (CVSS 9.8) Platypush before 1.4.2 Unauthenticated Path Traversal via /resources/ Route
-• `CVE-2026-159159` (CVSS 9.3) libopenapi-validator before 0.16.3 Security Requirement Bypass via Percent-Encoded Path Segments
-• `CVE-2026-159160` (CVSS 9.3) Pb33f libopenapi-validator before 0.16.3 Security Requirement Bypass via Base Path Matching
-• `CVE-2026-159174` (CVSS 9.8) Tanq16 local-content-share through 37 Path Traversal via File Handlers
-• `CVE-2018-1000226` (CVSS 9.8 [公开PoC]) CVE-2018-1000226 (Nuclei Template)
-• `CVE-2025-48815` (CVSS 7.8 [公开PoC]) CVE-2025-48815 (GitHub 公开 PoC)
-• `CVE-2025-49113` (CVSS 9.9 [公开PoC]) CVE-2025-49113 (GitHub 公开 PoC)
-• `CVE-2026-126983` (CVSS 7.4 [公开PoC]) CVE-2026-126983 (GitHub 公开 PoC)
-• `ITW-2026-PAPERCUT` (CVSS N/A) PaperCut NG/MF <= 26.0.7 / <= 25.0.14 未修补多步骤零日利用链（在野利用）
-• `CVE-2026-113346` (CVSS 9.3) CVE-2026-113346 (UC Suite Contact Center, UC Suite InControl)
-• `CVE-2026-154723` (CVSS 8.5 [公开PoC]) PeakRDL-python 2.0.0 before 4.0.1 Code Injection via Multi-line Enum desc
-• `CVE-2026-154832` (CVSS 8.5 [公开PoC]) libmpeg3 through 1.8 Heap-based Buffer Overflow via get_program_payload()
-• `CVE-2026-155165` (CVSS 8.7 [公开PoC]) Html2Markdown 8.0.0.21 before 8.1.5.39 Denial of Service via Deeply Nested HTML
-• `CVE-2026-155357` (CVSS 8.6 [公开PoC]) Shelfmark 1.1.0 before 1.7.1 Insufficient Session Expiration via Cached Admin Flag
-• `CVE-2026-155365` (CVSS 8.5 [公开PoC]) ComfyUI-Apt_Preset before 9.2.11 Code Injection via math_calculate Expression
-• `CVE-2026-159629` (CVSS 9.1) ccsds CFDP module 0.4.0 through 1.0.8 Path Traversal via FilesystemBasedFilestore constructTarget
-• `CVE-2026-159640` (CVSS 9.9) Dokploy 0.28.0 before 0.31.0 OS Command Injection via Patch filePath
-• `CVE-2026-159612` (CVSS 9.6) Ops Manager Backup API Returns Backing-Store Credentials in Cleartext to Global Read-Only Users
-• `CVE-2026-143802` (CVSS 9.3) CVE-2026-143802 (NVD Disclosure)
-• `CVE-2026-44573` (CVSS 7.5 [公开PoC]) Next.js Pages Router i18n - Middleware Authorization Bypass
-• `CVE-2026-95858` (CVSS 9.0 [公开PoC]) CircleCI MCP Server - Remote Code Execution
-• `CVE-2026-64854` (CVSS 9.8 [公开PoC]) Versity Gateway - LDAP Injection
-• `CVE-2026-138269` (CVSS 7.1 [公开PoC]) CVE-2026-138269 (GitHub 公开 PoC)
+• `CVE-2026-108172` (CVSS 9.6) CVE-2026-108172 (NVD Disclosure)
+• `CVE-2026-110355` (CVSS 9.2) CVE-2026-110355 (NVD Disclosure)
+• `CVE-2026-112890` (CVSS 9.3) CVE-2026-112890 (License Management Service)
+• `CVE-2026-136916` (CVSS 8.6 [公开PoC]) HortusFox before 6.5 Password Reset Poisoning via Host Header
+• `CVE-2026-143802` (CVSS 9.3) Vestel Smart Life API: Authorization Bypass Through User-Writable Cognito Attribute (custom:record_id)
+• `CVE-2026-150061` (CVSS 9.1) CVE-2026-150061 (NVD Disclosure)
+• `CVE-2026-150062` (CVSS 9.8) CVE-2026-150062 (NVD Disclosure)
+• `CVE-2026-159700` (CVSS 9.3) TastyIgniter Core 4.0.0 before 4.6.5 Stored XSS via Admin Table Widget
+• `CVE-2026-40035` (CVSS 9.3 [公开PoC]) Unfurl - Werkzeug Debugger Exposure via String Config Parsing
+• `CVE-2026-65604` (CVSS 8.8 [公开PoC]) Skipper before 0.27.35 Incomplete Fix for CVE-2026-50197 Policy Bypass
+• `CVE-2026-72748` (CVSS 9.1 [公开PoC]) AVideo Unauthenticated Arbitrary File Write via aVideoEncoderChunk.json.php
+• `CVE-2026-82644` (CVSS 8.7 [公开PoC]) WWBN AVideo Brute-force Rate Limiting Bypass via Missing User-Agent
+• `CVE-2026-82645` (CVSS 9.2 [公开PoC]) AVideo Unauthenticated Stream Credential Disclosure via Forgeable Token
+• `CVE-2026-88937` (CVSS 8.8 [公开PoC]) knowns through 0.37.8 Path Traversal via Template Engine
+• `CVE-2026-91965` (CVSS 8.7 [公开PoC]) WWBN AVideo before 29.1.0 Broken Access Control via Live Endpoints
+• `CVE-2026-92578` (CVSS 9.2 [公开PoC]) WWBN AVideo before 29.1.0 Authentication Bypass via Stored Password Hash
+• `CVE-2026-92580` (CVSS 8.8 [公开PoC]) AVideo before 29.1.0 CloneSite Stored Shell Injection via SSH Password CSRF
+• `CVE-2026-101107` (CVSS 8.8 [公开PoC]) CVE-2026-101107 (GitHub 公开 PoC)
+• `CVE-2026-143951` (CVSS 8.8 [公开PoC]) CVE-2026-143951 (GitHub 公开 PoC)
+• `GHSA-PPCF-545X-Q33P` (CVSS 9.8 [公开PoC]) Adminer (<= 6.3.3) PDO PostgreSQL 空字节截断预认证远程代码执行漏洞（公开 PoC）
 
 *🔄 已有漏洞新进展*
-• `CVE-2026-156442`: CVE.org (CNA) 公开披露（CVSS 7.7）；NVD 修订更新（CVSS 8.1）
-• `CVE-2026-125615`: EPSS 利用概率上升: 0.26 → 0.75
-• `CVE-2026-144980`: CVSS 调整: 7.5 → 8.7；CVE.org (CNA) 公开披露（CVSS 8.7）
-• `CVE-2026-125351`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-154967`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-154989`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-155723`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-158271`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-158298`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-158553`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）；NVD 公开披露（CVSS 7.8）
-• `CVE-2026-158897`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-158912`: NVD 公开披露（CVSS 10.0）
-• `CVE-2026-158921`: NVD 公开披露（CVSS 10.0）
-• `CVE-2026-158923`: NVD 公开披露（CVSS 10.0）
-• `CVE-2026-158924`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-158947`: NVD 公开披露（CVSS 9.2）
-• `CVE-2026-158986`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-16995`: NVD 公开披露（CVSS 9.0）
-• `CVE-2026-17205`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-19235`: NVD 公开披露（CVSS 9.8）
-• `CVE-2015-20122`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2018-25439`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2019-25776`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2019-25785`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2021-48017`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2021-48022`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2022-51029`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2022-51030`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2023-54402`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2023-54403`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2023-54424`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2024-58387`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2024-58396`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2024-58403`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2026-123821`: NVD 公开披露（CVSS 9.2）
-• `CVE-2026-13123`: NVD 公开披露（CVSS 8.8）
-• `CVE-2026-13261`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-133008`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-139968`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-140326`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-14284`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-155832`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-157121`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-157122`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-157164`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-157866`: Microsoft MSRC 发布/修订通告（CVSS 9.8）
-• `CVE-2026-158145`: NVD 公开披露（CVSS 9.9）
-• `CVE-2026-158191`: NVD 公开披露（CVSS 9.9）
-• `CVE-2026-158234`: NVD 公开披露（CVSS 8.7）
-• `CVE-2026-158243`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-158252`: NVD 公开披露（CVSS 8.7）
-• `CVE-2026-158270`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-158273`: NVD 公开披露（CVSS 8.7）
-• `CVE-2026-158288`: NVD 公开披露（CVSS 8.7）
-• `CVE-2026-158291`: NVD 公开披露（CVSS 8.5）
-• `CVE-2026-158779`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-158812`: NVD 公开披露（CVSS 8.5）
-• `CVE-2026-158813`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-158827`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-158879`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-158883`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-158886`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）；NVD 公开披露（CVSS 8.7）
-• `CVE-2026-158933`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-158943`: NVD 公开披露（CVSS 8.6）
-• `CVE-2026-158987`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-159120`: NVD 公开披露（CVSS 9.4）
-• `CVE-2026-16820`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-19180`: NVD 公开披露（CVSS 9.4）
-• `CVE-2026-19495`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-158251`: NVD 公开披露（CVSS 9.4）
-• `CVE-2026-158278`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-158336`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-158339`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-141275`: Nuclei Templates 新增公开 PoC/检测模板
-• `CVE-2026-126983`: Samba 发布 4.25.3 / 4.24.10 / 4.23.14 安全版本修复 CVE-2026-126983；微软发布 ADV260003 确认 Windows 11 与 Server 受 SMB 签名漏洞影响且尚无补丁
-• `CVE-2026-142621`: 状态变更: NEW → PATCHED
-• `CVE-2025-49113`: 新增列入 CISA KEV（确认在野利用）；状态变更: POC_PUBLIC → EXPLOITED
-• `CVE-2026-159443`: 出现公开 PoC / Exploit
-• `CVE-2026-159194`: 状态变更: NEW → EXPLOITED
-• `CVE-2026-159562`: 状态变更: NEW → PATCHED
-• `CVE-2026-159564`: 状态变更: NEW → PATCHED
-• `CVE-2026-155818`: 状态变更: NEW → EXPLOITED
-• `CVE-2026-159153`: 出现公开 PoC / Exploit
-• `CVE-2020-37295`: 出现公开 PoC / Exploit；状态变更: PATCHED → POC_PUBLIC
-• `CVE-2026-128955`: 状态变更: NEW → PATCHED
-• `CVE-2026-154786`: 状态变更: NEW → PATCHED
-• `CVE-2026-155099`: 状态变更: NEW → PATCHED
-• `CVE-2026-159138`: GitHub Issue #283 公开复现步骤与 PoC
-• `CVE-2026-159568`: 状态变更: NEW → PATCHED；官方发布安全公告 GHSA-88wr-8qw5-5gwv 并推出修复版本
-• `CVE-2026-102883`: 状态变更: NEW → PATCHED；GitHub 安全公告 GHSA-qcj6-wfc2-w359 公开原理与 PoC；esm.sh 发布 v138 安全版本
-• `CVE-2026-155576`: 状态变更: NEW → PATCHED；官方发布 JoomCCK 6.4.9 修复版本
-• `CVE-2026-128953`: 状态变更: NEW → PATCHED
-• `CVE-2026-138442`: GitHub 出现公开 PoC 利用代码
-• `CVE-2026-142383`: GitHub 出现公开 PoC 利用代码
+• `CVE-2026-113346`: CVE.org (CNA) 公开披露（CVSS 9.3）
 • `CVE-2026-154719`: CVE.org (CNA) 公开披露（CVSS 9.8）
-• `CVE-2026-154822`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
-• `CVE-2026-154827`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
-• `CVE-2026-93417`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.0 · 含 Exploit 标记）
-• `CVE-2020-37295`: 状态变更: POC_PUBLIC → PATCHED；CVE.org (CNA) 公开披露（CVSS 9.8）
-• `CVE-2025-71325`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
-• `CVE-2026-102883`: NVD 公开披露（CVSS 9.2）
-• `CVE-2026-126983`: CVE.org (CNA) 公开披露（CVSS 7.4 · 含 Exploit 标记）
-• `CVE-2026-128953`: NVD 公开披露（CVSS 9.0）
-• `CVE-2026-128955`: CVE.org (CNA) 公开披露（CVSS 9.8）
-• `CVE-2026-140389`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2026-154786`: CVE.org (CNA) 公开披露（CVSS 9.6）
-• `CVE-2026-155099`: CVE.org (CNA) 公开披露（CVSS 9.5）
-• `CVE-2026-155576`: NVD 公开披露（CVSS 9.2）
-• `CVE-2026-159194`: CVE.org (CNA) 公开披露（CVSS 9.9）
-• `CVE-2026-159263`: NVD 公开披露（CVSS 9.2）
-• `CVE-2026-159278`: NVD 公开披露（CVSS 9.2）
-• `CVE-2026-159417`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-159420`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-159421`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-159425`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-159426`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-159443`: NVD 公开披露（CVSS 10.0）
-• `CVE-2026-159562`: NVD 公开披露（CVSS 9.9）
-• `CVE-2026-159564`: NVD 公开披露（CVSS 9.9）
-• `CVE-2026-159568`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-159580`: NVD 公开披露（CVSS 9.0）
-• `CVE-2026-14284`: GitHub 出现公开 PoC 利用代码
-• `CVE-2026-155818`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-127507`: EPSS 利用概率上升: 0.07 → 0.51
-• `CVE-2026-138269`: 状态变更: POC_PUBLIC → EXPLOITED
+• `CVE-2026-154723`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
+• `CVE-2026-154822`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
+• `CVE-2026-154827`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
+• `CVE-2026-154832`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
+• `CVE-2026-155165`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-155357`: CVE.org (CNA) 公开披露（CVSS 8.6 · 含 Exploit 标记）
+• `CVE-2026-155365`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
+• `CVE-2026-159629`: CVE.org (CNA) 公开披露（CVSS 9.1）
+• `CVE-2026-159640`: CVE.org (CNA) 公开披露（CVSS 9.9）
+• `CVE-2026-93417`: CVE.org (CNA) 公开披露（CVSS 9.0 · 含 Exploit 标记）
+• `CVE-2026-154786`: NVD 公开披露（CVSS 9.6）
+• `CVE-2026-159194`: NVD 公开披露（CVSS 9.9）
+• `CVE-2020-37295`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-128955`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-145930`: GitHub 出现公开 PoC 利用代码
+• `CVE-2026-139968`: 状态变更: NEW → EXPLOITED；Six Apart 与 JVN 确认 CVE-2026-139968 已遭在野利用
+• `CVE-2026-143951`: Freedesktop 发布 dbus 1.16.6 安全更新；Red Hat (CNA) 公开披露（CVSS 8.8）
+• `CVE-2026-108172`: 状态变更: NEW → POC_PUBLIC；Docusnap 发布安全修复版本 15.0.528.26302；RedTeam Pentesting 公开安全通告与 PoC（RT-SA-2026-002）
+• `CVE-2026-143802`: 出现公开 PoC / Exploit；状态变更: NEW → PATCHED
+• `CVE-2026-159700`: 出现公开 PoC / Exploit；TastyIgniter 发布 4.6.5 安全版本与 GHSA 通告
+• `CVE-2026-110355`: 状态变更: NEW → POC_PUBLIC；RCE Security 公开安全通告与 PoC
