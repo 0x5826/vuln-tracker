@@ -1,0 +1,784 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "GHSA-PPCF-545X-Q33P",
+      "affected_versions": "Adminer <= 6.3.3（修复于 6.3.4；5.x 全系列受影响且暂未发布 5.x 修复版）\nAdminer Docker 官方镜像 <= 6.3.2（2026-12-27 02:49 UTC 起 latest / 6 / standalone / fastcgi 标签已更新至 6.3.4，存量容器需重新拉取重建）",
+      "exploit_conditions": "1. Adminer 登录页面网络可达，且 PHP 运行环境安装并启用了 pdo_pgsql 驱动（即使仅管理 MySQL，只要运行时存在该驱动即可通过 ?ext=pdo 触发）；\n2. Web 服务器可出站连接至攻击者控制的恶意主机，临时目录未挂载 noexec 限制，且环境使用支持引擎加载的 OpenSSL 3.x。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全部独立 PHP 文件部署（含重命名副本）、Composer 依赖（vrana/adminer）及 Docker 容器中的 Adminer 实际版本，排查仍运行低于 6.3.4 或使用旧摘要（如 6.3.2-standalone sha256:ef2a7022...）的容器实例；\n2. 互联网暴露面核查：排查公网及非受控内网暴露的 Adminer 登录入口，核查即使启用 login-ip 插件也无法阻断该预认证路径的风险；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中请求参数 db 含 %00 且 username 含 sslkey 的异常登录请求，比对已部署 Adminer PHP 文件哈希与官方已知安全版本是否一致，并排查同期间创建的数据库凭据是否遭篡改或窃取。",
+      "summary": "Adminer 6.3.3 及更早版本在登录认证前即通过 PgsqlDb::attach() 建立数据库连接。因 PDO PostgreSQL 驱动未过滤数据库名（?db=）中的 NUL 空字节（%00），PHP 截断连接字符串导致闭合引号丢失，使攻击者输入的用户名被 libpq 解析为连接参数（如 sslkey=/proc/self/fd/<N>:<sym>），诱使 OpenSSL 加载同请求上传的临时文件作为共享库，从而在未认证状态下以 Web 服务权限执行任意代码（CVSS 9.8，公开可复现 PoC）。官方 Docker Hub 镜像此前滞留在 6.3.2，已于 2026-12-27 02:48–02:49 UTC 将 latest / 6 / standalone / fastcgi 标签更新至 6.3.4。",
+      "remediation": "1. 立即将所有独立部署、Composer 包及容器镜像中的 Adminer 升级至 6.3.4 及以上安全版本（该版本在 PdoDb::dsn() 中统一拦截 NUL 字节）；\n2. Docker 部署用户须重新拉取已更新的 adminer:6.3.4 或 adminer:latest 镜像（amd64 摘要 sha256:e0ed94bf96f078690dae18b2162edc4898bc1532ed80b02009f5e0b42383bcbc）并重建容器，切勿仅保留旧镜像运行；\n3. 清理服务器上以其他文件名留存的历史 Adminer 副本，若怀疑登录页曾暴露且遭篡改，应比对文件完整性并重置相关数据库凭据。",
+      "timeline": [
+        {
+          "event_date": "2026-12-27",
+          "event_type": "UPDATE",
+          "title": "官方 Docker Hub 镜像已更新至 6.3.4",
+          "detail": "Docker Hub library/adminer 于 2026-12-27 02:48–02:49 UTC 推送 6.3.4 / 6.3.4-standalone / 6.3.4-fastcgi，并同步更新 latest / 6 / standalone / fastcgi 标签；存量运行 6.3.2 及更早镜像的容器仍需重新拉取并重建。",
+          "source_url": "https://hub.docker.com/v2/repositories/library/adminer/tags?page_size=10"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-157312",
+      "title": "Proxmox VE spiceterm (< 3.4.3) 整数溢出致堆溢出与宿主机 Root 逃逸漏洞（公开 PoC）",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-157312",
+      "references": [
+        "https://github.com/googlesky/CVE-2026-157312",
+        "https://github.com/momika233/CVE-2026-157312",
+        "https://github.com/raikoit/proxmox-console-cve-2026-157312-check"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-132566",
+      "title": "Microsoft Windows Kerberos 越界写入远程代码执行与 KDC 拒绝服务漏洞（公开 DoS PoC）",
+      "official_url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-132566",
+      "references": [
+        "https://github.com/Dannners/CVE-2026-132566_POC"
+      ],
+      "timeline": [
+        {
+          "event_date": "2026-12-27",
+          "event_type": "UPDATE",
+          "title": "公开 DoS PoC 仓库核实（Dannners/CVE-2026-132566_POC）",
+          "detail": "新增公开 Python PoC 仅演示基于旧版 RC4-MD4（etype -128）触发 cryptdll!rc4Decrypt 长度下溢导致域控 lsass.exe 崩溃重启（DoS）；作者声明 CVE 映射为补丁差分推断且未实现 RCE，与微软“较不可能被利用”评级一致。2026 年 11 月（KB5131090/KB5136487）及 12 月更新（KB5133464）均已阻断或修复该触发路径。",
+          "source_url": "https://github.com/Dannners/CVE-2026-132566_POC"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-125615",
+      "published_date": "2026-12-01"
+    },
+    {
+      "cve_id": "CVE-2026-159651",
+      "title": "Debian / Ubuntu 26.10 / Kali Linux anacron 供应链本地 Root 后门（CWE-506）",
+      "vendor": "Debian / Ubuntu",
+      "product": "anacron",
+      "severity": "HIGH",
+      "cvss": 7.0,
+      "attack_vector": "LOCAL",
+      "status": "PATCHED",
+      "is_kev": false,
+      "poc_available": false,
+      "force_include": true,
+      "affected_versions": "anacron >= 2.3-46, < 2.3-53.1（Debian Testing/Unstable 与 Kali Linux 滚动版；Debian 12 bookworm 与 13 trixie 不受影响）\nanacron < 2.3-50ubuntu1.1（仅 Ubuntu 26.10 Stonking；Ubuntu LTS 分支不受影响）",
+      "cpe_purl": "pkg:deb/debian/anacron",
+      "exploit_conditions": "1. 主机运行受影响版本的 Debian Testing/Unstable、Kali Linux 滚动版或未修补的 Ubuntu 26.10（安装了 anacron 2.3-46 至 2.3-53 或 2.3-50ubuntu1）；\n2. 攻击者具备本地写入 /tmp 目录的权限，且掌握与后门内硬编码 SHA-256 哈希匹配的特定 4 KB 载荷内容（常规情况下仅植入者知晓原像）。",
+      "detection_and_hunting": "1. 受影响资产排查：在 Debian 衍生系统及开发/安全测试主机上执行 dpkg -l anacron 核查版本是否落入 2.3-46 至 2.3-53 或 2.3-50ubuntu1；\n2. 互联网暴露面核查：重点排查多用户终端、共享跳板机、Kali 渗透测试环境及 CI 构建机（Ubuntu 26.10 / Debian Testing）是否存在本地非特权用户接入风险；\n3. 入侵日志与 IOC 排查：检查 /tmp 目录下是否存在可疑 anacron-* 临时文件（约 4 KB 大小），并可使用开源检测工具核验 anacron 二进制是否包含后门逻辑（CVE.org ADP 引用 github.com/ul0gic/anacron-check），同时审计 root 定时任务与异常提权痕迹。",
+      "summary": "Google 安全研究人员披露 Debian 下游维护的 anacron 软件包自 2.3-46（2025 年 12 月引入提交 2ae4c002）至 2.3-53 版本（含 Ubuntu 26.10 初始版 2.3-50ubuntu1）被植入隐蔽供应链后门（CWE-506，CVSS 7.0）。该恶意逻辑以脚本校验功能为掩护，若本地用户在 /tmp 下放置与硬编码 SHA-256 哈希匹配的 4 KB 文件，anacron 将默认以 root 权限静默执行其内容。Debian 已于 2.3-53.1 移除后门，Ubuntu 于 2026-12-25 发布 USN-9926-1（修复版本 2.3-50ubuntu1.1）；Debian 12/13 稳定版与 Ubuntu LTS 均不受影响。",
+      "remediation": "1. Debian Testing/Unstable 与 Kali Linux 用户立即执行 apt update && apt upgrade anacron，升级至 2.3-53.1 或更高版本；\n2. Ubuntu 26.10（Stonking）用户按 USN-9926-1 升级 anacron 至 2.3-50ubuntu1.1 或更高版本；\n3. 确认已安装 Debian 12/13 稳定版或 Ubuntu LTS 的主机无需针对此漏洞紧急操作，但应确保镜像源未混入受影响测试分支包。",
+      "mitigation": "暂无法立即升级受影响非 LTS/滚动版主机时：\n1. 临时停用或卸载 anacron 服务（systemctl disable --now anacron.timer anacron.service）；\n2. 收紧多用户环境本地登录与 /tmp 目录监控，限制非信任用户运行任意进程。",
+      "official_url": "https://ubuntu.com/security/notices/USN-9926-1",
+      "references": [
+        "https://ubuntu.com/security/notices/USN-9926-1",
+        "https://security-tracker.debian.org/tracker/CVE-2026-159651",
+        "https://www.cve.org/CVERecord?id=CVE-2026-159651",
+        "https://www.openwall.com/lists/oss-security/2026/12/24/12",
+        "https://salsa.debian.org/debian/anacron/-/commit/2ae4c0027845700e4ac8a9031c1804a0b318c8eb",
+        "https://salsa.debian.org/debian/anacron/-/commit/1a02eb9a1b1adfa23c789dfcfadab5324d498ad7",
+        "https://salsa.debian.org/debian/anacron/-/commit/2a7124685dac58b8b3667e986593d77a60d7b5a7",
+        "https://github.com/ul0gic/anacron-check",
+        "https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/"
+      ],
+      "published_date": "2026-12-24",
+      "timeline": [
+        {
+          "event_date": "2026-12-25",
+          "event_type": "PATCH_RELEASED",
+          "title": "Ubuntu 发布 USN-9926-1 修复 anacron 供应链后门（2.3-50ubuntu1.1）",
+          "detail": "Ubuntu 针对受影响的 26.10（Stonking）版本发布修复包 2.3-50ubuntu1.1；Debian unstable/testing 亦在 2.3-53.1 移除该后门代码。",
+          "source_url": "https://ubuntu.com/security/notices/USN-9926-1"
+        },
+        {
+          "event_date": "2026-12-24",
+          "event_type": "PUBLISHED",
+          "title": "CVE.org / oss-security 公开披露 anacron 供应链本地 Root 后门（CVSS 7.0）",
+          "detail": "Google 安全研究人员在 anacron 2.3-46 至 2.3-53（含 Ubuntu 26.10 的 2.3-50ubuntu1）中发现隐藏约一年的硬编码 SHA-256 触发后门，Debian 12/13 稳定版与 Ubuntu LTS 不受影响。",
+          "source_url": "https://www.openwall.com/lists/oss-security/2026/12/24/12"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160131",
+      "title": "@smenikdov/libreoffice-convert (< 1.0.6) 操作系统命令注入漏洞",
+      "vendor": "smenikdov",
+      "product": "@smenikdov/libreoffice-convert",
+      "attack_vector": "NETWORK",
+      "affected_versions": "@smenikdov/libreoffice-convert < 1.0.6",
+      "cpe_purl": "pkg:npm/%40smenikdov/libreoffice-convert",
+      "exploit_conditions": "满足以下任一条件：\n1. 目标 Node.js 服务使用 @smenikdov/libreoffice-convert < 1.0.6，且将外部可控数据传入 convertWordFiles() 的 outputDir 参数（未校验且未加引号）；\n2. 目标服务将外部可控数据传入 extOutput 或 pathFile 参数（旧版正则仅匹配末尾 /(doc|docx|pdf|odt)$/，可绕过并拼接 shell 元字符）。",
+      "detection_and_hunting": "1. 受影响资产排查：全局检索各仓库 package.json、package-lock.json 与 pnpm-lock.yaml 中的 @smenikdov/libreoffice-convert 依赖，确认版本是否低于 1.0.6，并区分其与上游无关包 libreoffice-convert（CVE-2026-54732）；\n2. 互联网暴露面核查：盘点调用 convertWordFiles() 的对外文档转换接口与异步任务队列，核查文件名、输出格式及输出目录参数是否直接来自 HTTP 请求或消息载荷；\n3. 入侵日志与 IOC 排查：审计 Node.js 服务子进程执行链（重点关注由 node 派生的 /bin/sh、cmd.exe 及包含 ;、|、&、$() 等元字符的 soffice.bin 调用），并排查应用日志中的异常文件转换报错及非预期落盘文件。",
+      "summary": "@smenikdov/libreoffice-convert 1.0.6 之前版本的 convertWordFiles()（dist/index.js）存在操作系统命令注入漏洞（CWE-78）。该函数通过模板字符串拼接 soffice 命令并调用 child_process.execSync() 执行，其中 outputDir 未经任何校验与引号转义，extOutput 与 pathFile 的扩展名正则仅锚定字符串末尾 /(doc|docx|pdf|odt)$/。攻击者可在相关参数中注入分号等 shell 元字符，以 Node.js 进程权限执行任意操作系统命令。官方已于 1.0.6（提交 87a69ce100c0ce14915982ada0931fa441232a9a）改用 execFileSync() 参数数组传参并收紧 extOutput 正则。注：公开分析报告中 VulnCheck 与发现者给出 CVSS 4.0 评分 9.3，该包为独立分支，与 CVE-2026-54732 无关。",
+      "remediation": "1. 将 npm 依赖 @smenikdov/libreoffice-convert 升级至 1.0.6 或更高版本；\n2. 若存在私有分支或锁版限制，参考官方修复提交 87a69ce100c0ce14915982ada0931fa441232a9a，将 child_process.execSync() 替换为参数数组形式的 child_process.execFileSync()，并将 extOutput 校验正则收紧为 /^(doc|docx|pdf|odt)$/i；\n3. 升级后重新构建并重启受影响的 Node.js 服务实例。",
+      "mitigation": "暂无法升级时：\n1. 在业务调用层对 extOutput 实施严格等值白名单校验（仅允许 doc、docx、pdf、odt）；\n2. 对 outputDir 使用服务端固定目录，严禁直接拼接用户输入，并对 pathFile 使用 path.basename() 与真实路径规范化校验，拒绝任何含 shell 元字符的输入；\n3. 将文档转换 worker 隔离至低权限容器或只读文件系统沙箱中运行，限制出站网络访问。",
+      "official_url": "https://github.com/smenikdov/libreoffice-convert/releases/tag/v1.0.6",
+      "references": [
+        "https://github.com/smenikdov/libreoffice-convert/releases/tag/v1.0.6",
+        "https://github.com/smenikdov/libreoffice-convert/commit/87a69ce100c0ce14915982ada0931fa441232a9a",
+        "https://github.com/smenikdov/libreoffice-convert/blob/v1.0.5/index.ts#L10-L21",
+        "https://gist.github.com/VanyaCherneha/66e906dcbfd15e8b9ada615a20f0e583#file-writeup-smenikdov-libreoffice-convert-md",
+        "https://www.vulncheck.com/advisories/smenikdov-libreoffice-convert-before-1.0.6-os-command-injection-via-convertwordfiles",
+        "https://www.cve.org/CVERecord?id=CVE-2026-160131"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149967",
+      "title": "Pangolin (< 1.27.0) 跨组织 Target 站点绑定越权漏洞（GHSA-9xxh-cx3p-fx3m）",
+      "vendor": "fosrl",
+      "product": "pangolin",
+      "attack_vector": "NETWORK",
+      "affected_versions": "pangolin < 1.27.0",
+      "cpe_purl": "cpe:2.3:a:fosrl:pangolin:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 部署受影响的 Pangolin 版本（< 1.27.0）且启用了多组织/多租户架构；\n2. 攻击者持有任一组织中具备 target 创建或更新权限的 API Key 或凭证，且能够指定或枚举其他组织的 siteId。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有自托管 Pangolin 服务端版本是否低于 1.27.0，并确认是否存在多个组织共享同一控制面的部署场景；\n2. 互联网暴露面核查：检查 Pangolin API 端口（常见为 3003）及管理接口 /v1/resource/*/target 的对外暴露范围与 API Key 授权范围；\n3. 入侵日志与 IOC 排查：查询 Pangolin 数据库 targets 表，排查关联的 resource.orgId 与 site.orgId 不一致的跨组织绑定记录，同时回溯反向代理与 API 访问日志中 PUT /v1/resource/:resourceId/target 及更新 target 的异常跨租户调用与内网探测流量。",
+      "summary": "Pangolin 1.27.0 之前版本存在授权校验缺失漏洞（CWE-863，GHSA-9xxh-cx3p-fx3m）。在 server/routers/target/createTarget.ts 与 updateTarget.ts 中，旧代码仅在存在 AI provider 时校验 site.orgId 与 provider.orgId 一致，针对普通资源绑定目标站点时未校验 site.orgId 是否等于 resource.orgId。持有某组织 target 写权限 API Key 的攻击者可通过 PUT /v1/resource/:resourceId/target 将本组织资源绑定至其他组织的 siteId，绕过租户隔离并通过目标组织隧道访问其内网私有主机。官方已于 2026 年 11 月 19 日发布 1.27.0 版本修复（提交 bfe6dda7e8fdfa329ac9d8a9f5602701f5f43c3a），公开 PoC 已披露。",
+      "remediation": "1. 升级前务必先备份 config/app-data 配置与应用数据，防止需要回滚时无法降级；\n2. 将 Pangolin 升级至 1.27.0 或更高版本（对应修复提交 bfe6dda7e8fdfa329ac9d8a9f5602701f5f43c3a），若使用配套客户端角色策略需同步更新客户端至 2026 年 11 月 18 日之后发布版本；\n3. 升级后核查并清理历史已创建的跨组织异常 target 绑定记录，必要时轮换高权限 API Key。",
+      "mitigation": "暂无法升级时：\n1. 回收非必要的具备 target 创建或修改权限的 API Key，仅保留给受信任管理员；\n2. 在反向代理或网关层限制 /v1/resource/*/target 接口的来源 IP，禁止非受信任租户或公网直接调用；\n3. 定期执行只读 SQL 核对 targets 关联的 resource.orgId 与 site.orgId 是否一致，并对不一致记录立即禁用或删除。",
+      "official_url": "https://github.com/fosrl/pangolin/security/advisories/GHSA-9xxh-cx3p-fx3m",
+      "references": [
+        "https://github.com/fosrl/pangolin/security/advisories/GHSA-9xxh-cx3p-fx3m",
+        "https://github.com/fosrl/pangolin/commit/bfe6dda7e8fdfa329ac9d8a9f5602701f5f43c3a",
+        "https://github.com/fosrl/pangolin/releases/tag/1.27.0",
+        "https://github.com/fosrl/pangolin/blob/1.26.0/server/routers/target/createTarget.ts#L289-L332",
+        "https://github.com/fosrl/pangolin/blob/1.26.0/server/routers/integration.ts#L707-L714",
+        "https://www.vulncheck.com/advisories/pangolin-before-1.27.0-incorrect-authorization-via-cross-organization-target-site-binding",
+        "https://www.cve.org/CVERecord?id=CVE-2026-149967"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160203",
+      "title": "Project Zomboid (< Build 42.23) Lua 沙箱逃逸与任意文件写入漏洞",
+      "vendor": "The Indie Stone",
+      "product": "Project Zomboid",
+      "attack_vector": "NETWORK",
+      "affected_versions": "Project Zomboid < 42.23",
+      "cpe_purl": "cpe:2.3:a:theindiestone:project_zomboid:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 游戏客户端或专用服务器运行于 Project Zomboid Build 42.23 之前版本；\n2. 用户订阅、安装、加载了攻击者构造的恶意 Lua Mod，或连接至强制分发恶意 Mod 的多人服务器。",
+      "detection_and_hunting": "1. 受影响资产排查：检查所有运行 Project Zomboid 客户端或专用服务器的终端/主机版本号是否低于 Build 42.23；\n2. 互联网暴露面核查：核查企业或托管环境中是否存在对外开放的未受控 Project Zomboid 专用服务器及允许自动下载第三方 Workshop Mod 的实例；\n3. 入侵日志与 IOC 排查：审计 Mod 目录及 Lua 脚本中是否调用 ServerSettings.saveSpawnPointsFile 并包含 ../ 路径穿越或换行符注入特征，重点排查 Windows 启动目录（Startup）、用户缓存目录及 ServerSettings 目录外的异常脚本/批处理落盘文件。",
+      "summary": "The Indie Stone Project Zomboid Build 42.23 之前版本在暴露给 Lua 沙箱的 ServerSettings.saveSpawnPointsFile 接口中存在路径穿越漏洞。底层的 SpawnRegions.savePointsTable 与 savePointsFile 直接使用未校验路径构造 File 对象（new File(fileName)），攻击者可在恶意 Lua Mod 中通过 ../ 相对路径结合 profession 名称换行注入向服务器配置目录之外写入任意内容（例如写入 Windows Startup 启动目录），从而逃逸 Kahlua Lua 沙箱并实现代码执行。官方已于 2026 年 12 月 16 日发布 Build 42.23 修复，新增 zombie.FileRoot 强制路径边界校验并引入受限 ModStorage 机制；公开 PoC 已披露。",
+      "remediation": "1. 将所有 Project Zomboid 客户端与专用服务器更新至 Build 42.23 或更高版本；\n2. 更新后核查已安装的第三方 Lua Mod 是否兼容新版本 FileRoot 与 ModStorage 规范，移除异常或来源不明的 Mod。",
+      "mitigation": "暂无法升级时：\n1. 禁止安装或加载来源不明的第三方 Lua Mod，专用服务器关闭非白名单 Workshop Mod 自动同步；\n2. 使用低权限系统账户运行 Project Zomboid 客户端与专用服务器，禁止其向 Windows Startup 或系统敏感目录写入文件。",
+      "official_url": "https://projectzomboid.com/blog/news/2026/12/build-42-23-released/",
+      "references": [
+        "https://projectzomboid.com/blog/news/2026/12/build-42-23-released/",
+        "https://store.steampowered.com/news/app/108600/view/711168758665709393",
+        "https://github.com/drbloop2000/Project-Zomboid-RCE/blob/b1852f1ce1fb73d79f07591aabdf7873b151e885/README.md",
+        "https://github.com/drbloop2000/Project-Zomboid-RCE/blob/b1852f1ce1fb73d79f07591aabdf7873b151e885/POC.lua",
+        "https://www.vulncheck.com/advisories/project-zomboid-before-build-42.23-lua-sandbox-escape-via-savespawnpointsfile",
+        "https://www.cve.org/CVERecord?id=CVE-2026-160203"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160204",
+      "title": "MuseHub for Windows (< 3.4.0) 命名管道本地提权至 SYSTEM 漏洞",
+      "vendor": "Muse Group",
+      "product": "MuseHub",
+      "attack_vector": "LOCAL",
+      "affected_versions": "MuseHub < 3.4.0",
+      "cpe_purl": "cpe:2.3:a:musegroup:musehub:*:*:*:*:*:windows:*:*",
+      "exploit_conditions": "1. Windows 终端安装 MuseHub for Windows < 3.4.0（构建号 2335），且 MuseHubUpdaterService 服务处于运行状态；\n2. 攻击者已取得目标主机上的本地低权限用户代码执行能力。",
+      "detection_and_hunting": "1. 受影响资产排查：通过软件资产清单或注册表/文件版本排查 Windows 终端上 MuseHub 版本是否低于 3.4.0 (2335)（已确认受影响基线含 2.9.3 (2300)，Windows 分支自 2.9.3 直接跃升至 3.4.0）；\n2. 互联网暴露面核查：本漏洞为本地提权漏洞（AV:L），无直接公网入口，但需核查共享桌面、VDI、教育机房与音频制作终端等存在多低权限用户登录场景的主机；\n3. 入侵日志与 IOC 排查：审计 \\\\.\\pipe\\Muse.Updater.Pipe 命名管道异常连接，结合 EDR/Sysmon 排查由 MuseHubUpdaterService 拉起的位于用户可写目录（如 Temp、Downloads、AppData）中的已签名 Muse Group 可执行文件及同目录下加载的异常未签名 DLL。",
+      "summary": "Muse Group MuseHub for Windows 3.4.0 (2335) 之前版本的更新服务 MuseHubUpdaterService（以 NT AUTHORITY\\SYSTEM 运行）暴露了未认证且允许本地用户读写的命名管道 \\\\.\\pipe\\Muse.Updater.Pipe（CWE-732、CWE-269、CWE-426）。其 UpdateMuseHub 请求处理器接受调用方传入的可执行文件路径，仅校验文件的 Muse Group Authenticode 签名即以 SYSTEM 权限启动。本地低权限攻击者可将合法签名的 Muse Group 可执行文件复制到用户可写目录并在同级放置恶意 DLL，随后通过命名管道触发加载，利用 DLL 搜索顺序劫持以 NT AUTHORITY\\SYSTEM 执行任意代码。官方已于 2026 年 9 月 29 日发布 3.4.0 (2335) 修复；公开 PoC 已披露。",
+      "remediation": "1. 将所有 Windows 终端上的 MuseHub 升级至 3.4.0 (2335) 或更高版本（官方 Windows 更新日志显示已修复 MuseHubUpdaterService 安全问题）；\n2. 升级后确认 MuseHubUpdaterService 正常运行且应用位于默认受保护安装路径。",
+      "mitigation": "暂无法升级时：\n1. 若业务无需自动更新或不使用 MuseHub，临时停止并禁用 MuseHubUpdaterService Windows 服务；\n2. 部署 WDAC 或 AppLocker 策略限制从用户可写目录启动 Muse Group 可执行文件或加载非受信 DLL；\n3. 加强多用户终端上的低权限账户隔离，监控 \\\\.\\pipe\\Muse.Updater.Pipe 访问行为。",
+      "official_url": "https://support.musehub.com/en/articles/17327414-windows-changelog#h_7d60fe0a42",
+      "references": [
+        "https://support.musehub.com/en/articles/17327414-windows-changelog#h_7d60fe0a42",
+        "https://github.com/piuppi/Proof-of-Concepts/blob/ea4e94fce79d7c38770a083b3ad749043bf7c993/MuseHub/README.md",
+        "https://www.vulncheck.com/advisories/muse-group-musehub-before-3.4.0-2335-privilege-escalation-via-musehubupdaterservice-pipe",
+        "https://www.cve.org/CVERecord?id=CVE-2026-160204"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-146900",
+      "title": "Solace PubSub+ Event Broker Web Transport 堆缓冲区溢出漏洞（SOL-158600）",
+      "vendor": "Solace",
+      "product": "PubSub+",
+      "attack_vector": "NETWORK",
+      "affected_versions": "PubSub+ >= 9.4.0.78, < 10.8.1.638（10.8 分支，修复于 10.8.1.638）\nPubSub+ >= 10.9, < 10.25.0.435（10.25 分支，修复于 10.25.0.435）\nPubSub+ >= 10.26, < 10.26.0.9280（10.26 分支，修复于 10.26.0.9280）\nPubSub+ >= 10.26.11, < 10.26.11.15216（Rolling 分支，修复于 10.26.11.15216）",
+      "cpe_purl": "cpe:2.3:a:solace:pubsub\\+:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 部署受影响版本的 Solace PubSub+ Event Broker（涵盖软件代理、硬件设备及 Solace Cloud）；\n2. 目标节点已启用 web transport（HTTP/WebSocket）服务（自管企业代理默认关闭），且攻击者可在网络层可达该服务端口；注：开启客户端认证无法阻止利用。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有软件代理、硬件设备及 Solace Cloud 实例运行版本，逐一对照 10.8、10.25、10.26 与 Rolling 四个分支核实是否低于对应修复版本；\n2. 互联网暴露面核查：检查所有 Event Broker 节点的 web transport（HTTP/WebSocket）服务启用状态及监听端口（常见默认 80/443/8008/1443 等）的公网与跨网段暴露情况；\n3. 入侵日志与 IOC 排查：回溯 Event Broker 事件与系统日志中非预期的进程重启、内存异常崩溃及来自异常源 IP 的高频畸形 HTTP/WebSocket 消息分片重组请求。",
+      "summary": "Solace PubSub+ Event Broker（软件代理、硬件设备及 Solace Cloud）的消息引擎在 web transport（HTTP/WebSocket）消息解析与重组过程中存在长度计算整数溢出/下溢漏洞（CWE-190，Solace 编号 SOL-158600），进而导致堆缓冲区溢出。CVE.org（CVSS 4.0 评分 9.9）指出该缺陷允许远程未认证攻击者造成拒绝服务（broker 重启）或可能引发其他影响；Solace 官方公告确认受影响范围为 10.8.1.638、10.25.0.435、10.26.0.9280 与 10.26.11.15216 之前的全部对应分支版本，并说明要求身份认证不能缓解该漏洞。官方已于 2026 年 11 月 24 日发布上述四个修复版本。",
+      "remediation": "按所在发布分支升级至 2026 年 11 月 24 日发布的对应安全版本或更高版本：\n1. 10.8 分支（>= 9.4.0.78, < 10.8.1.638）：升级至 10.8.1.638 或更高版本；\n2. 10.25 分支（>= 10.9, < 10.25.0.435）：升级至 10.25.0.435 或更高版本；\n3. 10.26 分支（>= 10.26, < 10.26.0.9280）：升级至 10.26.0.9280 或更高版本；\n4. Rolling 分支（>= 10.26.11, < 10.26.11.15216）：升级至 10.26.11.15216 或更高版本；\n5. 若当前版本不在上述发布流中，应迁移升级至任一已修复分支版本；Solace Cloud 租户需确认实例已完成平台侧补丁更新。",
+      "mitigation": "暂无法升级时：\n1. 在所有 Event Broker 节点上禁用 web transport 服务以阻断利用路径（注意：将同时中断 Solace JavaScript API 与 Web Messaging API 客户端连接；自管企业版默认已禁用）；\n2. 若业务必须保留 web transport，应在防火墙或负载均衡层严格限制仅允许受信任客户端网段访问对应 HTTP/WebSocket 端口；\n3. 切勿依赖开启身份认证作为缓解手段（官方明确指出要求认证无法阻止漏洞触发）。",
+      "official_url": "https://solace.com/support/cve-2026-146900-web-transport-heap-buffer-overflow-length-calculation/",
+      "references": [
+        "https://solace.com/support/cve-2026-146900-web-transport-heap-buffer-overflow-length-calculation/",
+        "https://docs.solace.com/Services/Managing-Services.htm#web-transport-service-management",
+        "https://www.cve.org/CVERecord?id=CVE-2026-146900"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-103052",
+      "title": "RSA Authentication Manager CT-KIP 服务未认证远程代码执行漏洞（RSA-2026-21）",
+      "vendor": "RSA",
+      "product": "RSA Authentication Manager",
+      "attack_vector": "NETWORK",
+      "affected_versions": "RSA Authentication Manager < 8.7 SP2 P8（8.7 SP2 及更早全系列，修复于 8.7 SP2 P8）\nRSA Authentication Manager >= 8.8, < 8.8 P5（8.8 分支，修复于 8.8 P5）\nRSA Authentication Manager >= 8.9, < 8.9 P4（8.9 分支，修复于 8.9 P4）",
+      "cpe_purl": "cpe:2.3:a:rsa:authentication_manager:*:*:*:*:*:*:*:*",
+      "exploit_conditions": "1. 部署受影响版本的 RSA Authentication Manager 主节点、副本节点或 Web Tier（< 8.7 SP2 P8、8.8–8.8 P4 或 8.9–8.9 P3）；\n2. 攻击者网络可达 CT-KIP Web 服务（ctkip-ws），该服务设计用于向终端客户端分发 SecurID 令牌种子，默认面向非受信网络且无需认证。",
+      "detection_and_hunting": "1. 受影响资产排查：逐台核查 RSA Authentication Manager 主实例、所有副本实例以及全部 Web Tier 主机的补丁级别，避免遗漏仅修复主节点的情况；\n2. 互联网暴露面核查：重点排查面向互联网或 VPN/DMZ 暴露的 Web Tier 与 ctkip-ws 端点（如 /ctkip-ws/...），确认是否仍开启 Dynamic Seed Provisioning；\n3. 入侵日志与 IOC 排查：审计 Web Tier、反向代理与 WAF 日志中针对 ctkip-ws 的异常 SOAP/XML 请求（关注反射调用、Java 类实例化及异常 SOAP-Fault 报错，关联 Apache Axis 1.x 缺陷 CVE-2026-90436），并检查主机上异常子进程与持久化痕迹。",
+      "summary": "RSA Authentication Manager 的 CT-KIP Web 服务（ctkip-ws，Webtier 模块）存在未认证远程代码执行漏洞链（CVSS 9.8，安全公告 RSA-2026-21）。该漏洞与内置 Apache Axis 1.x 组件漏洞 CVE-2026-90436 相关；由于 CT-KIP 协议用于向终端客户端分发 SecurID 动态令牌材料，ctkip-ws 服务在设计上默认面向非受信网络且无需身份验证，攻击者可直接通过网络发送恶意构造的请求实现未认证远程代码执行。受影响版本覆盖 8.7 SP2 P8 之前全系列（含低于 8.7 的旧版本）、8.8 至 8.8 P4 以及 8.9 至 8.9 P3；修复补丁为 8.9 P4、8.8 P5 和 8.7 SP2 P8。",
+      "remediation": "按所在版本分支升级至官方修复补丁（必须同步覆盖主实例、全部副本实例及所有 Web Tier 主机，仅更新主节点仍存在暴露风险）：\n1. 8.9 分支（8.9–8.9 P3）：升级至 8.9 P4 或更高版本；\n2. 8.8 分支（8.8–8.8 P4）：升级至 8.8 P5 或更高版本；\n3. 8.7 SP2 及更早版本（< 8.7 SP2 P8）：升级至 8.7 SP2 P8 或更高版本（早期已停服分支建议迁移至受支持主版本）。",
+      "mitigation": "暂无法升级时：\n1. 登录 Operations Console，在 Deployment Configuration > Web Tier Deployments > Manage Existing 中逐台关闭所有 Web Tier 的 Dynamic Seed Provisioning（CT-KIP）功能；\n2. 在 WAF 或反向代理层基于 CtkipService WSDL 对 CT-KIP 请求执行严格结构校验与过滤，拦截含异常 SOAP/XML 反射载荷的请求；\n3. 通过边界防火墙限制 /ctkip-ws 端点仅允许受信任终端网段访问，避免直接暴露于非受信公网。",
+      "official_url": "https://community.rsa.com/s/article/RSA-2026-21-Critical-Security-Update-for-RSA-Authentication-Manager",
+      "references": [
+        "https://community.rsa.com/s/article/RSA-2026-21-Critical-Security-Update-for-RSA-Authentication-Manager",
+        "https://community.rsa.com/s/article/RSA-Authentication-Manager-Patch-Updates",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-103052",
+        "https://www.cve.org/CVERecord?id=CVE-2026-103052"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160191",
+      "title": "PruvaSoft Apinizer API GW (< 2027.01.02) 硬编码加密密钥导致认证绕过漏洞",
+      "vendor": "PruvaSoft",
+      "product": "Apinizer API GW",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "Apinizer API GW < 2027.01.02（修复于 2027.01.02）",
+      "exploit_conditions": "1. 目标部署版本低于 2027.01.02；\n2. 攻击者可通过网络访问受影响的 Apinizer API GW 管理或认证接口。",
+      "detection_and_hunting": "1. 受影响资产排查：核查集群与节点中运行的 PruvaSoft Apinizer API GW（含 Manager 与 Gateway 组件）版本是否低于 2027.01.02；\n2. 互联网暴露面核查：排查公网入口、Ingress 或负载均衡是否直接暴露 Gateway 管理与集成端点（如未做来源限制）；\n3. 入侵日志与 IOC 排查：回溯网关与管理面访问日志，检查来自异常外部 IP 的管理接口调用、异常鉴权成功记录及未授权配置变更。",
+      "summary": "PruvaSoft Apinizer API GW（< 2027.01.02）管理组件存在硬编码加密密钥缺陷（CWE-321），远程未认证攻击者可借此绕过身份认证机制（CAPEC-115），对网关管理面造成高危影响（TR-CERT 通告 TR-26-1820，CVSS 3.1 为 9.8）。",
+      "remediation": "1. 升级 PruvaSoft Apinizer API GW 至官方修复版本 2027.01.02 或更高版本；\n2. 升级时按官方指引配置独立且强随机的组件间管理密钥并重启全部受影响组件（含 Manager 与 Worker）。",
+      "mitigation": "暂无法升级时：\n1. 在网络边界与反向代理层严禁公网直接访问 Gateway 管理与集成端点，仅允许受信任内网管理网段访问；\n2. 开启管理接口调用审计与异常 IP 告警，持续监控未授权配置变更行为。"
+    },
+    {
+      "cve_id": "CVE-2026-160205",
+      "title": "studio-dots-ai dots.ocr (demo/demo_gradio_batch.py) 未认证代码注入漏洞",
+      "vendor": "studio-dots-ai",
+      "product": "dots.ocr",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "poc_available": false,
+      "affected_versions": "dots.ocr >= 06a4a1ba3ceae3ba1b9d59ec03986d2367d0f839, <= 36d7248878f181c6257dc1cbd799ae940970444f（仅 demo/demo_gradio_batch.py，暂无官方修复版本）",
+      "exploit_conditions": "1. 目标实际部署并运行了仓库中的 demo/demo_gradio_batch.py 批量演示脚本（默认绑定 0.0.0.0 且无登录认证）；\n2. 攻击者网络可达该 Gradio 服务端口。",
+      "detection_and_hunting": "1. 受影响资产排查：排查服务器、GPU 开发机及容器环境中是否拉取或运行了 studio-dots-ai/dots.ocr 的 demo/demo_gradio_batch.py（该缺陷仅影响此演示文件，dots.ocr 模型本体及其他 demo 不受影响）；\n2. 互联网暴露面核查：核查 Gradio 默认监听地址 0.0.0.0 及对应端口是否暴露于公网或非信任内网，确认是否缺少反向代理认证；\n3. 入侵日志与 IOC 排查：检查运行 demo 进程用户的异常子进程创建、文件读写痕迹及凭据暴露风险（若曾公网暴露，应视该进程用户可读文件与密钥为已泄露）。",
+      "summary": "studio-dots-ai dots.ocr（commit 06a4a1b 至 36d7248，无正式 release tag）的 demo/demo_gradio_batch.py 默认监听 0.0.0.0 且无认证，其高级脚本面板将访客输入直接传入 exec() 执行（CWE-94、CWE-306）。虽然页面宣称运行于受限环境，但 _safe_builtins() 仅裁剪内建函数名且暴露了可读写文件的 Path 类，攻击者可经对象内省逃逸并以运行用户权限执行任意 Python 代码。截至 2026-12-26 维护者未回复且暂无官方补丁。",
+      "remediation": "1. 官方截至 2026-12-26 尚未发布修复补丁或新版本；\n2. 建议立即停止在共享或生产环境运行 demo/demo_gradio_batch.py，仅使用模型推理组件或其他未受影响入口。",
+      "mitigation": "若业务确需保留该演示脚本：\n1. 将 demo/demo_gradio_batch.py 中两处 server_name 参数由 0.0.0.0 修改为 127.0.0.1；\n2. 通过防火墙限制来源 IP，并在反向代理层强制启用身份认证；\n3. 移除或禁用高级脚本面板代码执行入口，并将其隔离在低权限容器或独立沙箱中运行。"
+    },
+    {
+      "cve_id": "CVE-2026-160222",
+      "title": "daq-tools kotori (<= 0.29.1) HTTP 导出接口未认证 eval 代码注入漏洞",
+      "vendor": "daq-tools",
+      "product": "kotori",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "poc_available": true,
+      "affected_versions": "kotori <= 0.29.1（修复于 0.30.0）",
+      "exploit_conditions": "满足以下任一条件：\n1. 启用了 HTTP 数据导出转发器（/api/{realm}/{network}/{gateway}/{node}/{slot:(data|event)}.{suffix}）且攻击者网络可达，向 from 或 to 查询参数传入非日期格式载荷；\n2. 启用了绘图扩展组件（plotting extras）且攻击者可达 PNG 绘图导出接口，向 theme 查询参数传入恶意载荷。",
+      "detection_and_hunting": "1. 受影响资产排查：核查主机与容器中安装的 kotori PyPI 包或 GHCR OCI 镜像版本是否 <= 0.29.1，并确认配置是否启用 kotori.io.protocol.forwarder HTTP 导出接口；\n2. 互联网暴露面核查：检查 Kotori HTTP 监听端口（http_listen/http_port）是否直接暴露于公网或缺少认证与反向代理访问控制；\n3. 入侵日志与 IOC 排查：回溯 HTTP 访问日志中 /api/ 下 data/event 导出请求，检索 from、to 或 theme 参数包含非正常时间表达式（如非 ISO-8601 或 now-<duration> 格式）或 Python 代码关键字（__import__、os.system 等）的请求及服务用户异常子进程。",
+      "summary": "daq-tools kotori（<= 0.29.1）中 kotori/io/protocol/util.py 的 get_timedelta() 未对来自 HTTP 导出接口（kotori/io/protocol/influx.py:40）的 from 与 to 查询参数进行充分校验即直接传入 eval()（CWE-95），同时 PNG 绘图导出路径（kotori/io/export/plot.py:228）也对 theme 参数执行 eval('theme_' + theme_name)。由于导出接口默认无认证，远程攻击者仅需单个 GET 请求即可在 Kotori 服务用户权限下执行任意 Python 代码。Issue #318 已公开完整 PoC，官方已在 0.30.0 中修复。",
+      "remediation": "1. 升级 kotori 至官方安全版本 0.30.0 或更高版本（PyPI: kotori==0.30.0 或 GHCR OCI 镜像 tag 0.30，对应修复 PR #336 / commit dc2984d721e7e78d9c374a3ba1006a3016c57dd4）；\n2. 升级后验证相对时间表达式仅接受 now 与 now-<duration>，绘图主题仅允许白名单取值；\n3. 注意 HTTP API 默认无认证属于独立设计问题（Issue #257），建议升级后仍配置前端认证与访问控制。",
+      "mitigation": "暂无法升级时：\n1. 通过防火墙或反向代理限制 Kotori HTTP 导出端口仅允许受信任内网来源访问，并前置身份认证；\n2. 在 WAF/反向代理层严格校验 /api/ 导出接口的 from 与 to 参数仅匹配 ISO-8601、紧凑日期或 ^now(-[0-9]+[smhdwMy])?$，拦截异常 theme 参数；\n3. 若无需导出功能，在配置文件中禁用 http-api-export.ini 转发器段。"
+    },
+    {
+      "cve_id": "CVE-2026-160227",
+      "title": "PGYER CodeFever (< commit 21078db) 密码重置 TOTP 爆破导致账户接管漏洞",
+      "vendor": "PGYER",
+      "product": "codefever",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "codefever < 21078db3eb0a32c872ebd1c4149b526595779733（修复于 master commit 21078db）",
+      "exploit_conditions": "1. 攻击者网络可达 CodeFever Web 服务的密码重置接口；\n2. 攻击者获知目标账户的注册邮箱地址。",
+      "detection_and_hunting": "1. 受影响资产排查：核查部署的 PGYER CodeFever 源码仓库或 Docker 镜像是否包含 master 分支 commit 21078db3eb0a32c872ebd1c4149b526595779733（PR #240，该项目无正式 release tag）；\n2. 互联网暴露面核查：确认 CodeFever Web 门户及 user/resetPassword 接口是否面向公网暴露且未配置全局速率限制或验证码防护；\n3. 入侵日志与 IOC 排查：回溯 Web 访问日志与数据库用户表，排查针对 resetPassword() 接口的高频并发 POST 请求、异常密码重置成功记录及未知来源 IP 的账户登录。",
+      "summary": "PGYER CodeFever（commit 21078db 之前）的 application/controllers/user.php 中 resetPassword() 缺少认证尝试次数限制（CWE-307），且 application/libraries/service/Utility/TOTP.php 生成的重置码为 4 的倍数并跨越 21 个时间步，熵值极弱。远程未认证攻击者在知晓目标邮箱的前提下即可暴力破解重置码、篡改密码并接管账户。上游已于 2026-12-25 通过 PR #240（commit 21078db）修复为限速、单次有效的邮箱验证码机制并加固会话密钥处理。",
+      "remediation": "1. 将 CodeFever 更新至包含 master 分支 commit 21078db3eb0a32c872ebd1c4149b526595779733（PR #240 / commit 1a89c07dcfff062eee4fbf43015b9086ed5bd700）的版本（Docker 部署需拉取或重新构建包含该变更的镜像）；\n2. 重启服务前，按升级说明先执行数据库迁移 misc/db_email_codes.sql 并运行 misc/initialize_secrets.php 初始化独立密钥；\n3. 轮换所有共享或可能已暴露的会话与网关密钥（升级后现有用户需重新登录）。",
+      "mitigation": "暂无法升级时：\n1. 在反向代理或 WAF 层对 resetPassword 相关接口配置严格的按 IP 与按邮箱频率限制（如每分钟低次数阈值）及临时封禁策略；\n2. 如非必要，在入口层临时阻断或限制密码重置路由仅内网管理员可用，改由管理员后台协助重置。"
+    },
+    {
+      "cve_id": "CVE-2026-160235",
+      "title": "Ycode (>= 1.8.0, < 1.43.0) 构建器 API 代理未失败关闭导致认证绕过漏洞",
+      "vendor": "ycode",
+      "product": "ycode",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "ycode >= 1.8.0, < 1.43.0（修复于 1.43.0）",
+      "exploit_conditions": "1. 实例版本在 1.8.0 至 1.42.2 之间（1.8.0 起 parseSupabaseConfig() 支持解析 @db.<ref>.supabase.co 直连主机）；\n2. SUPABASE_CONNECTION_URL 配置为 Supabase Cloud 直连格式（postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres）且 SUPABASE_URL 未设置或为空（使用 pooler 连接串或已设置 SUPABASE_URL 的实例不受影响）；\n3. 攻击者网络可达受保护的 /ycode/api/* 等构建器接口。",
+      "detection_and_hunting": "1. 受影响资产排查：检查 Ycode 部署版本是否处于 >= 1.8.0, < 1.43.0，并核验环境变量 SUPABASE_CONNECTION_URL 是否为 @db.<ref>.supabase.co 直连格式且 SUPABASE_URL 缺失；可执行官方自查命令 curl -i https://<host>/ycode/api/api-keys（返回 401 表示未受影响，返回 200 表示受影响）；\n2. 互联网暴露面核查：排查公网是否可直接访问 /ycode/api/*、/ycode/preview* 及 /api/templates* 路由；\n3. 入侵日志与 IOC 排查：审计访问日志中对 POST /ycode/api/api-keys、POST /ycode/api/mcp-tokens、POST /ycode/api/publish 及 POST /ycode/api/files/upload 的未认证调用，立即排查 api_keys 与 mcp_tokens 数据库表及公共资源桶中的可疑新增记录。",
+      "summary": "Ycode（>= 1.8.0, < 1.43.0）的 proxy.ts 中 verifyApiAuth() 仅通过 SUPABASE_URL 或 pooler 用户名格式解析项目 URL，当配置为 Supabase 直连格式且未设置 SUPABASE_URL 时，getSupabaseEnvConfig() 返回 null 并错误地跳过认证（fail-open），而后端路由通过 parseSupabaseConfig() 仍可取得 service-role 客户端（CWE-306、CWE-636）。在满足上述错配条件的实例上，未认证攻击者可调用 1.42.2 中除 9 个外的几乎全部受保护路由（约 140 个），铸造明文 API Key 与 MCP Token、发布或永久删除软删内容并上传最大 50 MB 文件。注：CNA/NVD 评定 CVSS 3.1 为 9.8（AC:L），但官方 GHSA-g6pq-gm39-756x 因需特定运营商错配条件按 AC:H 评估为 High（各端点 4.8–8.1）。",
+      "remediation": "1. 升级 Ycode 至官方修复版本 1.43.0 或更高版本（对应修复 PR #686 / commit b490bba9b506ceed0dda4b1fa57419fd9245788a，proxy.ts 已改用与路由共享的 getSupabaseConfig() 并在解析失败时返回 503）；\n2. 核查并吊销 api_keys 与 mcp_tokens 表中所有非授权创建的密钥与令牌，清理可疑上传文件。",
+      "mitigation": "暂无法升级时：\n1. 立即显式配置环境变量 SUPABASE_URL=https://<project-ref>.supabase.co 并重启服务；\n2. 或按初始化向导要求将 SUPABASE_CONNECTION_URL 切换为 Transaction pooler 连接串；\n3. 完成后执行 curl -i https://<host>/ycode/api/api-keys 确认返回 401。"
+    },
+    {
+      "cve_id": "CVE-2026-160415",
+      "title": "Volumio (< 4.264) Socket.IO callMethod 未认证 OS 命令注入漏洞",
+      "vendor": "volumio",
+      "product": "Volumio",
+      "severity": "CRITICAL",
+      "cvss": 9.8,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "poc_available": false,
+      "affected_versions": "Volumio < 4.264（修复于 4.264）",
+      "exploit_conditions": "满足以下任一条件：\n1. 攻击者网络可达 Volumio 默认开放的 3000 端口，经无认证 Socket.IO callMethod 事件调用 setTimezone()、setHostname()、saveHDMISettings()、installToDisk()、hotAddI2SDAC()、mpd deleteFolder()、networkfs 相关接口或 safeRemoveDrive() 等插件方法并注入 Shell 元字符；\n2. 攻击者利用 webradio 插件暴露的方法将恶意指令传递至命令执行路径。",
+      "detection_and_hunting": "1. 受影响资产排查：检查局域网与各硬件设备上运行的 Volumio OS 版本是否低于 4.264，重点覆盖 Raspberry Pi、Motivo 等运行 volumio3-backend 的设备；\n2. 互联网暴露面核查：排查边界防火墙、端口映射或 UPnP 是否误将设备 TCP 3000 端口暴露至公网或不可信 VLAN；\n3. 入侵日志与 IOC 排查：检查 Volumio 后端与系统日志（journalctl）中异常的 callMethod 调用、hostname/timezone 含分号或换行等特殊字符的变更、/etc/hosts 异常追加行以及 volumio 或 root 权限下的异常子进程。",
+      "summary": "Volumio（< 4.264）中 app/plugins/user_interface/websocket/index.js 的 Socket.IO callMethod 事件处理器无认证即可调用插件方法，而 setTimezone()、setHostname() 等多个系统与服务插件将客户端参数直接拼接进 Shell 命令并通过 execSync 或 sudo 执行（CWE-78），导致网络可达的攻击者可在 volumio 或 root 权限下执行任意操作系统命令。官方已于 2026-12-11 发布 Volumio OS 4.264（volumio3-backend PR #368 / commit 96d25e92be38834f207995ad86274a4f4aa36dbc）改用参数数组与输入校验消除 Shell 注入；需注意 PR #368 未为 Socket.IO 增加认证。",
+      "remediation": "1. 将 Volumio OS 升级至 4.264 或更高版本（对应 volumio3-backend 修复 PR #368 / commit 96d25e92be38834f207995ad86274a4f4aa36dbc，已全面改用 execFile/execFileSync/spawn 参数数组并增加白名单与路径校验）；\n2. 升级后仍需注意官方明确提示的残余风险：Socket.IO 默认仍无认证、通过 URL 安装插件仍按设计以 root 执行 install.sh、webradios.io 可经 HTTPS 推送 exec 字段。",
+      "mitigation": "暂无法升级时：\n1. 严禁将 TCP 3000 端口暴露至公网，将 Volumio 设备隔离至独立家庭/办公信任网段并通过防火墙限制访问来源 IP；\n2. 若需远程访问，通过 VPN 或带强制认证的反向代理隧道接入，避免直接开放 Socket.IO 接口。"
+    },
+    {
+      "cve_id": "CVE-2026-160087",
+      "title": "goauthentik authentik 联邦 JWT 用户名匹配身份认证绕过漏洞",
+      "vendor": "goauthentik",
+      "product": "authentik",
+      "severity": "CRITICAL",
+      "cvss": 9.4,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "authentik < 2026.5.9\nauthentik >= 2026.8.0, < 2026.8.7",
+      "cpe_purl": "pkg:github/goauthentik/authentik",
+      "exploit_conditions": "1. 目标 authentik 版本处于 < 2026.5.9 或 >= 2026.8.0, < 2026.8.7；\n2. 部署中配置了 OAuth2 Provider 接受来自联邦 OIDC Source 的 JWT 认证；\n3. 攻击者能够使受信任的联邦 OIDC Source 签发包含任意指定 username 或 nickname 的 JWT。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有自建或容器化部署的 authentik 实例版本，标记 < 2026.5.9 与 >= 2026.8.0, < 2026.8.7 的节点，并盘点启用了联邦 OIDC Source 的 OAuth2 Provider 配置；\n2. 互联网暴露面核查：检查 authentik 的 OAuth2/OIDC 令牌端点（如 /application/o/token/）是否暴露至公网，以及联邦 OIDC Source 是否允许外部用户自行修改 username 或 nickname；\n3. 入侵日志与 IOC 排查：回溯 authentik 审计日志及 OAuth2 令牌签发记录，排查现有用户或高权限账号被异常转换为 Service Account 及来源异常的联邦 JWT 兑换请求。",
+      "summary": "authentik 2026.5.9 之前版本及 2026.8.0 至 2026.8.7 之前版本在处理 OAuth2 联邦 JWT（GHSA-6v2c-352p-ghmw，CWE-287）时仅按 username 匹配现有用户，存在身份认证绕过漏洞。攻击者若能诱导联邦 OIDC Source 签发包含目标用户名的 JWT，即可冒充任意现有用户获取该 Provider 的令牌，并将目标账号转换为 Service Account。",
+      "remediation": "1. authentik < 2026.5.9 分支升级至 2026.5.9 或更高版本；\n2. authentik >= 2026.8.0, < 2026.8.7 分支升级至 2026.8.7 或更高版本。",
+      "mitigation": "1. 官方暂无直接配置型临时补丁，需尽快完成版本升级；\n2. 升级前核查并限制所有配置为联邦 OIDC Source 的上游身份提供商，确保用户无法自行设置或修改 username 及 nickname 字段；\n3. 若业务非必需，临时停用对应 OAuth2 Provider 的联邦 JWT 认证来源。",
+      "official_url": "https://github.com/goauthentik/authentik/security/advisories/GHSA-6v2c-352p-ghmw",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160087",
+        "https://github.com/goauthentik/authentik/security/advisories/GHSA-6v2c-352p-ghmw",
+        "https://github.com/goauthentik/authentik/releases/tag/version/2026.5.9",
+        "https://github.com/goauthentik/authentik/releases/tag/version/2026.8.7"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160086",
+      "title": "goauthentik authentik Nginx Forward-Auth 路径规范化身份认证绕过漏洞",
+      "vendor": "goauthentik",
+      "product": "authentik",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "authentik < 2026.5.9\nauthentik >= 2026.8.0, < 2026.8.7",
+      "cpe_purl": "pkg:github/goauthentik/authentik",
+      "exploit_conditions": "1. 目标 authentik 版本处于 < 2026.5.9 或 >= 2026.8.0, < 2026.8.7；\n2. 部署中启用了 Proxy Outpost 的 Nginx Forward-Auth 集成模式；\n3. 攻击者可向受保护前端站点发送包含 URL 编码路径遍历序列的 HTTP 请求。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 authentik 主服务及独立 Proxy Outpost 容器/实例版本，筛选 < 2026.5.9 或 >= 2026.8.0, < 2026.8.7 的节点，确认是否使用 Nginx Forward-Auth 集成模式；\n2. 互联网暴露面核查：排查由 Nginx Forward-Auth 保护的公网 Web 应用与 API 入口，核查 /outpost.goauthentik.io 路径代理及 auth_request 配置；\n3. 入侵日志与 IOC 排查：检索 Nginx 访问日志、WAF 及 Proxy Outpost 日志中以 /outpost.goauthentik.io 开头且包含遍历或编码序列（如 ..、%2e%2e、%2f、%5c）的请求，排查受保护上游资源是否存在匿名读写痕迹。",
+      "summary": "authentik 2026.5.9 之前版本及 2026.8.0 至 2026.8.7 之前版本的 Proxy Outpost Nginx Forward-Auth 处理逻辑（GHSA-55mc-jpww-xm3p，CWE-436/CWE-863）存在路径规范化差异漏洞。由于网关与 Outpost 对请求路径解析不一致，未认证攻击者可构造以 /outpost.goauthentik.io 开头并包含编码遍历序列的路径绕过会话检查，匿名读取和修改受保护上游应用资源。",
+      "remediation": "1. authentik < 2026.5.9 分支升级至 2026.5.9 或更高版本；\n2. authentik >= 2026.8.0, < 2026.8.7 分支升级至 2026.8.7 或更高版本。",
+      "mitigation": "1. 官方暂无配置型临时修复方案，建议在升级前暂停使用 Nginx Forward-Auth 集成；\n2. 在前置 WAF 或反向代理层拦截路径前缀为 /outpost.goauthentik.io 且包含 ..、%2e、%2f、%5c 等编码遍历序列的异常请求。",
+      "official_url": "https://github.com/goauthentik/authentik/security/advisories/GHSA-55mc-jpww-xm3p",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160086",
+        "https://github.com/goauthentik/authentik/security/advisories/GHSA-55mc-jpww-xm3p",
+        "https://github.com/goauthentik/authentik/releases/tag/version/2026.5.9",
+        "https://github.com/goauthentik/authentik/releases/tag/version/2026.8.7"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160090",
+      "title": "schorschii OCO-Server 部署规则越权远程命令执行漏洞",
+      "vendor": "schorschii",
+      "product": "OCO-Server",
+      "severity": "CRITICAL",
+      "cvss": 9.4,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "poc_available": true,
+      "affected_versions": "OCO-Server < 1.3.0",
+      "exploit_conditions": "1. 目标 OCO-Server 版本低于 1.3.0（注：GHSA 在 v1.2.3 与 v1.2.4 验证，部署规则功能自 2022 年引入，更早版本亦可能受影响）；\n2. 攻击者持有具备计算机组与软件包组 write 权限（无需具备对应计算机/软件包的 deploy 权限）的受限系统用户凭证；\n3. 攻击者可创建自有软件包（或推送既有软件包组）并创建/编辑部署规则以触发任务下发。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点内网及边界部署的 OCO-Server 版本，标记 < 1.3.0 实例，同时清点全部已注册 OCO Agent 版本（确认是否低于 1.1.7）；\n2. 互联网暴露面核查：核查 Web 管理控制台（login.php、ajax-handler/）及 /api-agent.php 是否暴露至互联网或不可信内网段；\n3. 入侵日志与 IOC 排查：审计受限系统用户近期创建或修改的部署规则（Deployment Rules）及关联软件任务容器，核查非授权的主机组成员变动、可疑软件包安装脚本及受管终端上以 root 或 SYSTEM 权限执行的异常命令。",
+      "summary": "OCO-Server 1.3.0 之前版本在 CoreLogic::createDeploymentRule() 与 editDeploymentRule()（lib/CoreLogic.class.php）中仅校验计算机组与软件包组的 write 权限，未校验单个计算机及软件包的 deploy 权限；随后 DatabaseController::evaluateDeploymentRule() 会在无 deploy 权限检查的情况下自动为组内终端生成部署任务（GHSA-x23j-pmvw-x9gj，CWE-863）。受限系统用户可借此绕过部署授权向越权主机推送软件包并以 root/SYSTEM 权限执行任意命令，官方 GHSA 内已公开独立复现 PoC 脚本。",
+      "remediation": "1. 升级服务端前，须先将全部 OCO Agent 升级至 1.1.7 或更高版本（v1.3.0 已移除对更低版本 Agent 的支持）；\n2. 将 OCO-Server 升级至官方安全版本 1.3.0 或更高版本（修复提交 616b04a4c96a4cbbd87c21d185e06d1a246fa4d3）。",
+      "mitigation": "1. 暂无法升级时，收回非管理员/受限系统用户角色对计算机组（ComputerGroup）及软件包组（PackageGroup）的 write 权限，避免受限用户创建或编辑部署规则；\n2. 通过防火墙或反向代理限制 OCO-Server Web 管理界面与 AJAX 接口的访问来源 IP，仅允许受信任运维网段访问。",
+      "official_url": "https://github.com/schorschii/OCO-Server/security/advisories/GHSA-x23j-pmvw-x9gj",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160090",
+        "https://github.com/schorschii/OCO-Server/security/advisories/GHSA-x23j-pmvw-x9gj",
+        "https://github.com/schorschii/OCO-Server/commit/616b04a4c96a4cbbd87c21d185e06d1a246fa4d3",
+        "https://github.com/schorschii/OCO-Server/releases/tag/v1.3.0"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160190",
+      "title": "PruvaSoft Apinizer API GW 缓存模块关键功能缺失认证漏洞",
+      "vendor": "PruvaSoft",
+      "product": "Apinizer API GW",
+      "severity": "CRITICAL",
+      "cvss": 9.4,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "Apinizer API GW < 2027.01.02",
+      "exploit_conditions": "1. 目标 Apinizer API GW 版本低于 2027.01.02；\n2. 攻击者可经由网络访问受影响的缓存模块或网关管理端点（未做管理面网络隔离）。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 PruvaSoft Apinizer API GW 集群中 Manager、Worker、Cache 及 Integration 组件版本号，标记低于 2027.01.02 的实例；\n2. 互联网暴露面核查：检查网关管理 API、缓存模块接口及 Integration 服务是否与业务公共 API 共享同一入口或直接暴露至外部/不可信网络；\n3. 入侵日志与 IOC 排查：审计 API 网关与缓存模块访问日志，排查未携带有效认证凭据却成功访问管理或缓存控制接口的异常请求、非预期配置变更及 APINIZER_MANAGEMENT_API_KEY 异常调用记录。",
+      "summary": "PruvaSoft Apinizer API GW 2027.01.02 之前版本的缓存模块存在关键功能缺失认证漏洞（CWE-306，TR-26-1820）。未认证的远程攻击者可通过网络直接绕过身份验证调用受影响的管理或缓存功能，导致高危机密性与完整性受损及部分可用性影响。",
+      "remediation": "1. 按官方组件顺序（Manager、Worker、Cache、Integration）将 Apinizer API GW 升级至 2027.01.02 或更高安全版本；\n2. 升级完成后核实管理密钥环境变量（如 APINIZER_MANAGEMENT_API_KEY）已正确配置并完成轮换。",
+      "mitigation": "1. 立即通过防火墙或反向代理策略阻断外部及非受信网络对网关管理 API、缓存模块及 Integration 服务的直接访问；\n2. 仅保留 Manager 与 Gateway Worker 之间必要的内网管理通信白名单。",
+      "official_url": "https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1820",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160190",
+        "https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1820"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160093",
+      "title": "OpenSignLabs OpenSign 邮箱验证码表可写导致账户接管漏洞",
+      "vendor": "OpenSignLabs",
+      "product": "OpenSign",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "OpenSign < 3.3.1",
+      "exploit_conditions": "1. 目标为自建部署且版本低于 3.3.1 的 OpenSign 实例；\n2. 攻击者可访问目标 Parse REST API 并获取公开的 Parse Application ID（访客浏览器可见）；\n3. 攻击者知晓目标用户的注册邮箱地址。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有自建 OpenSign 服务实例版本，标记低于 3.3.1 的部署（注：v3.3.1 Release Notes 仅提及登录尝试限制，未明示本漏洞，仍须核对实际版本号或是否包含提交 602c05caba444664b5978154afceadfbdca134a1）；\n2. 互联网暴露面核查：检查 OpenSign 的 Parse Server REST API 端点（尤其是 defaultdata_Otp 类写入路径与 AuthLoginAsMail 云函数）是否暴露至公网；\n3. 入侵日志与 IOC 排查：审计 Parse/MongoDB 访问日志，排查对 defaultdata_Otp 表的异常外部写入及紧随其后的 AuthLoginAsMail 登录调用；排查未经所有者知晓被打开、发送或签署的文档及 _Session 集合中的异常长期会话。",
+      "summary": "OpenSign 3.3.1 之前版本的 Parse 数据类 defaultdata_Otp 存在缺失授权漏洞（CWE-862），允许未认证攻击者凭借公开的 Parse Application ID 通过 REST API 为任意邮箱写入自定义验证码，随后调用 AuthLoginAsMail 云函数获取受害者会话令牌并完全接管账户及文档。v3.3.1 已将验证码迁移至私有集合、关闭旧表客户端写权限并增加连续 5 次输错锁定 10 分钟限制。",
+      "remediation": "1. 将自建 OpenSign 升级至官方修复版本 3.3.1 或更高版本（含修复提交 602c05caba444664b5978154afceadfbdca134a1）；\n2. 升级不会使既有会话失效（默认最长 1 年），须备份 MongoDB 后连接 mongosh 执行 db.getCollection(\"_Session\").deleteMany({}) 强制全员重新登录。",
+      "mitigation": "1. 暂无法升级时，立即中断 OpenSign 实例的公网可达性（仅限受信任内网或 VPN 访问）；\n2. 在反向代理或 WAF 层拦截外部客户端对 Parse REST API 中 defaultdata_Otp 类（如 /parse/classes/defaultdata_Otp）的写操作。",
+      "official_url": "https://webcracy.ch/advisories/cve-2026-160093-opensign",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160093",
+        "https://webcracy.ch/advisories/cve-2026-160093-opensign",
+        "https://github.com/OpenSignLabs/OpenSign/commit/602c05caba444664b5978154afceadfbdca134a1",
+        "https://github.com/OpenSignLabs/OpenSign/releases/tag/v3.3.1"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-156692",
+      "title": "StackIdeas EasyDiscuss for Joomla (1.0.0–5.0.20) 评论加载未认证 SQL 注入漏洞",
+      "vendor": "stackideas.com",
+      "product": "EasyDiscuss extension for Joomla",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "EasyDiscuss extension for Joomla >= 1.0.0, <= 5.0.20（修复于 5.0.21）",
+      "exploit_conditions": "1. 目标 Joomla 站点安装并启用受影响版本的 EasyDiscuss 扩展（1.0.0 至 5.0.20），或曾通过 5.0.20 之前版本的一键更新器升级导致未实际覆盖修复文件；\n2. 评论加载请求接口可被未认证攻击者通过网络直接访问。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有 Joomla 站点已安装的 EasyDiscuss 版本号及历史一键更新记录，确认是否低于 5.0.21 或曾跳过 5.0.19 文件变更；\n2. 互联网暴露面核查：识别公网可直接访问 EasyDiscuss 评论加载接口的 Joomla 站点，评估数据库账号权限边界；\n3. 入侵日志与 IOC 排查：回溯 Web 与 WAF 日志中评论加载请求内携带 SQL 语法特征（如联合查询、注释符、时间盲注函数）的异常 excluded comment IDs 参数请求及数据库异常查询告警。",
+      "summary": "Joomla 扩展 StackIdeas EasyDiscuss 1.0.0 至 5.0.20 版本存在未认证 SQL 注入漏洞。评论加载请求中的待排除评论 ID 列表未经净化即直接拼接进数据库查询语句，未认证远程攻击者可据此执行任意 SQL 语句。厂商于 5.0.19 首次修复该问题，但发现 5.0.20 之前版本的一键更新器仅更新版本号未实际覆盖文件，随后发布 5.0.20 与 5.0.21 确保一键更新可完整应用自 5.0.1 以来的全部安全修复文件。",
+      "remediation": "1. 通过 Joomla 或 EasyDiscuss 后台一键更新器将 EasyDiscuss 升级至 5.0.21 或更高版本（5.0.21 会自动补齐自 5.0.1 以来缺失的全部文件变更）；\n2. 亦可从 StackIdeas 控制台下载 5.0.21 安装包执行覆盖安装。",
+      "mitigation": "暂无法升级时：\n1. 在 WAF 或反向代理层面拦截评论加载请求中包含非数字或 SQL 注入特征的排除评论 ID 参数；\n2. 限制 Joomla 数据库连接账号为最小权限，禁止文件读写及跨库访问；\n3. 若暂不依赖讨论评论功能，可临时关闭评论加载或将站点入口限制在内网访问。",
+      "official_url": "https://stackideas.com/blog/easydiscuss-5-0-21-released",
+      "references": [
+        "https://stackideas.com/easydiscuss",
+        "https://stackideas.com/blog/easydiscuss-5-0-21-released",
+        "https://stackideas.com/blog/easydiscuss-5-0-20-released",
+        "https://stackideas.com/blog/easydiscuss-5-0-19-released",
+        "https://www.cve.org/CVERecord?id=CVE-2026-156692"
+      ],
+      "timeline": [
+        {
+          "event_date": "2026-12-25",
+          "event_type": "PATCH_RELEASED",
+          "title": "StackIdeas 发布 EasyDiscuss 5.0.19 安全更新",
+          "detail": "修复包括评论加载未净化 ID SQL 注入在内的多项安全缺陷。",
+          "source_url": "https://stackideas.com/blog/easydiscuss-5-0-19-released"
+        },
+        {
+          "event_date": "2026-12-26",
+          "event_type": "PATCH_RELEASED",
+          "title": "StackIdeas 发布 EasyDiscuss 5.0.21 关键安全更新",
+          "detail": "修复 5.0.20 之前一键更新器未实际写入文件变更的问题，升级至 5.0.21 可补齐全部缺失的安全修复。",
+          "source_url": "https://stackideas.com/blog/easydiscuss-5-0-21-released"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160414",
+      "title": "OpenSignLabs OpenSign (<= 3.3.3) 默认邮箱密码导致未认证账号接管漏洞",
+      "vendor": "OpenSignLabs",
+      "product": "OpenSign",
+      "severity": "CRITICAL",
+      "cvss": 9.3,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "affected_versions": "OpenSign <= 3.3.3（截至 2026-12-27 尚无高于 3.3.3 的正式修复版本）",
+      "exploit_conditions": "1. 目标 OpenSign 实例版本为 3.3.3 或更早，且登录接口 /app/login 或 loginuser 函数对攻击者网络可达；\n2. 攻击者已知晓目标联系人账号的邮箱地址；\n3. 目标联系人仍使用系统默认密码（即与其邮箱地址相同的字符串）。",
+      "detection_and_hunting": "1. 受影响资产排查：检查所有自建 OpenSign 部署的版本号（是否为 v3.3.3 或更早），并审计 savecontact.js、ContactBookAftersave.js、linkContactToDoc.js 与 editContact.js 是否仍以邮箱作为初始密码；\n2. 互联网暴露面核查：识别公网暴露 /app/login 与 loginuser 云函数接口的 OpenSign 实例；\n3. 入侵日志与 IOC 排查：回溯认证日志中针对联系人的异常登录、密码修改及敏感签署文档批量读取或下载记录，排查存在初始密码未变更的联系人账号。",
+      "summary": "OpenSignLabs OpenSign 3.3.3 及更早版本存在认证绕过缺陷（CWE-1393，CVSS 4.0 9.3）。联系人创建与更新逻辑（savecontact.js、ContactBookAftersave.js、linkContactToDoc.js、editContact.js）将联系人邮箱同时用作用户名与默认密码，未认证攻击者可直接使用目标联系人邮箱作为账号和密码通过 /app/login 或 loginuser 函数登录，进而读取、下载、篡改签署文档并修改密码以接管账号。截至 2026-12-27，v3.3.3 仍为官方最新发布版本。",
+      "remediation": "1. 截至 2026-12-27，OpenSignLabs 尚未发布高于 v3.3.3 的正式修复版本，需持续关注官方仓库 Release 更新并在补丁发布后立即升级；\n2. 若可自行维护代码，应移除以联系人邮箱作为默认密码的逻辑，改为使用密码学安全随机值生成初始密码并强制通过邮箱验证/OTP 或一次性链接完成激活与设密。",
+      "mitigation": "在官方发布修复版本前：\n1. 立即排查并强制重置所有联系人账号中与其邮箱相同的密码，对存量高敏感签署文档关联账号优先处理；\n2. 通过反向代理或网络 ACL 限制 /app/login 及相关云函数管理接口的访问来源，禁止非授权公网暴露；\n3. 启用登录失败限频、异地登录告警及签署文档下载审计监控。",
+      "official_url": "https://www.vulncheck.com/advisories/opensign-through-3.3.3-account-takeover-via-email-address-default-password",
+      "references": [
+        "https://github.com/OpenSignLabs/OpenSign/pull/2375#discussion_r4997855803",
+        "https://github.com/OpenSignLabs/OpenSign/releases/tag/v3.3.3",
+        "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/savecontact.js#L41-L46",
+        "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/ContactBookAftersave.js#L28-L33",
+        "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/linkContactToDoc.js#L220-L225",
+        "https://github.com/OpenSignLabs/OpenSign/blob/v3.3.3/apps/OpenSignServer/cloud/parsefunction/editContact.js#L45-L50",
+        "https://www.vulncheck.com/advisories/opensign-through-3.3.3-account-takeover-via-email-address-default-password",
+        "https://www.cve.org/CVERecord?id=CVE-2026-160414"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160088",
+      "title": "teableio teable (< release.2026-11-26T23-38-15Z.4093) Apple 登录回调未签名字段导致账号接管漏洞",
+      "vendor": "teableio",
+      "product": "teable",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "teable >= release.2026-10-12T12-45-53Z.3331, < release.2026-11-26T23-38-15Z.4093（修复于 release.2026-11-26T23-38-15Z.4093）",
+      "exploit_conditions": "1. 实例已启用 Sign in with Apple 登录功能（环境变量 SOCIAL_AUTH_PROVIDERS 包含 apple 并配置 Services ID 密钥，自建部署默认关闭）；\n2. 攻击者可完成一次未携带 email claim 的 Apple 授权并获得对应 Services ID 的有效 id_token（如未请求 email scope 或特定 Apple School Manager 账号），且该 Apple sub 尚未绑定任何 Teable 账号；\n3. 攻击者已知晓目标用户（含实例管理员）的邮箱地址，且目标账号未被删除、停用或标记为系统账号；\n4. 伪造邮箱通过实例风控校验（若已配置）。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Teable 镜像版本/构建号是否处于 release.2026-10-12T12-45-53Z.3331 至 release.2026-11-26T23-38-15Z.4093 之间，并检查环境变量 SOCIAL_AUTH_PROVIDERS 是否启用了 apple；\n2. 互联网暴露面核查：确认启用 Apple 登录的实例回调接口 POST /api/auth/apple/callback 是否暴露于公网；\n3. 入侵日志与 IOC 排查：审计数据库中 provider 为 apple 且绑定到已有密码账号或早期创建管理员账号的 account 关联记录，回溯 POST /api/auth/apple/callback 中携带伪造 user 字段以及异常 GET/PATCH /api/admin/setting、DELETE /api/base 请求记录。",
+      "summary": "teableio teable 在 release.2026-10-12T12-45-53Z.3331 至 release.2026-11-26T23-38-15Z.4093 之前版本中存在认证不当缺陷（CWE-287）。当启用 Sign in with Apple 时，AppleStrategy.readProfile() 在 id_token 缺少 email claim 的情况下会回退信任浏览器 POST /api/auth/apple/callback 请求体中未签名的 user 字段邮箱，并通过 UserService.findOrCreateUser() 将攻击者 Apple sub 持久化绑定至对应已有账号（包括实例管理员）。关闭用户注册（disallowSignUp）无法阻止接管已有账号，且目标用户修改或重置密码也无法解除已建立的 Apple 账号绑定。",
+      "remediation": "1. 升级 Teable 至官方安全版本 release.2026-11-26T23-38-15Z.4093 或更高版本；\n2. 升级后建议审计数据库中 provider 为 apple 的 account 绑定记录，清除异常关联并吊销相关活跃会话。",
+      "mitigation": "暂无法升级时：\n1. 若业务允许，从环境变量 SOCIAL_AUTH_PROVIDERS 中移除 apple 以临时禁用 Sign in with Apple 登录；\n2. 通过反向代理或 WAF 拦截/剥离 POST /api/auth/apple/callback 请求体中未校验来源的异常 user 邮箱字段，并限制管理端 API 访问来源；\n3. 持续核查管理员及高权限用户的外部身份源绑定记录。",
+      "official_url": "https://github.com/teableio/teable/security/advisories/GHSA-qfcw-c8c7-m94m",
+      "references": [
+        "https://github.com/teableio/teable/security/advisories/GHSA-qfcw-c8c7-m94m",
+        "https://github.com/teableio/teable/commit/42d9ac581538936ebb47d48c8f09c9e4ef73bdad",
+        "https://github.com/teableio/teable/releases/tag/release.2026-11-26T23-38-15Z.4093",
+        "https://github.com/teableio/teable/blob/release.2026-11-24T05-06-24Z.4043/apps/nestjs-backend/src/features/auth/strategies/apple.strategy.ts#L129-L168",
+        "https://github.com/teableio/teable/blob/release.2026-11-24T05-06-24Z.4043/apps/nestjs-backend/src/features/user/user.service.ts#L705-L770",
+        "https://www.vulncheck.com/advisories/teable-before-2026-11-26t23-38-15z-4093-account-takeover-via-apple-sign-in-callback",
+        "https://www.cve.org/CVERecord?id=CVE-2026-160088"
+      ],
+      "timeline": [
+        {
+          "event_date": "2026-11-27",
+          "event_type": "PATCH_RELEASED",
+          "title": "Teable 发布安全版本 release.2026-11-26T23-38-15Z.4093",
+          "detail": "加固 Sign in with Apple 登录流程，修复未签名 user 邮箱字段导致的账号绑定接管风险，同日公开 GHSA-qfcw-c8c7-m94m。",
+          "source_url": "https://github.com/teableio/teable/releases/tag/release.2026-11-26T23-38-15Z.4093"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-156691",
+      "title": "Joomsky JS Jobs for Joomla (1.0.0–1.5.9) 自定义职位字段筛选未认证 SQL 注入漏洞",
+      "vendor": "joomsky.com",
+      "product": "JS Jobs extension for Joomla",
+      "severity": "CRITICAL",
+      "cvss": 9.2,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "JS Jobs extension for Joomla >= 1.0.0, <= 1.5.9（修复于 1.6.0）",
+      "exploit_conditions": "1. 目标 Joomla 站点安装并启用受影响版本的 JS Jobs 扩展（1.0.0 至 1.5.9）；\n2. 站点运行在 PHP < 8.1 环境中（HTML 转义未转义单引号）；\n3. 站点已发布复选框（checkbox）或多选（multi-select）类型的自定义职位字段，且职位列表筛选接口对未认证用户开放。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有 Joomla 站点的 JS Jobs 扩展版本号及运行 PHP 版本，确认是否存在 JS Jobs <= 1.5.9 且 PHP < 8.1 的组合，并核查是否发布了 checkbox 或 multi-select 自定义职位字段；\n2. 互联网暴露面核查：识别公网可直接访问职位列表与自定义字段筛选页面的招聘站点；\n3. 入侵日志与 IOC 排查：回溯 Web 与 WAF 日志中针对 JS Jobs 职位列表筛选参数包含单引号、SQL 关键字或盲注延时特征的未认证请求，检查数据库异常查询记录。",
+      "summary": "Joomla 扩展 Joomsky JS Jobs 1.0.0 至 1.5.9 版本在 PHP 低于 8.1 环境下存在未认证 SQL 注入漏洞。复选框（checkbox）和多选（multi-select）自定义职位字段的筛选值仅经过 HTML 转义便拼接进入职位列表查询语句，而 PHP < 8.1 默认不转义单引号。在已发布此类自定义字段的站点上，未认证攻击者可注入并执行任意 SQL 语句。厂商已在 1.6.0 版本修复。",
+      "remediation": "1. 通过 Joomla 扩展更新器或 Joomsky 官方页面将 JS Jobs 升级至 1.6.0 或更高版本；\n2. 建议同步将站点 PHP 运行环境升级至 8.1 或更高受支持版本。",
+      "mitigation": "暂无法升级 JS Jobs 时：\n1. 优先将 PHP 升级至 8.1 及以上版本以改变默认单引号转义行为（仍需尽快升级扩展以彻底根治）；\n2. 临时取消发布所有 checkbox 和 multi-select 类型的自定义职位字段；\n3. 在 WAF 上配置规则拦截职位筛选参数中的单引号与 SQL 注入特征，并遵循数据库账号最小权限原则。",
+      "official_url": "https://joomsky.com/js-jobs-joomla/",
+      "references": [
+        "https://www.joomsky.com/products/js-jobs.html",
+        "https://joomsky.com/js-jobs-joomla/",
+        "https://www.cve.org/CVERecord?id=CVE-2026-156691"
+      ],
+      "timeline": [
+        {
+          "event_date": "2026-12-25",
+          "event_type": "PATCH_RELEASED",
+          "title": "Joomsky 发布 JS Jobs 1.6.0",
+          "detail": "修复包括自定义职位字段筛选未认证 SQL 注入（CVE-2026-156691）在内的安全漏洞。",
+          "source_url": "https://joomsky.com/js-jobs-joomla/"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-105084",
+      "title": "MittagQI translate5 (< 7.40.6) 启用废弃 Worker API 端点导致未认证访问漏洞",
+      "vendor": "MittagQI",
+      "product": "translate5",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "translate5 < 7.40.6（7.40.6 回溯分支禁用该端点，7.41.1 彻底移除）",
+      "exploit_conditions": "1. 目标 translate5 实例版本低于 7.40.6；\n2. 遗留的废弃后台处理 Worker API 端点处于启用状态且可被攻击者通过网络直接访问。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有自建 translate5 实例（及容器镜像）版本号是否低于 7.40.6（或 7.41.1），确认是否仍包含 TRANSLATE-5664 涉及的废弃 Worker API 路由；\n2. 互联网暴露面核查：检查 Web 服务器/反向代理是否将后台处理 Worker API 端点暴露于公网或非可信内网；\n3. 入侵日志与 IOC 排查：回溯 Web 访问日志与后台 Worker 日志中对历史遗留 Worker API 端点的未认证调用记录及异常任务触发、数据读取或篡改痕迹。",
+      "summary": "MittagQI translate5 7.40.6 之前版本默认启用了一个用于后台处理的废弃 Worker API 端点，存在关键功能认证缺失风险（CWE-306，CVSS 3.1 9.1，AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N）。远程未认证攻击者可通过网络直接交互该遗留端点，造成数据泄露或未授权篡改。根据官方 CHANGELOG（TRANSLATE-5664），厂商于 2026-07-29 在回溯版本 7.40.6 中禁用该端点，并于 2026-07-30 在 7.41.1 中将其彻底移除。",
+      "remediation": "1. 将 translate5 升级至 7.41.1 或更高版本（如当前最新 7.49.1），以彻底移除该废弃 Worker API 端点；\n2. 若受分支限制停留在 7.40.x 维护线，至少应升级至 7.40.6（或 7.40.7）以禁用该端点。",
+      "mitigation": "暂无法升级时：\n1. 在反向代理（Nginx/Apache）或 WAF 层面拦截并拒绝所有外部对遗留 Worker API 端点的 HTTP 请求；\n2. 通过网络 ACL 限制 translate5 应用后台接口仅允许受信任管理网段及内部任务节点访问。",
+      "official_url": "https://github.com/translate5/translate5/blob/master/docs/CHANGELOG.md",
+      "references": [
+        "https://github.com/translate5/translate5/blob/master/docs/CHANGELOG.md",
+        "https://www.translate5.net/en/resources#changelog",
+        "https://jira.translate5.net/browse/TRANSLATE-5664",
+        "https://www.cve.org/CVERecord?id=CVE-2026-105084"
+      ],
+      "timeline": [
+        {
+          "event_date": "2026-07-29",
+          "event_type": "PATCH_RELEASED",
+          "title": "translate5 7.40.6 禁用废弃 Worker API 端点",
+          "detail": "根据 TRANSLATE-5664，7.40.6 回溯版本禁用了不再需要的后台处理废弃 Worker API 端点。",
+          "source_url": "https://github.com/translate5/translate5/blob/master/docs/CHANGELOG.md"
+        },
+        {
+          "event_date": "2026-07-30",
+          "event_type": "PATCH_RELEASED",
+          "title": "translate5 7.41.1 彻底移除废弃 Worker API 端点",
+          "detail": "根据 TRANSLATE-5664，7.41.1 正式移除了该遗留 Worker API 端点。",
+          "source_url": "https://github.com/translate5/translate5/blob/master/docs/CHANGELOG.md"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160082",
+      "title": "jackc pgx (>= 5.0.0, < 5.14.0) sslmode=verify-ca 证书主机名校验缺失漏洞",
+      "vendor": "jackc",
+      "product": "pgx",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "pgx >= 5.0.0, < 5.14.0（修复于 5.14.0；pgx v4 依赖的 github.com/jackc/pgconn 存在同类代码，但上游未测试 v4）",
+      "exploit_conditions": "1. 攻击者需处于客户端与 PostgreSQL 服务端之间的网络路径，可实施流量劫持并持有任意受系统信任公共 CA 签发的证书；\n2. 客户端使用 pgx v5.0.0 至 v5.13.0，连接配置指定 sslmode=verify-ca；\n3. 客户端未配置任何根证书，即未设置 sslrootcert、PGSSLROOTCERT、~/.postgresql/root.crt 及 TLSConfig.RootCAs。",
+      "detection_and_hunting": "1. 受影响资产排查：检查 Go 服务 go.mod 与 go.sum 中的 github.com/jackc/pgx/v5 版本是否低于 v5.14.0，并同步审计依赖 github.com/jackc/pgconn 的 pgx v4 项目；\n2. 互联网暴露面核查：排查跨公网或不可信内网连接 PostgreSQL 的应用连接串与环境变量，重点识别使用 sslmode=verify-ca 且未指定 sslrootcert、PGSSLROOTCERT 或 ~/.postgresql/root.crt 的配置；\n3. 入侵日志与 IOC 排查：审计 PostgreSQL 认证日志与异常来源 IP 的登录记录，核查是否存在客户端密码泄露后的非预期连接、异常查询或 TLS 握手目标证书域名与数据库主机名不符的告警。",
+      "summary": "jackc pgx v5.0.0 至 v5.13.0 在 pgconn/config.go 的 configTLS() 函数中存在证书主机名校验缺陷（GHSA-w722-7wvf-5whx，CWE-295/CWE-297）。当连接配置使用 sslmode=verify-ca 且未提供根证书时，pgx 会回退至操作系统根证书信任库且跳过 DNSName 主机名校验，从而接受任意公共 CA 签发给任意域名的证书。处于网络路径上的攻击者可利用自有域名合法证书冒充 PostgreSQL 服务端，诱导客户端发起明文口令认证以窃取数据库凭据，并读取或篡改查询流量与返回结果。",
+      "remediation": "1. 将 github.com/jackc/pgx/v5 升级至 5.14.0 或更高版本（commit a36ab5c8e14b78c4b63a4c43a560de7733415504）：升级后在 sslmode=verify-ca 且未配置根证书时会同时校验服务端证书主机名，与 verify-full 行为一致；\n2. 升级前需评估兼容性：若现有连接的目标主机名与服务端证书不匹配，升级后连接将失败，须为对应服务显式配置服务端根证书。",
+      "mitigation": "暂无法升级时：\n1. 将连接配置中的 sslmode 从 verify-ca 修改为 verify-full，强制校验服务端证书主机名；\n2. 显式配置服务端根证书（通过 sslrootcert、PGSSLROOTCERT、~/.postgresql/root.crt 或 TLSConfig.RootCAs 指定），或显式指定 sslrootcert=system 触发 pgx 强制升级为 verify-full；\n3. 对 PostgreSQL 认证策略启用 require_auth=scram-sha-256 与 channel_binding=require，可阻断口令捕获但无法单独消除服务端冒充风险；\n4. 通过专线、VPN 或加密隧道保护应用与数据库之间的网络链路。",
+      "official_url": "https://github.com/jackc/pgx/security/advisories/GHSA-w722-7wvf-5whx",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160082",
+        "https://github.com/jackc/pgx/security/advisories/GHSA-w722-7wvf-5whx",
+        "https://github.com/jackc/pgx/commit/a36ab5c8e14b78c4b63a4c43a560de7733415504"
+      ],
+      "published_date": "2026-12-26",
+      "timeline": [
+        {
+          "event_date": "2026-12-25",
+          "event_type": "PUBLISHED",
+          "title": "jackc/pgx 发布安全通告 GHSA-w722-7wvf-5whx",
+          "detail": "披露 sslmode=verify-ca 在未配置根证书时跳过主机名校验的问题，并给出修复版本 5.14.0（commit a36ab5c8e14b78c4b63a4c43a560de7733415504）。",
+          "source_url": "https://github.com/jackc/pgx/security/advisories/GHSA-w722-7wvf-5whx"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2023-54430",
+      "title": "EventSource eventsource (>= 1.0.0, < 3.0.0) 构造函数 TLS 证书校验绕过漏洞",
+      "vendor": "EventSource",
+      "product": "eventsource",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "eventsource >= 1.0.0, < 3.0.0（修复于 3.0.0）",
+      "exploit_conditions": "1. 攻击者需处于客户端与 SSE 事件流服务端之间的网络路径，可冒充服务端出示任意证书或自签名证书；\n2. 客户端运行 Node.js 并使用 npm 包 eventsource 1.0.0 至 2.x 版本；\n3. 调用 new EventSource(url, eventSourceInitDict) 时传入了非空配置对象且未显式将 rejectUnauthorized 设为 true。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描 Node.js 项目 package.json、package-lock.json、yarn.lock 或 pnpm-lock.yaml，识别版本低于 3.0.0 的 eventsource 依赖，并检索代码中 new EventSource(..., {...}) 传入非空参数但未设置 rejectUnauthorized: true 的调用点；\n2. 互联网暴露面核查：排查通过公网 HTTPS 拉取服务端推送事件且在请求头中携带令牌、Cookie 或认证凭据的后端客户端与网关服务；\n3. 入侵日志与 IOC 排查：核查出向 TLS 连接异常、自签名或无效证书握手成功记录，以及认证令牌异常复用或服务端推送事件内容被篡改的审计日志。",
+      "summary": "EventSource npm 包 eventsource 1.0.0 至 2.x 版本（lib/eventsource.js 第 104 至 106 行）在构造函数中存在 TLS 证书校验绕过缺陷（CWE-295）。当调用方传入 eventSourceInitDict 对象但省略 rejectUnauthorized 字段时，表达式 !(eventSourceInitDict && !eventSourceInitDict.rejectUnauthorized) 会将 options.rejectUnauthorized 计算为 false，从而静默禁用 TLS 证书验证。处于网络路径上的攻击者可使用任意自签名证书冒充 SSE 服务端，窃取请求头中的认证凭据并向客户端注入伪造事件。",
+      "remediation": "1. 将 eventsource 升级至 v3.0.0 或更高版本（commit 372d387b0ca0046e798f272bbe8f42a002103c3a）；\n2. 注意 v3.0.0 包含破坏性变更：停止支持 Node.js 18 以下版本，改为命名导出，移除 UMD 构建包、init dict 中的 headers、内置 HTTP/HTTPS 代理及 https.* 选项，需改为传入自定义 fetch 实现以配置请求头、代理或自定义 TLS Agent。",
+      "mitigation": "暂无法升级至 v3.0.0 时：\n1. 在所有 new EventSource(url, eventSourceInitDict) 非空选项调用中显式设置 rejectUnauthorized: true，同时核查 eventSourceInitDict.https.rejectUnauthorized 未被设为 false；\n2. 避免在不可信网络链路上传输敏感请求头凭据，并确认运行环境未全局禁用 TLS 证书校验。",
+      "official_url": "https://github.com/EventSource/eventsource/releases/tag/v3.0.0",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2023-54430",
+        "https://github.com/EventSource/eventsource/issues/322",
+        "https://github.com/EventSource/eventsource/commit/372d387b0ca0046e798f272bbe8f42a002103c3a",
+        "https://github.com/EventSource/eventsource/releases/tag/v3.0.0",
+        "https://www.vulncheck.com/advisories/eventsource-1.0.0-before-3.0.0-improper-certificate-validation-via-eventsource-constructor"
+      ],
+      "published_date": "2026-12-26",
+      "timeline": [
+        {
+          "event_date": "2023-07-27",
+          "event_type": "DISCOVERED",
+          "title": "GitHub Issue #322 报告自签名证书未被拒绝问题",
+          "detail": "报告者在传入空对象 {} 给 EventSource 构造函数时发现自签名 TLS 证书校验被静默禁用。",
+          "source_url": "https://github.com/EventSource/eventsource/issues/322"
+        },
+        {
+          "event_date": "2024-12-07",
+          "event_type": "PATCH_RELEASED",
+          "title": "EventSource 发布 v3.0.0 修复 TLS 证书校验绕过",
+          "detail": "修复空选项禁用证书校验的缺陷（commit 372d387），v3 改为交由标准 fetch 实现处理 TLS 与代理选项。",
+          "source_url": "https://github.com/EventSource/eventsource/releases/tag/v3.0.0"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160189",
+      "title": "PruvaSoft Apinizer API GW (< 2027.01.02) 加密签名校验不当身份认证绕过漏洞",
+      "vendor": "PruvaSoft",
+      "product": "Apinizer API GW",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "NEW",
+      "affected_versions": "Apinizer API GW < 2027.01.02（修复于 2027.01.02）",
+      "exploit_conditions": "1. 目标环境部署 PruvaSoft Apinizer API GW 且版本低于 2027.01.02；\n2. 攻击者可通过网络访问网关受影响的加密签名校验接口或管理及内部集成端点，无需预置权限与用户交互。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点组织内所有 PruvaSoft Apinizer API GW 集群、管理控制台与 Worker 节点，核实当前运行版本号是否低于 2027.01.02；\n2. 互联网暴露面核查：检查防火墙、反向代理与负载均衡规则，确认网关管理界面及内部集成服务端口是否直接暴露在公网或不可信网段；\n3. 入侵日志与 IOC 排查：审计 Apinizer 访问日志与身份认证日志，重点排查未携带有效凭据或携带异常签名令牌却访问成功的高敏接口请求、未知管理操作及异常来源 IP。",
+      "summary": "PruvaSoft Apinizer API GW 2027.01.02 之前版本存在加密签名校验不当漏洞（CWE-347，TR-CERT 通告 TR-26-1820）。未认证的远程攻击者可通过网络利用该签名校验缺陷绕过身份认证机制，未授权访问受保护的 API 网关功能、管理接口或组件，造成高机密性与高完整性影响（CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N）。",
+      "remediation": "1. 将 PruvaSoft Apinizer API GW 管理与网关组件升级至官方安全版本 2027.01.02 或更高版本；\n2. 升级完成后核验所有节点版本一致性，并关注厂商针对 TR-26-1820 的后续安全公告（同期关联通报涉及 CVE-2026-160190、CVE-2026-160191）。",
+      "mitigation": "暂无法升级时：\n1. 立即限制 Apinizer 管理控制台、缓存及内部集成接口的外部网络访问，仅允许受信任的内网管理网段或 VPN 访问；\n2. 在前置 WAF 或反向代理层对异常签名请求与未授权管理路径实施访问控制与 IP 白名单；\n3. 对怀疑暴露于公网的实例开展密钥与凭据轮换，并加强认证失败与异常高权调用告警监控。",
+      "official_url": "https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1820",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160189",
+        "https://siberguvenlik.gov.tr/guvenlik-bildirimleri/detay/tr-26-1820"
+      ],
+      "published_date": "2026-12-26",
+      "timeline": []
+    },
+    {
+      "cve_id": "CVE-2026-160212",
+      "title": "MySqlConnector (>= 2.4.0, < 3.1.0) 延迟 TLS 证书校验认证中继漏洞",
+      "vendor": "mysql-net",
+      "product": "MySqlConnector",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "MySqlConnector >= 2.4.0, < 3.1.0（修复于 3.1.0；Unix socket 连接及 2.4.0 之前版本不受影响）",
+      "exploit_conditions": "1. 攻击者需处于客户端与 MySQL/MariaDB 服务端之间的网络路径，能够部署中间人 MySQL 代理；\n2. 客户端使用 MySqlConnector 2.4.0 至 3.0.0 通过网络连接，且配置 SslMode=VerifyCA 或 SslMode=VerifyFull；\n3. 客户端使用 mysql_native_password、服务端已缓存密码时的 caching_sha2_password、client_ed25519 或 parsec 认证方式。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描 .NET 项目 .csproj、Directory.Packages.props 与 packages.lock.json 中的 NuGet 包 MySqlConnector，确认是否存在 >= 2.4.0 且 < 3.1.0 的版本；\n2. 互联网暴露面核查：排查跨公网、容器覆盖网络或不可信内网以 TCP 方式连接数据库且使用 SslMode=VerifyCA 或 SslMode=VerifyFull 的应用配置，梳理其认证插件类型；\n3. 入侵日志与 IOC 排查：审计 MySQL/MariaDB 连接日志与客户端异常日志，重点关注来自非预期代理 IP 的成功认证会话，以及应用端频繁出现 SSL Authentication Error 但数据库侧存在持续活跃会话的异常模式。",
+      "summary": "MySqlConnector 2.4.0 至 3.0.0 在 ServerSession 中存在延迟 TLS 证书校验缺陷（GHSA-7mx5-fvfm-f6jj，CWE-294/CWE-295）。为兼容 MariaDB 零配置 TLS，即使配置了 SslMode=VerifyCA、VerifyFull 或指定了 SslCa，客户端仍会临时接受未通过校验的服务端证书，并在完成身份认证后才检查证书有效性。中间人攻击者可使用任意自签名证书与客户端完成 TLS 握手，转发真实服务端握手挑战并将客户端认证响应重放至真实数据库，从而在不获取明文密码的情况下冒用应用账号建立已认证会话。",
+      "remediation": "1. 将 NuGet 包 MySqlConnector 升级至 3.1.0 或更高版本（commit 87cb6480bf8f1e21fedfe24c5b699ddcb560cedd）：默认情况下在 SslMode=VerifyCA 或 VerifyFull 时，不受系统或 SslCa 信任的证书将在发送认证数据前直接中断 TLS 握手；\n2. 若业务确需兼容 MariaDB 零配置 TLS，需显式启用新参数 DeferCertificateValidation=true（不能与 SslCa 同时使用），但启用后认证中继风险仍可能存在，应谨慎评估。",
+      "mitigation": "暂无法升级时：\n1. 根据官方通告，除改用 Unix socket 连接外无其他有效应用层临时缓解方案；\n2. 在网络层通过专线、VPN、服务网格 mTLS 或防火墙策略隔离应用与数据库流量，防止中间人代理劫持连接。",
+      "official_url": "https://github.com/mysql-net/MySqlConnector/security/advisories/GHSA-7mx5-fvfm-f6jj",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160212",
+        "https://github.com/mysql-net/MySqlConnector/security/advisories/GHSA-7mx5-fvfm-f6jj",
+        "https://github.com/mysql-net/MySqlConnector/commit/87cb6480bf8f1e21fedfe24c5b699ddcb560cedd",
+        "https://github.com/mysql-net/MySqlConnector/releases/tag/3.1.0"
+      ],
+      "published_date": "2026-12-26",
+      "timeline": [
+        {
+          "event_date": "2026-12-25",
+          "event_type": "PATCH_RELEASED",
+          "title": "MySqlConnector 发布 3.1.0 与安全通告 GHSA-7mx5-fvfm-f6jj",
+          "detail": "修复 SslMode=VerifyCA/VerifyFull 延迟证书校验导致的认证中继缺陷，默认在握手阶段立即拒绝不受信任证书。",
+          "source_url": "https://github.com/mysql-net/MySqlConnector/releases/tag/3.1.0"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160417",
+      "title": "robrichards xmlseclibs (< 3.2.1 及 >= 4.0.0, < 5.0.3) 空 HMAC 密钥签名伪造漏洞",
+      "vendor": "robrichards",
+      "product": "xmlseclibs",
+      "severity": "CRITICAL",
+      "cvss": 9.1,
+      "attack_vector": "NETWORK",
+      "status": "PATCHED",
+      "affected_versions": "xmlseclibs < 3.2.1（修复于 3.2.1）\nxmlseclibs >= 4.0.0, < 5.0.3（修复于 5.0.3；4.x 用户需升级至 5.0.3）",
+      "exploit_conditions": "满足以下任一条件：\n1. 使用 xmlseclibs < 3.2.1，且 HMAC 密钥为空或未设置（默认即受影响；使用 XMLSecurityDSig::locateKey() 的应用即使不打算使用 HMAC 也可能受影响）；\n2. 使用 xmlseclibs 4.0.0 至 4.0.2，且应用的 HMAC 密钥为空字符串（未设置密钥会被拒绝）；\n3. 使用 xmlseclibs 5.0.0 至 5.0.2，且应用的 HMAC 密钥为空，同时通过 enableLegacyMode() 或 $allowedSignatureAlgorithms 启用了 HMAC-SHA1，或直接调用了 XMLSecurityKey::verifySignature()。始终加载非空密钥、证书或公钥的应用不受影响。",
+      "detection_and_hunting": "1. 受影响资产排查：扫描 PHP 项目 composer.json 与 composer.lock 中的 robrichards/xmlseclibs 版本，定位低于 3.2.1 或位于 4.0.0 至 5.0.2 之间的实例，并排查代码中 XMLSecurityDSig::locateKey()、enableLegacyMode()、$allowedSignatureAlgorithms 与 verifySignature() 的调用逻辑；\n2. 互联网暴露面核查：重点核查对外提供 SAML SSO、联合身份认证或 XML 报文签名验证功能的门户、API 网关与第三方身份集成服务；\n3. 入侵日志与 IOC 排查：审计 SAML 断言与 XML 验签日志，排查签名算法意外出现 HMAC-SHA1、异常空密钥配置加载记录，以及伪造身份断言导致的非预期账户登录与越权操作事件。",
+      "summary": "robrichards xmlseclibs 存在签名验证缺陷（GHSA-mwcm-wf7h-hmgq，CWE-347）。XMLSecurityKey::verifySignature() 未拒绝空或未设置的 HMAC-SHA1 密钥，导致验签逻辑直接以公开可知的空密钥计算 HMAC。未认证攻击者可伪造任意 XML 内容（例如 SAML 身份断言）并使用空密钥生成有效签名，在受影响应用中通过签名校验。",
+      "remediation": "1. 3.x 分支用户：将 robrichards/xmlseclibs 升级至 3.2.1 或更高版本（commit 934815b396a146a0cb36e26449914dbd9f5484fa），升级后使用未设置或空 HMAC 密钥验签将返回 false，签名将抛出异常；\n2. 4.x 与 5.x 分支用户：将 robrichards/xmlseclibs 升级至 5.0.3 或更高版本（commit 2a3e7c60badbbee3094d5cd46ac600afe128e4d8；4.x 无独立补丁版），升级后即使启用 legacy mode，使用空 HMAC 密钥签名或验签均将抛出异常；\n3. 升级至 5.0.3 前需注意兼容性变更：loadKey() 将拒绝 ASN.1 整数超过 16384 位、组合整数与 OID 超过 16384 字节或分段 BIT/OCTET STRING 超过 2048 字节的密钥与证书。",
+      "mitigation": "暂无法升级时：\n1. 在调用验签前强制校验密钥已正确加载且为非空值；\n2. 避免使用 XMLSecurityDSig::locateKey() 自动推断算法，改用显式固定的预期签名算法初始化密钥对象；\n3. 在 5.x 分支上保持 HMAC-SHA1 处于禁用状态（勿通过 enableLegacyMode() 或 $allowedSignatureAlgorithms 启用）；\n4. 严格校验 verify() 返回值（在 3.x 分支中 HMAC 验签可能返回 true 而非整数 1，需防止弱类型比较绕过）。",
+      "official_url": "https://github.com/robrichards/xmlseclibs/security/advisories/GHSA-mwcm-wf7h-hmgq",
+      "references": [
+        "https://www.cve.org/CVERecord?id=CVE-2026-160417",
+        "https://github.com/robrichards/xmlseclibs/security/advisories/GHSA-mwcm-wf7h-hmgq",
+        "https://github.com/robrichards/xmlseclibs/commit/934815b396a146a0cb36e26449914dbd9f5484fa",
+        "https://github.com/robrichards/xmlseclibs/commit/2a3e7c60badbbee3094d5cd46ac600afe128e4d8",
+        "https://github.com/robrichards/xmlseclibs/releases/tag/3.2.1",
+        "https://github.com/robrichards/xmlseclibs/releases/tag/5.0.3"
+      ],
+      "published_date": "2026-12-26",
+      "timeline": [
+        {
+          "event_date": "2026-12-26",
+          "event_type": "PATCH_RELEASED",
+          "title": "xmlseclibs 发布 3.2.1 与 5.0.3 及安全通告 GHSA-mwcm-wf7h-hmgq",
+          "detail": "修复 XMLSecurityKey::verifySignature() 接受空或未设置 HMAC-SHA1 密钥的问题，4.x 用户需升级至 5.0.3。",
+          "source_url": "https://github.com/robrichards/xmlseclibs/security/advisories/GHSA-mwcm-wf7h-hmgq"
+        }
+      ]
+    }
+  ]
+}

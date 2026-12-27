@@ -1,49 +1,59 @@
-🛡️ *漏洞情报日报 (2026-12-26)*
-新增: 20 | 进展更新: 23
+🛡️ *漏洞情报日报 (2026-12-27)*
+新增: 28 | 进展更新: 25
 
 *🆕 新增收录*
-• `CVE-2026-108172` (CVSS 9.6) CVE-2026-108172 (NVD Disclosure)
-• `CVE-2026-110355` (CVSS 9.2) CVE-2026-110355 (NVD Disclosure)
-• `CVE-2026-112890` (CVSS 9.3) CVE-2026-112890 (License Management Service)
-• `CVE-2026-136916` (CVSS 8.6 [公开PoC]) HortusFox before 6.5 Password Reset Poisoning via Host Header
-• `CVE-2026-143802` (CVSS 9.3) Vestel Smart Life API: Authorization Bypass Through User-Writable Cognito Attribute (custom:record_id)
-• `CVE-2026-150061` (CVSS 9.1) CVE-2026-150061 (NVD Disclosure)
-• `CVE-2026-150062` (CVSS 9.8) CVE-2026-150062 (NVD Disclosure)
-• `CVE-2026-159700` (CVSS 9.3) TastyIgniter Core 4.0.0 before 4.6.5 Stored XSS via Admin Table Widget
-• `CVE-2026-40035` (CVSS 9.3 [公开PoC]) Unfurl - Werkzeug Debugger Exposure via String Config Parsing
-• `CVE-2026-65604` (CVSS 8.8 [公开PoC]) Skipper before 0.27.35 Incomplete Fix for CVE-2026-50197 Policy Bypass
-• `CVE-2026-72748` (CVSS 9.1 [公开PoC]) AVideo Unauthenticated Arbitrary File Write via aVideoEncoderChunk.json.php
-• `CVE-2026-82644` (CVSS 8.7 [公开PoC]) WWBN AVideo Brute-force Rate Limiting Bypass via Missing User-Agent
-• `CVE-2026-82645` (CVSS 9.2 [公开PoC]) AVideo Unauthenticated Stream Credential Disclosure via Forgeable Token
-• `CVE-2026-88937` (CVSS 8.8 [公开PoC]) knowns through 0.37.8 Path Traversal via Template Engine
-• `CVE-2026-91965` (CVSS 8.7 [公开PoC]) WWBN AVideo before 29.1.0 Broken Access Control via Live Endpoints
-• `CVE-2026-92578` (CVSS 9.2 [公开PoC]) WWBN AVideo before 29.1.0 Authentication Bypass via Stored Password Hash
-• `CVE-2026-92580` (CVSS 8.8 [公开PoC]) AVideo before 29.1.0 CloneSite Stored Shell Injection via SSH Password CSRF
-• `CVE-2026-101107` (CVSS 8.8 [公开PoC]) CVE-2026-101107 (GitHub 公开 PoC)
-• `CVE-2026-143951` (CVSS 8.8 [公开PoC]) CVE-2026-143951 (GitHub 公开 PoC)
-• `GHSA-PPCF-545X-Q33P` (CVSS 9.8 [公开PoC]) Adminer (<= 6.3.3) PDO PostgreSQL 空字节截断预认证远程代码执行漏洞（公开 PoC）
+• `CVE-2023-54430` (CVSS 9.1) eventsource 1.0.0 before 3.0.0 Improper Certificate Validation via EventSource Constructor
+• `CVE-2026-105084` (CVSS 9.1) CVE-2026-105084 (NVD Disclosure)
+• `CVE-2026-146900` (CVSS 9.9) CVE-2026-146900 (NVD Disclosure)
+• `CVE-2026-149967` (CVSS 9.6 [公开PoC]) Pangolin before 1.27.0 Incorrect Authorization via Cross-Organization Target Site Binding
+• `CVE-2026-156691` (CVSS 9.2) Joomla Extension - joomsky.com - Unauthenticated SQL injection in custom job field filters on PHP below 8.1 in JS Jobs extension 1.0.0-1.5.9
+• `CVE-2026-156692` (CVSS 9.3) Joomla Extension - stackideas.com - Unauthenticated SQL injection in comment loading in EasyDiscuss extension 1.0.0-5.0.20
+• `CVE-2026-160082` (CVSS 9.1) jackc pgx 5.0.0 before 5.14.0 Improper Certificate Host Validation via sslmode=verify-ca
+• `CVE-2026-160086` (CVSS 9.3) authentik before 2026.5.9 and 2026.8.7 Authentication Bypass via Nginx Forward-Auth Path Normalization
+• `CVE-2026-160087` (CVSS 9.4) authentik before 2026.5.9 and 2026.8.7 Authentication Bypass via Federated JWT Username Matching
+• `CVE-2026-160088` (CVSS 9.2) Teable before 2026-11-26T23-38-15Z.4093 Account Takeover via Apple Sign-In Callback
+• `CVE-2026-160090` (CVSS 9.4) OCO-Server before 1.3.0 Incorrect Authorization via createDeploymentRule and editDeploymentRule
+• `CVE-2026-160093` (CVSS 9.3) OpenSign before 3.3.1 Account Takeover via Client-Writable defaultdata_Otp Codes
+• `CVE-2026-160131` (CVSS 9.8 [公开PoC]) @smenikdov/libreoffice-convert before 1.0.6 OS Command Injection via convertWordFiles
+• `CVE-2026-160189` (CVSS 9.1) Improper Authentication in Apinizer API Gateway
+• `CVE-2026-160190` (CVSS 9.4) Missing Authentication for Critical Functions in Apinizer API Gateway Cache Module
+• `CVE-2026-160191` (CVSS 9.8) Use of Hard-coded Cryptographic Keys in Apinizer API Gateway Manager
+• `CVE-2026-160203` (CVSS 8.8 [公开PoC]) Project Zomboid before Build 42.23 Lua Sandbox Escape via saveSpawnPointsFile
+• `CVE-2026-160204` (CVSS 8.5 [公开PoC]) Muse Group MuseHub before 3.4.0 (2335) Privilege Escalation via MuseHubUpdaterService Pipe
+• `CVE-2026-160205` (CVSS 9.8) dots.ocr through commit 36d7248 Code Injection via Batch Demo Script Panel
+• `CVE-2026-160212` (CVSS 9.1) MySqlConnector 2.4.0 before 3.1.0 Authentication Relay via Deferred TLS Validation
+• `CVE-2026-160222` (CVSS 9.8) Kotori through 0.29.1 Unauthenticated RCE via HTTP Export API from/to Parameters
+• `CVE-2026-160227` (CVSS 9.8) PGYER CodeFever before commit 21078db Account Takeover via resetPassword Brute Force
+• `CVE-2026-160235` (CVSS 9.8) Ycode 1.8.0 before 1.43.0 Authentication Bypass via Builder API Proxy
+• `CVE-2026-160414` (CVSS 9.3) OpenSign through 3.3.3 Account Takeover via Email Address Default Password
+• `CVE-2026-160415` (CVSS 9.8) Volumio before 4.264 Unauthenticated OS Command Injection via Socket.IO callMethod
+• `CVE-2026-160417` (CVSS 9.1) xmlseclibs before 3.2.1 and 4.0.0 before 5.0.3 Signature Forgery via Empty HMAC Key
+• `CVE-2026-103052` (CVSS 9.8) CVE-2026-103052 (NVD Disclosure)
+• `CVE-2026-159651` (CVSS 7.0) Debian / Ubuntu 26.10 / Kali Linux anacron 供应链本地 Root 后门（CWE-506）
 
 *🔄 已有漏洞新进展*
-• `CVE-2026-113346`: CVE.org (CNA) 公开披露（CVSS 9.3）
-• `CVE-2026-154719`: CVE.org (CNA) 公开披露（CVSS 9.8）
-• `CVE-2026-154723`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
-• `CVE-2026-154822`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
-• `CVE-2026-154827`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
-• `CVE-2026-154832`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
-• `CVE-2026-155165`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
-• `CVE-2026-155357`: CVE.org (CNA) 公开披露（CVSS 8.6 · 含 Exploit 标记）
-• `CVE-2026-155365`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
-• `CVE-2026-159629`: CVE.org (CNA) 公开披露（CVSS 9.1）
-• `CVE-2026-159640`: CVE.org (CNA) 公开披露（CVSS 9.9）
-• `CVE-2026-93417`: CVE.org (CNA) 公开披露（CVSS 9.0 · 含 Exploit 标记）
-• `CVE-2026-154786`: NVD 公开披露（CVSS 9.6）
-• `CVE-2026-159194`: NVD 公开披露（CVSS 9.9）
-• `CVE-2020-37295`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-128955`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-145930`: GitHub 出现公开 PoC 利用代码
-• `CVE-2026-139968`: 状态变更: NEW → EXPLOITED；Six Apart 与 JVN 确认 CVE-2026-139968 已遭在野利用
-• `CVE-2026-143951`: Freedesktop 发布 dbus 1.16.6 安全更新；Red Hat (CNA) 公开披露（CVSS 8.8）
-• `CVE-2026-108172`: 状态变更: NEW → POC_PUBLIC；Docusnap 发布安全修复版本 15.0.528.26302；RedTeam Pentesting 公开安全通告与 PoC（RT-SA-2026-002）
-• `CVE-2026-143802`: 出现公开 PoC / Exploit；状态变更: NEW → PATCHED
-• `CVE-2026-159700`: 出现公开 PoC / Exploit；TastyIgniter 发布 4.6.5 安全版本与 GHSA 通告
-• `CVE-2026-110355`: 状态变更: NEW → POC_PUBLIC；RCE Security 公开安全通告与 PoC
+• `CVE-2024-37152`: EPSS 利用概率上升: 0.20 → 0.80
+• `CVE-2026-159640`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-159629`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-113346`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-143802`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-159700`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-108172`: NVD 公开披露（CVSS 9.6）
+• `CVE-2026-132566`: 状态变更: PATCHED → POC_PUBLIC；GitHub 出现公开 PoC 利用代码
+• `CVE-2026-145930`: Microsoft MSRC 发布/修订通告（CVSS 7.8）
+• `CVE-2026-157312`: GitHub 出现公开 PoC 利用代码
+• `CVE-2026-145989`: Microsoft MSRC 发布/修订通告（CVSS 9.1）
+• `GHSA-PPCF-545X-Q33P`: 官方 Docker Hub 镜像已更新至 6.3.4
+• `CVE-2026-132566`: 公开 DoS PoC 仓库核实（Dannners/CVE-2026-132566_POC）
+• `CVE-2026-160191`: 状态变更: NEW → PATCHED
+• `CVE-2026-160222`: 出现公开 PoC / Exploit
+• `CVE-2026-160090`: 出现公开 PoC / Exploit
+• `CVE-2026-160190`: 状态变更: NEW → PATCHED
+• `CVE-2026-156692`: 状态变更: NEW → PATCHED；StackIdeas 发布 EasyDiscuss 5.0.19 安全更新；StackIdeas 发布 EasyDiscuss 5.0.21 关键安全更新
+• `CVE-2026-160088`: Teable 发布安全版本 release.2026-11-26T23-38-15Z.4093
+• `CVE-2026-156691`: 状态变更: NEW → PATCHED；Joomsky 发布 JS Jobs 1.6.0
+• `CVE-2026-105084`: 状态变更: NEW → PATCHED；translate5 7.40.6 禁用废弃 Worker API 端点；translate5 7.41.1 彻底移除废弃 Worker API 端点
+• `CVE-2026-160082`: jackc/pgx 发布安全通告 GHSA-w722-7wvf-5whx
+• `CVE-2023-54430`: GitHub Issue #322 报告自签名证书未被拒绝问题；EventSource 发布 v3.0.0 修复 TLS 证书校验绕过
+• `CVE-2026-160212`: MySqlConnector 发布 3.1.0 与安全通告 GHSA-7mx5-fvfm-f6jj
+• `CVE-2026-160417`: xmlseclibs 发布 3.2.1 与 5.0.3 及安全通告 GHSA-mwcm-wf7h-hmgq
