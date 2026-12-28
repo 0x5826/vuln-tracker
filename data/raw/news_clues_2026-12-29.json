@@ -1,0 +1,170 @@
+{
+  "generated_at": "2026-12-29T07:03:59+08:00",
+  "window_days": 3,
+  "sources": [
+    "The Hacker News"
+  ],
+  "count": 12,
+  "items": [
+    {
+      "source": "The Hacker News",
+      "title": "⚡ Recap: iPhone 0-Day, Halo2Shell, Uncensored AI Models, W3C Breach, Coinbase Hack and More",
+      "url": "https://thehackernews.com/2026/12/recap-iphone-0-day-halo2shell.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 22:30:39 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "0-day"
+      ],
+      "summary_excerpt": "Cover up the first half of a few stories this week and try to guess how the attackers got in.\nSomeone's been digging through the board's emails for bank details. Would you have guessed a bug in the tool that checks the code on web pages? Or that a break-in that reached customers' databases started with a tool developers use to keep an eye on software builds?\nIt works the other way around, too."
+    },
+    {
+      "source": "The Hacker News",
+      "title": "React2Shell Attacker Steals LiteLLM Master Key, Creates Virtual Key With $1 Million Budget",
+      "url": "https://thehackernews.com/2026/12/react2shell-attacker-steals-litellm.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 21:57:40 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a cybersecurity campaign in which an unknown threat actor has been observed attempting to target artificial intelligence (AI) infrastructure with an aim to steal credentials and compromise cloud accounts.\nThe activity, detailed by Broadcom's cybersecurity division, took place between October 10 and 16, 2026. It involved a single IP address (\""
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Backdoor 9 AdalFlow Releases on PyPI With Stealer That Can Survive Uninstallation",
+      "url": "https://thehackernews.com/2026/12/nine-backdoored-adalflow-releases-on.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 21:39:24 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Unknown threat actors managed to push nine malicious versions of a Python library named adalflow over a span of two hours to push a credential stealer, according to findings from StepSecurity.\nThe incident, which took place on December 24, 2026, involved backdoored versions 1.1.5 to 1.1.13 that run a credential stealer targeting artificial intelligence (AI) API keys, cloud credentials, SSH"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "CryRaster Hides 64 MB Windows Installer for CryBound RAT in npm Package's SVG Logo",
+      "url": "https://thehackernews.com/2026/12/cryraster-hides-64-mb-windows-installer.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 21:34:50 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a sophisticated malware campaign dubbed CryRaster that employs three seemingly harmless npm packages to distribute a Windows remote access trojan (RAT).\nThe malware kit, according to SafeDep, is split across the three packages so that no single package detonates the attack. The packages in question, which have been taken down from npm, are"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Google Bans Use of Gemini to Crack Encryption Following OpenAI and Anthropic",
+      "url": "https://thehackernews.com/2026/12/google-bans-use-of-gemini-to-crack.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 21:17:05 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Google on Sunday said it has started rolling out safeguards into its latest Gemini artificial intelligence (AI) models to prevent them from being used to crack widely-used cryptographic schemes, following similar moves by Anthropic and OpenAI.\nTo that end, the company has updated its Generative AI Prohibited Use Policy to explicitly prohibit the use of its models to break or reduce the security"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Critical Cacti Flaw Lets Attackers Create Admin Accounts Without Logging In on Some Nginx Setups",
+      "url": "https://thehackernews.com/2026/12/critical-cacti-flaw-lets-attackers.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 11:16:55 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "A critical flaw in the Cacti network monitoring tool lets someone with no login create a permanent administrator account, a researcher has found. The bypass works only where nginx hands requests to PHP-FPM without first checking that the requested file exists.\nThe advisory, published yesterday on the Cacti project's GitHub page, lists versions 1.2.0 through 1.2.31 as affected, scores the flaw"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Intruder Breached Mistral AI's Vibe Sandboxes, Exposure of Customer Code and Secrets Unresolved",
+      "url": "https://thehackernews.com/2026/12/intruder-breached-mistral-ais-vibe.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 10:04:56 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "An unidentified intruder accessed a limited number of Vibe sandboxes in early November, the French company Mistral AI told affected customers in an email last week.\nThe sandboxes are temporary cloud workspaces where its Vibe assistant runs coding and office tasks. Depending on the task, an affected sandbox may have held a customer's source code from GitHub repositories, files uploaded to Vibe,"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Critical Apache ActiveMQ Flaw Allows Unauthenticated RCE on Brokers with WebSockets Enabled",
+      "url": "https://thehackernews.com/2026/12/critical-apache-activemq-flaw-allows.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 09:46:20 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "rce",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "A critical flaw in the Apache ActiveMQ Classic message broker can allow an attacker to run code without logging in on any installation that keeps a WebSocket connector enabled and reachable.\nThe fixed releases, 5.19.13 and 6.4.1, were already out when Apache disclosed the flaw over the weekend, alongside 11 advisories for Apache Airflow provider packages.\nThe vulnerability, tracked as"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Halo Takes Its Entire Hosted PSA Platform Offline After a No-Login Exploit for HaloPSA Goes Public",
+      "url": "https://thehackernews.com/2026/12/halo-takes-its-entire-hosted-psa.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 09:19:24 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit"
+      ],
+      "summary_excerpt": "Attackers can run code on HaloPSA servers without signing in by using an exploit chain published yesterday that includes working proof-of-concept code, according to the researcher who developed it and the security companies that reviewed his code.\nHaloPSA is a platform that managed service providers (MSPs) and IT teams use to manage support tickets, billing, and client work, and its servers can"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Vim Flaw Can Run Commands When Users Open a Text File Despite Strict Modeline Checks",
+      "url": "https://thehackernews.com/2026/12/vim-flaw-can-run-commands-when-users.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 08:34:29 +0530",
+      "cve_ids": [
+        "CVE-2026-160591"
+      ],
+      "already_tracked_cves": [],
+      "untracked_cves": [
+        "CVE-2026-160591"
+      ],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "Opening a specially crafted text file in a vulnerable version of terminal Vim can run operating system commands with the privileges of the person who opened it, the Vim project warned yesterday.\nThe editor's strict modeline setting, which limits what a file is allowed to change, does not prevent it. Patch 9.2.1608 fixes the flaw.\nThe flaw, tracked as CVE-2026-160591 and rated 8.5 (High) on the"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Nexi Breach Exposes Card Data From About 42,000 Transactions, Including Some CVVs",
+      "url": "https://thehackernews.com/2026/12/nexi-breach-exposes-card-data-from.html",
+      "published_date": "2026-12-26",
+      "published_at": "Sat, 26 Dec 2026 14:17:44 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Italian payments group Nexi has disclosed that it detected unauthorized access to its systems, allowing the attackers to harvest sensitive payment transaction data from a \"limited number\" of customers.\nThe incident, which it detected on December 10, 2026, allowed unknown attackers to steal certain payment transaction data, including card details.\nIn a small number of cases, the breach also led"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "WebRTC Skimmer May Have Stolen 32,000+ Supré Customers’ Credit Card Data",
+      "url": "https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html",
+      "published_date": "2026-12-26",
+      "published_at": "Sat, 26 Dec 2026 12:16:11 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Australian fashion retailer Supré has disclosed that more than 32,000 customers may have had their credit card information stolen by threat actors as part of a skimming attack that recently came to light.\nAccording to ABC News, the skimmer was present on the retailer's checkout page from November 10 until December 24, 2026. In a statement shared with Australia's public broadcaster, a"
+    }
+  ]
+}
