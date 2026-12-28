@@ -1,0 +1,425 @@
+{
+  "vulnerabilities": [
+    {
+      "cve_id": "GHSA-G58Q-JVWR-X3PG",
+      "title": "Adminer (>= 4.8.1, <= 6.3.3) MySQL/MariaDB 导入 SQL 注入漏洞（公开 PoC）",
+      "vendor": "vrana",
+      "product": "Adminer",
+      "severity": "HIGH",
+      "cvss": 8.0,
+      "attack_vector": "NETWORK",
+      "status": "POC_PUBLIC",
+      "is_kev": false,
+      "poc_available": true,
+      "force_include": true,
+      "affected_versions": "Adminer >= 4.8.1, <= 6.3.3（修复于 6.3.4；覆盖 MySQL 与 MariaDB 导入路径）",
+      "cpe_purl": "pkg:composer/vrana/adminer",
+      "exploit_conditions": "1. 攻击者在受管 MySQL 或 MariaDB 数据库中具备创建表（CREATE）及写入行数据（INSERT）的权限；\n2. 管理员使用 Adminer >= 4.8.1, <= 6.3.3 导出该数据库并在开启默认“遇错停止（Stop on error）”的情况下重新导入转储文件（若由 mysqldump 或 mariadb-dump 生成转储，行内容需先执行 UNLOCK TABLES）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点全部独立 PHP 文件、Composer 包（vrana/adminer）及容器镜像部署的 Adminer 实例，确认版本是否处于 4.8.1 至 6.3.3 之间；\n2. 互联网暴露面核查：核查用于 DBA 或运维后台的 Adminer 实例是否承载多租户或低权限数据库用户的业务库导入任务；\n3. 入侵日志与 IOC 排查：审计 MySQL/MariaDB 审计日志与权限表（mysql.user 等），排查在管理员通过 Adminer 执行导入操作前后是否出现非预期的高权限账号创建、授权变更或异常 SQL 语句执行，并检索转储 SQL 文件中反引号结尾含反斜杠（如 `x\\`）或含 */ 的异常表名。",
+      "summary": "Adminer 4.8.1 至 6.3.3 版本在解析并切分 MySQL/MariaDB 导入 SQL 文件时（adminer/sql.inc.php），未正确处理反引号标识符中按普通字符解析的反斜杠（\\）以及 /*! ... */ 条件注释中嵌入表名的 */ 闭合标记，且在 multi_query() 后续分片出错退出循环后未检查 connection()->error，导致“Stop on error”未能及时阻断。具备建表和插入权限的数据库用户可构造特殊表名与行文本，诱使管理员通过 Adminer 导出并重导入转储文件时，将表行文本作为管理员权限的任意 SQL 语句执行（CVSS 8.0，官方安全通告含可复现 PoC，已在 6.3.4 修复）。",
+      "remediation": "将所有独立 PHP 部署、Composer 依赖（vrana/adminer）及容器镜像中的 Adminer 升级至 6.3.4 及以上安全版本（提交 74e5d5c0 已修复 MySQL/MariaDB 查询切分解析与后续语句错误检查逻辑）。",
+      "mitigation": "暂无法升级至 6.3.4 时：\n1. 避免使用受影响版本 Adminer 对包含不可信低权限用户建表/写数据的数据库执行导出或导入操作；\n2. 改用官方命令行工具 mysqldump 或 mariadb-dump 进行备份，并通过原生 mysql / mariadb 客户端执行还原。",
+      "official_url": "https://github.com/vrana/adminer/security/advisories/GHSA-g58q-jvwr-x3pg",
+      "references": [
+        "https://github.com/vrana/adminer/security/advisories/GHSA-g58q-jvwr-x3pg",
+        "https://github.com/vrana/adminer/releases/tag/v6.3.4",
+        "https://github.com/vrana/adminer/commit/74e5d5c033a0686510ad4dd8e8b6ce55f8a239a9",
+        "https://thehackernews.com/2026/12/adminer-fixes-critical-pre-auth-rce.html"
+      ],
+      "published_date": "2026-12-25",
+      "timeline": [
+        {
+          "event_date": "2026-12-25",
+          "event_type": "PATCH_RELEASED",
+          "title": "Adminer 发布 6.3.4 修复 MySQL/MariaDB 导入 SQL 注入漏洞（GHSA-g58q-jvwr-x3pg）",
+          "detail": "维护者发布 6.3.4（提交 74e5d5c0）修正 adminer/sql.inc.php 中的反引号转义与条件注释边界解析缺陷，并同步在 GHSA-g58q-jvwr-x3pg 中披露技术细节与复现 PoC。",
+          "source_url": "https://github.com/vrana/adminer/security/advisories/GHSA-g58q-jvwr-x3pg"
+        }
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160196",
+      "title": "OrchestratorInc agent-orchestrator (<= 0.14.5) Terminal Mux WebSocket 授权缺失与会话劫持漏洞",
+      "vendor": "OrchestratorInc",
+      "product": "agent-orchestrator",
+      "affected_versions": "agent-orchestrator <= 0.14.5（修复于 0.14.6）",
+      "summary": "OrchestratorInc agent-orchestrator 0.14.5 及更早版本（已确认包含 0.13.7 及 0.14.0–0.14.5）在 Terminal Mux WebSocket（/mux）处理函数 terminalMuxHandler（位于 backend/internal/httpd/terminal_mux.go）中存在跨源校验与会话授权缺失（CWE-346/CWE-862）。GET /mux 使用 websocket.AcceptOptions{InsecureSkipVerify: true} 禁用同源校验，CORS 中间件又放行 *.localhost 预览源，且 internal/terminal/manager.go 的 msgOpen 与 msgData 处理逻辑直接信任客户端传入的可预测终端 ID（格式为 <projectID>-<counter> 或 standalone-<N>）而未绑定创建连接。恶意预览页面或受控本地脚本可连接 /mux 窃听实时代理终端输出（源码、凭据与密钥），并注入按键劫持现有代理会话 PTY 以执行用户权限命令。官方已在 0.14.6（PR #7105，commit b087ce794d2eb21d4868cb07a9e57feb24887454）通过 terminalMuxRequestAllowed 强制校验精确渲染器 Origin 及认证上下文。",
+      "exploit_conditions": "1. 目标运行 OrchestratorInc agent-orchestrator 0.14.5 或更早版本；\n2. 攻击者可访问目标守护进程监听端口（如通过本地同机环境、工作区 *.localhost 预览源恶意 JavaScript，或被反向代理/端口转发暴露至网络）；\n3. 目标存在活跃或可预测 ID 的代理终端会话（如 <projectID>-<counter> 或 standalone-<N>）。",
+      "detection_and_hunting": "1. 受影响资产排查：核查开发机、工作站及服务器中安装的 agent-orchestrator 桌面端与 Go 守护进程版本是否 <= 0.14.5，检查 backend/internal/httpd/terminal_mux.go 是否包含 terminalMuxRequestAllowed 校验及 commit b087ce794d2eb21d4868cb07a9e57feb24887454 补丁；\n2. 互联网暴露面核查：排查宿主机的 agent-orchestrator 守护进程监听端口（默认仅绑定 loopback，但需核查是否存在反向代理、SSH 转发或公网端口映射暴露 /mux 路由），以及本地浏览器是否加载不可信预览域名（*.localhost）；\n3. 入侵日志与 IOC 排查：审计守护进程日志中来自非渲染器 Origin、预览主机或未知客户端对 GET /mux 的 101 Switching Protocols 升级记录，排查终端会话中异常的 Ctrl+C 中断、非预期命令批准及未知子进程执行痕迹。",
+      "remediation": "立即将 OrchestratorInc agent-orchestrator 升级至 0.14.6 或更高版本（对应修复 PR #7105 及 commit b087ce794d2eb21d4868cb07a9e57feb24887454），使 /mux 拒绝预览域名及未授权 Origin 的 WebSocket 升级请求。",
+      "mitigation": "暂无法升级时：\n1. 严格确保 agent-orchestrator 后端守护进程仅监听 127.0.0.1 回环地址，严禁通过反向代理或端口转发向局域网/公网暴露 /mux 端点；\n2. 在工作区预览服务中避免打开不受信任的第三方网页或预览构建产物，必要时在反向代理层拦截 Origin 为 *.localhost 或携带预览子域名的 /mux WebSocket 升级请求。",
+      "references": [
+        "https://github.com/OrchestratorInc/agent-orchestrator/commit/b087ce794d2eb21d4868cb07a9e57feb24887454",
+        "https://github.com/OrchestratorInc/agent-orchestrator/releases/tag/v0.14.6"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160184",
+      "title": "HestiaCP (<= 1.10.5) v-delete-user-ssh-key 参数 keyid 操作系统命令注入漏洞",
+      "vendor": "HestiaCP",
+      "product": "HestiaCP",
+      "affected_versions": "HestiaCP <= 1.10.5（1.10.0–1.10.5，修复于 1.10.6）",
+      "summary": "HestiaCP 1.10.5 及更早版本（GHSA-54r9-vp89-25w2）在 SSH 密钥删除脚本 bin/v-delete-user-ssh-key 中存在操作系统命令注入漏洞（CWE-78/CWE-20）。Web 界面 web/delete/key/index.php 将用户可控的 $_GET[\"key\"] 传参至 v-delete-user-ssh-key 的第 2 个位置参数 keyid，脚本内部校验函数 is_no_new_line_format 误校验了未定义变量 $key_id 而非 $keyid，随后直接将 $keyid 拼接进 sed -i \"/${keyid}/d\" \"$AUTHKEY_FILE\"。由于 hestiaweb 通过 sudo NOPASSWD 以 root 权限执行 /usr/local/hestia/bin/*，已认证的低权限非管理员面板用户可利用 GNU sed 的 e 命令（如构造 .*/e <command>;#）通过 GET /delete/key/?key=... 实现 root 权限远程代码执行。官方已在 1.10.6（PR #5743，commit e351af96c90fb489a790263ead3a045779cae0fe）改用 awk 精确比对替代 sed。",
+      "exploit_conditions": "1. 目标运行 HestiaCP 1.10.5 或更早版本；\n2. 攻击者持有任意已认证面板账号（低权限普通用户即可）及有效会话 Cookie（HESTIASID）与 CSRF token；\n3. 面板管理端口（默认 8083）对攻击者网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：检查主机 /usr/local/hestia/conf/hestia.conf 中的 VERSION 字段或面板版本是否 <= 1.10.5，并核查 /usr/local/hestia/bin/v-delete-user-ssh-key 是否仍包含 sed -i \"/${keyid}/d\" 调用；\n2. 互联网暴露面核查：排查公网或内网暴露 HestiaCP 管理端口（默认 8083/TCP）的资产，核对是否启用了访问来源 IP 白名单、VPN 或 WAF；\n3. 入侵日志与 IOC 排查：检索 /var/log/hestia/nginx-access.log 与系统审计日志中对 /delete/key/ 的 GET 请求，重点排查 key 参数包含 /e、分号、反引号、$() 或 oastify.com 等外带域名的请求；同步核查 /etc/shadow、/root/.ssh/authorized_keys 及 /usr/local/hestia/data/users/*/user.conf 是否被异常读取或篡改。",
+      "remediation": "立即将 HestiaCP 升级至 1.10.6 或更高版本（官方修复 PR #5743 / commit e351af96c90fb489a790263ead3a045779cae0fe 已修正变量名校验并使用 awk 替换 sed）。",
+      "mitigation": "暂无法立即升级时：\n1. 参照官方 commit e351af96c90fb489a790263ead3a045779cae0fe 手工修补 /usr/local/hestia/bin/v-delete-user-ssh-key，将 is_no_new_line_format 参数修正为 \"$keyid\" 并移除 sed -i 拼接；\n2. 通过防火墙或反向代理限制 8083 管理端口仅允许可信运维 IP 访问，并在 WAF 拦截包含 /e、$(、; 等特殊字符的 /delete/key/ 请求。"
+    },
+    {
+      "cve_id": "CVE-2026-160185",
+      "title": "HestiaCP (<= 1.10.5) v-change-web-domain-ftp-path 参数 ftp_path 命令注入漏洞",
+      "vendor": "HestiaCP",
+      "product": "HestiaCP",
+      "affected_versions": "HestiaCP <= 1.10.5（1.10.0–1.10.5，修复于 1.10.6）",
+      "summary": "HestiaCP 1.10.5 及更早版本（GHSA-jhgf-cvhh-vr4x）在 Web 域名 FTP 路径修改脚本 bin/v-change-web-domain-ftp-path 中存在高危操作系统命令注入漏洞（CWE-78）。Web 入口 web/edit/web/index.php 将表单参数 v_ftp_user[0][v_ftp_path]（配合 is_new=0）传递至 bin/v-change-web-domain-ftp-path 的第 4 个参数 ftp_path。该脚本在调用 is_format_valid 'user' 'domain' 'ftp_user' 时遗漏了对 ftp_path 的格式校验，且仅以未锚定的子串 grep 校验 readlink -f 结果，随后直接将 $ftp_path_a 拼接至 sed -i \"$str s%$old_path%$ftp_path_a%g\" /etc/passwd。由于脚本以 sudo root 权限运行，拥有 Web 域名与 FTP 账号的普通认证用户可注入 %<newline>e <command>;# 载荷触发 GNU sed e 命令，直接提权至宿主机 root 执行任意命令。官方已在 1.10.6（PR #5777，commit cd8970d37cf1d12584071ee057a186f68e42ee5f）补齐 ftp_path 校验并改用 usermod -d 更新家目录。",
+      "exploit_conditions": "1. 目标运行 HestiaCP 1.10.5 或更早版本且启用了 Web 与 FTP 服务；\n2. 攻击者持有至少包含 1 个 Web 域名及既有 FTP 账号（请求中 v_ftp_user[0][is_new]=0）的已认证非管理员账号；\n3. 面板管理端口（默认 8083）对攻击者可达。",
+      "detection_and_hunting": "1. 受影响资产排查：核查运行 HestiaCP 的服务器版本是否 <= 1.10.5，检查 /usr/local/hestia/bin/v-change-web-domain-ftp-path 是否仍存在 sed -i ... /etc/passwd 及未校验 ftp_path 的代码；\n2. 互联网暴露面核查：清查互联网或托管租户可访问的 HestiaCP 管理端口（8083/TCP），确认多租户托管主机上的普通客户账号权限范围；\n3. 入侵日志与 IOC 排查：审计 Hestia 操作日志与 /var/log/hestia/nginx-access.log 中针对 /edit/web/ 的 POST 请求及 v-change-web-domain-ftp-path 调用记录，排查参数中包含 %0a、e 、xxd、bash 或外连探测域名的载荷；检查 /etc/passwd 异常修改及 /root/.ssh、/root/.my.cnf 访问痕迹。",
+      "remediation": "立即将 HestiaCP 升级至 1.10.6 或更高版本（对应修复 PR #5777 / commit cd8970d37cf1d12584071ee057a186f68e42ee5f，在 func/main.sh 新增 ftp_path 规则并改用 usermod -d）。",
+      "mitigation": "暂无法立即升级时：\n1. 参照官方 commit cd8970d37cf1d12584071ee057a186f68e42ee5f 更新 /usr/local/hestia/bin/v-change-web-domain-ftp-path 与 func/main.sh，或临时禁用非管理员用户的 FTP 路径编辑功能；\n2. 严格限制 8083 管理面板访问来源，并在 WAF 对 /edit/web/ 请求的 v_ftp_path 参数拦截 %、换行符（%0a/%0d）、分号与 # 号。"
+    },
+    {
+      "cve_id": "CVE-2026-160307",
+      "title": "Easypanel (2.0–2.32.0) /ws/containerShell 授权缺失与容器逃逸 RCE 漏洞",
+      "vendor": "Easypanel",
+      "product": "Easypanel",
+      "affected_versions": "Easypanel 2.0–2.30.0（PoC 实测至 2.32.0）",
+      "summary": "Easypanel 2.0 至 2.30.0（公开 PoC 仓库 easypanel_cve 实测 2.32.0 同样受影响）在容器终端 WebSocket 端点 /ws/containerShell 中存在严重授权缺失与校验绕过漏洞（CWE-862/CWE-863）。后端异步权限校验辅助函数（如 EC/li）在调用时缺失 await，导致成员归属检查实际返回 Promise 永真值。任意已认证的非管理员、非项目成员低权限用户均可直接连接 wss://<target>/ws/containerShell?token=...&container=<cid>&command=<b64_cmd>，绕过项目隔离在任意运行容器中触发 docker exec 执行任意命令。若目标容器为 Easypanel 自身控制容器（默认以 root 运行并挂载宿主机 Docker socket），攻击者可直接接管整台宿主机。",
+      "exploit_conditions": "1. 目标运行受影响的 Easypanel 版本（CVE 记录为 2.0–2.30.0，公开 PoC 实测 2.32.0 受影响）；\n2. 攻击者持有面板内任意有效低权限账号 Bearer Token（无需管理员或目标项目成员权限）；\n3. 攻击者能够获取目标容器 ID（可结合 CVE-2026-160308 调用 projects.getDockerContainers 枚举）并访问 /ws/containerShell 端点。",
+      "detection_and_hunting": "1. 受影响资产排查：核查所有托管服务器上运行的 Easypanel 容器镜像及面板版本是否处于 2.0–2.32.0 区间（尤其低于 2.32.2 / 2.39.0 的实例）；\n2. 互联网暴露面核查：排查公网暴露 Easypanel 管理面板端口（默认 3000/80/443）的实例，核查是否开启非管理员用户注册、多租户协作以及面板访问 IP 白名单；\n3. 入侵日志与 IOC 排查：检索 Traefik/Nginx 访问日志及 Easypanel 容器日志中对 /ws/containerShell 的 WebSocket 升级请求（关注非项目成员 Token 对 easypanel 或其他租户容器发起的带 command 参数请求），并排查 Docker 守护进程日志中非面板正常运维触发的异常 docker exec 会话与宿主机提权痕迹。",
+      "remediation": "升级至 Easypanel 最新稳定版本（目前最新为 2.42.0）。注：VulDB 披露时厂商未单独认领该编号，但 Easypanel 官方已于 2.32.2（2026-07-08）对项目访问校验与安全边界进行加固，并于 2.38.1 / 2.39.0 进一步强化服务级权限与终端消息校验，建议升级至 >= 2.39.0 并验证非成员对 /ws/containerShell 的访问已被 401/403 阻断。",
+      "mitigation": "暂无法升级时：\n1. 严格限制 Easypanel 管理面板仅允许可信内网或 VPN IP 访问，关闭所有对外开放的多租户或未知低权限账号，并审计现有用户列表（LMDB users 数据）；\n2. 在前置反向代理（Traefik/Nginx）对 /ws/containerShell 路由实施额外的管理员访问控制或临时拦截非运维来源的 WebSocket 连接。",
+      "references": [
+        "https://github.com/javaxcf/easypanel_cve/tree/main/Easypanel_containershell_rce",
+        "https://github.com/javaxcf/easypanel_cve/blob/main/poc_easypanel/poc_v3_containershell_rce.py",
+        "https://easypanel.io/changelog/2-32-2"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160308",
+      "title": "Easypanel (2.0–2.32.0) projects.getDockerContainers 授权缺失与跨租户容器枚举漏洞",
+      "vendor": "Easypanel",
+      "product": "Easypanel",
+      "affected_versions": "Easypanel 2.0–2.32.0",
+      "summary": "Easypanel 2.0 至 2.32.0 在 tRPC 端点 projects.getDockerContainers 中存在严重的授权缺失漏洞（CWE-862/CWE-863）。由于底层成员权限校验函数未正确使用 await，任何已认证的非管理员、非项目成员低权限用户均可通过 GET /api/trpc/projects.getDockerContainers?input={\"json\":{\"service\":\"<service>\"}} 越权枚举任意项目与服务（包括 easypanel 控制面自身）关联的 Docker 容器 ID（Id）、容器名称（Names）及镜像信息（Image）。该漏洞在公开 PoC 中与 CVE-2026-160307（/ws/containerShell）直接串联，先枚举 Easypanel 控制容器 ID 再执行 docker exec 接管宿主机。",
+      "exploit_conditions": "1. 目标运行 Easypanel 2.0–2.32.0 受影响版本；\n2. 攻击者拥有面板任意已认证用户的 Bearer Token（低权限非成员账号即可）；\n3. Easypanel tRPC API 端点（/api/trpc/projects.getDockerContainers）对攻击者网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点所有运行 Easypanel 2.0–2.32.0 的主机与容器实例，确认当前面板版本号及是否低于 2.32.2 / 2.39.0；\n2. 互联网暴露面核查：排查公网暴露 Easypanel Web/API 端口的服务器，核查非管理员用户账号数量及 Traefik 转发访问策略；\n3. 入侵日志与 IOC 排查：审计反向代理与 Easypanel API 日志中对 /api/trpc/projects.getDockerContainers 的异常调用，重点关注低权限用户频繁查询 service=easypanel 或其他跨项目服务名称的请求，并联动排查紧随其后的 /ws/containerShell WebSocket 连接。",
+      "remediation": "升级至 Easypanel 最新稳定版本（目前最新为 2.42.0）。注：VulDB 披露时厂商未单独回应，但 Easypanel 官方已在 2.32.2（2026-07-08）加固项目访问权限校验，并在 2.38.1 / 2.39.0 进一步限制服务列表与跨项目访问权限，建议升级至 >= 2.39.0 后复测非成员请求是否返回未授权错误。",
+      "mitigation": "暂无法升级时：\n1. 禁止为非完全信任人员开设 Easypanel 面板账号，立即停用或吊销多余非管理员账号 Token；\n2. 通过防火墙或反向代理限制管理面板及 /api/trpc/* 接口仅对运维白名单 IP 或 VPN 网段开放。",
+      "references": [
+        "https://github.com/javaxcf/easypanel_cve/tree/main/Easypanel_containershell_rce",
+        "https://github.com/javaxcf/easypanel_cve/blob/main/poc_easypanel/poc_v3_containershell_rce.py",
+        "https://easypanel.io/changelog/2-32-2"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160309",
+      "title": "Easypanel (2.0–2.32.0) /ws/serviceLogs composeInternalService 命令注入 RCE 漏洞",
+      "vendor": "Easypanel",
+      "product": "Easypanel",
+      "affected_versions": "Easypanel 2.0–2.32.0",
+      "summary": "Easypanel 2.0 至 2.32.0 在服务日志 WebSocket 端点 /ws/serviceLogs 中存在操作系统命令注入与权限校验绕过漏洞（CWE-78）。后端处理 compose=true 请求时，将客户端传入的查询参数 composeInternalService 未加引号与过滤直接拼接进 sh -c 执行的命令行（docker compose -p \"<svc>\" logs <composeInternalService> --tail 500 --follow），同时受限于异步授权校验缺失 await 的影响，任何已认证的非项目成员低权限用户均可通过在 composeInternalService 中注入分号及 shell 命令（如 ; id; #）在 Easypanel 容器内以 root 权限执行任意命令，并借助宿主机 Docker socket 进一步控制宿主机。",
+      "exploit_conditions": "1. 目标运行 Easypanel 2.0–2.32.0 受影响版本；\n2. 攻击者持有任意已认证面板用户 Bearer Token（无需管理员或项目成员权限）；\n3. 目标 /ws/serviceLogs WebSocket 端点对攻击者网络可达。",
+      "detection_and_hunting": "1. 受影响资产排查：核查服务器上部署的 Easypanel 镜像标签及面板版本号是否 <= 2.32.0；\n2. 互联网暴露面核查：检查暴露在公网或不可信内网的 Easypanel 管理面板端口及 WebSocket 代理配置；\n3. 入侵日志与 IOC 排查：检索访问日志中携带 compose=true 及异常 composeInternalService 参数（包含 ;、|、&、$()、`、# 等元字符或 URL 编码字符）的 /ws/serviceLogs 请求；排查 Easypanel 容器及宿主机异常子进程树（sh -c docker compose ... 后衍生 curl/wget/nc/bash 等反弹或探测进程）。",
+      "remediation": "升级至 Easypanel 最新稳定版本（目前最新为 2.42.0）。注：VulDB 披露时厂商未单独认领，但 Easypanel 官方已在 2.32.2（2026-07-08）对日志、项目访问与上传安全进行加固，并于 2.38.1 / 2.39.0 进一步严格限制日志过滤参数与服务权限，建议升级至 >= 2.39.0 并验证漏洞消除。",
+      "mitigation": "暂无法升级时：\n1. 收紧 Easypanel 管理后台网络访问边界至可信运维 IP/VPN，清理所有非可信普通用户账号；\n2. 在前置反向代理或 WAF 上对 /ws/serviceLogs 请求的 composeInternalService 参数实施严格白名单过滤（仅允许字母、数字、连字符与下划线），直接阻断包含命令分隔符的升级请求。",
+      "references": [
+        "https://github.com/javaxcf/easypanel_cve/tree/main/Easypanel_servicelogs_rce",
+        "https://github.com/javaxcf/easypanel_cve/blob/main/poc_easypanel/poc_v4_servicelogs_rce.py",
+        "https://easypanel.io/changelog/2-32-2"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160310",
+      "title": "Easypanel (2.0–2.32.0) /api/upload-code 路径遍历与任意文件写入漏洞",
+      "vendor": "Easypanel",
+      "product": "Easypanel",
+      "affected_versions": "Easypanel 2.0–2.32.0",
+      "summary": "Easypanel 2.0 至 2.32.0 在源码上传接口 /api/upload-code（路由 /api/upload-code/:project/:serviceName）中存在路径遍历漏洞（CWE-22）。由于接口未对路径参数 serviceName 中的 ../ 序列进行规范化拦截，且在校验服务是否存在（返回 HTTP 404 \"Service not found.\"）之前即执行上传归档文件的解压操作，加之成员校验辅助函数 li 存在未 await 导致的鉴权绕过（详见公开 PoC V1/V2），任意已认证的低权限用户均可构造携带 ../ 的 serviceName 路径，以 root 权限向 /etc/easypanel/projects/<project> 沙箱目录之外的容器任意路径写入恶意文件，从而实现持久化或远程代码执行。",
+      "exploit_conditions": "1. 目标运行 Easypanel 2.0–2.32.0 受影响版本；\n2. 攻击者持有已认证用户 Bearer Token（配合鉴权绕过，任意非项目成员低权限账号即可触发；或为已授权低权限项目成员）；\n3. 目标 /api/upload-code HTTP 接口可达，且反向代理未对 URL 中的 ../ 路径段进行规范化剥离（如使用 --path-as-is 或未折叠路径）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点运行 Easypanel 2.0–2.32.0 版本的服务器及容器，确认版本号是否低于 2.32.2 / 2.38.1；\n2. 互联网暴露面核查：核查对外开放的 Easypanel 管理面板及 /api/upload-code 接口暴露情况，检查前端代理是否透传原始 ../ 路径序列；\n3. 入侵日志与 IOC 排查：审计访问日志中对 /api/upload-code 的 POST 请求（尤其是响应为 404 Service not found. 但伴随文件上传流量的记录），排查 URI 中包含 ..、%2e%2e 或多级斜杠的请求；检查 Easypanel 容器及宿主机挂载卷内非项目目录下是否存在异常新增或被覆盖的文件、脚本与 SSH 密钥。",
+      "remediation": "升级至 Easypanel 最新稳定版本（目前最新为 2.42.0）。注：VulDB 披露时厂商未单独回应，但 Easypanel 官方已于 2.32.2（2026-07-08）加固文件上传与应用源码校验逻辑，并在 2.38.1 改用 bsdtar 解压上传归档及移除 uploadAppCodeArchive 接口，建议升级至 >= 2.38.1（推荐最新 2.42.0）。",
+      "mitigation": "暂无法升级时：\n1. 限制 Easypanel 管理面板仅允许可信运维网络访问，禁用或清理不必要的多租户/低权限账号；\n2. 在前置反向代理或 WAF 启用路径规范化与拦截规则，拒绝所有 URI 中包含 .. 或 %2e%2e 序列的 /api/upload-code 请求，或临时拦截非管理员对 /api/upload-code 的 POST 请求。",
+      "references": [
+        "https://github.com/javaxcf/easypanel_cve/tree/main/Easypanel_upload_path_traversal",
+        "https://github.com/javaxcf/easypanel_cve/blob/main/poc_easypanel/poc_v1_uploadcode_path_traversal.sh",
+        "https://easypanel.io/changelog/2-32-2"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160317",
+      "vendor": "Tektronix",
+      "product": "Series DPO",
+      "cpe_purl": "cpe:2.3:a:tektronix:series_dpo:*:*:*:*:*:*:*:*",
+      "affected_versions": "Series DPO 2.24.x（2.24.0–2.24.4 共 5 个版本）、2.26.x（2.26.0–2.26.13 共 14 个版本）、2.28.x（2.28.0–2.28.19 共 20 个版本）（修复于 2.30.14）",
+      "title": "Tektronix Series DPO 示波器固件 SetSFPAdapterInfo 守护进程操作系统命令注入漏洞",
+      "summary": "Tektronix Series DPO 示波器固件 2.24.0–2.24.4、2.26.0–2.26.13 及 2.28.0–2.28.19 版本中的 SetSFPAdapterInfo 守护进程存在操作系统命令注入漏洞（CWE-78）。由于对外部输入缺乏有效校验与过滤，未经身份认证的远程攻击者可通过构造恶意输入触发底层系统命令执行，完全控制受影响仪器设备。厂商已在安全通告 TEK-PSA-004-122026 中披露并将固件升级至 2.30.14 修复此漏洞。",
+      "exploit_conditions": "1. 设备运行受影响版本的 Tektronix Series DPO 固件（2.24.0–2.24.4、2.26.0–2.26.13 或 2.28.0–2.28.19）；\n2. 攻击者网络可达设备上的 SetSFPAdapterInfo 守护进程监听接口。",
+      "detection_and_hunting": "1. 受影响资产排查：核查实验室及产线内 Tektronix Series DPO（含 7 Series DPO 非 Windows 固件）设备固件版本，确认是否处于 2.24.0–2.24.4、2.26.0–2.26.13 或 2.28.0–2.28.19 区间；\n2. 互联网暴露面核查：通过网络资产测绘与防火墙策略审计，排查示波器及测试测量设备管理网口是否直接暴露于互联网或非信任办公网段；\n3. 入侵日志与 IOC 排查：检查设备系统日志与内网流量记录，排查针对 SetSFPAdapterInfo 服务端口的异常高频连接、命令分隔符载荷及示波器向外部发起的异常出向连接。",
+      "remediation": "1. 参照 Tektronix 官方安全通告 TEK-PSA-004-122026，将受影响设备固件升级至 2.30.14 或更高安全版本（官方下载页：7-series-dpo-nonwindows-firmware-v23014）。",
+      "mitigation": "暂无法停机升级固件时：\n1. 将测试测量仪器划入独立隔离网段或实验室专用 VLAN，严禁直接接入互联网或通用办公网；\n2. 在边界防火墙与交换机 ACL 上限制仅允许授权跳板机或可信工程师主机访问设备服务端口，并阻断设备的非必要出向网络访问。"
+    },
+    {
+      "cve_id": "CVE-2026-160320",
+      "vendor": "QiYou",
+      "product": "iYouInstaller",
+      "cpe_purl": "cpe:2.3:a:qiyou:iyouinstaller:*:*:*:*:*:*:*:*",
+      "affected_versions": "iYouInstaller 7.2.0.187",
+      "title": "QiYou iYouInstaller 内核驱动 JYWinRing0.sys 访问控制不当本地提权漏洞",
+      "summary": "QiYou iYouInstaller 7.2.0.187 携带的内核模式驱动 JYWinRing0.sys 在函数 sub_140001754 中存在访问控制不当漏洞（CWE-284 / CWE-266）。该驱动创建设备对象 \\\\.\\JYWinRing0_130 时未施加安全描述符或权限校验，本地低权限用户可通过 IOCTL 0x9C406104 传入可控参数 PhysicalAddress、AlignNumer 与 AlignSize 触发 MmMapIoSpace 读写任意物理内存，进而实现本地权限提升至 SYSTEM。厂商早期披露计划于 2026 年 11 月 18 日前完成修复并发布新版。",
+      "exploit_conditions": "1. 目标 Windows 主机已安装或驻留 QiYou iYouInstaller 7.2.0.187 及其内核驱动 JYWinRing0.sys；\n2. 攻击者已获取目标主机的本地低权限代码执行或交互式访问权限。",
+      "detection_and_hunting": "1. 受影响资产排查：通过 EDR 或终端软件清点工具检索安装 QiYou iYouInstaller 7.2.0.187 的终端，并检查 C:\\Windows\\System32\\drivers\\ 及程序目录下是否存在 JYWinRing0.sys 驱动文件；\n2. 互联网暴露面核查：该漏洞为本地提权类型，重点核查终端及测试机是否开启远程桌面、弱口令服务等外部入口，防止攻击者先获取低权限落脚点；\n3. 入侵日志与 IOC 排查：检索 Windows 系统事件日志中事件 ID 7045（新增服务安装）与 Sysmon 驱动加载记录（事件 ID 6），排查非预期进程打开 \\\\.\\JYWinRing0_130 句柄及随后发生的 LSASS 内存读取或 SYSTEM 权限子进程派生行为。",
+      "remediation": "1. 联系厂商 QiYou 核实并升级至已修复 JYWinRing0.sys 访问控制缺陷的最新版 iYouInstaller 安装包或独立驱动更新；\n2. 确认终端不再需要该安装程序后，彻底卸载 iYouInstaller 并清理残留驱动服务 JYWinRing0.sys。",
+      "mitigation": "暂无法获取或部署厂商修复版本时：\n1. 使用终端安全软件或 Windows Defender 应用程序控制与驱动阻止规则，禁止非授权用户或未知进程加载 JYWinRing0.sys；\n2. 收紧终端本地账户最小权限策略，禁用普通用户安装或启动内核驱动服务的权限，并对易受 BYOVD 攻击的高危驱动实施哈希阻断。"
+    },
+    {
+      "cve_id": "CVE-2026-160464",
+      "vendor": "GL.iNet",
+      "product": "GL-AR150 / GL-SF1200 / GL-S1300 / GL-USB150",
+      "cpe_purl": "cpe:2.3:a:gl.inet:ar150:*:*:*:*:*:*:*:*",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "poc_urls": [
+        "https://github.com/vuln-1/vuln/blob/main/GL.iNet/AR150_V3.216/report-1.md"
+      ],
+      "affected_versions": "GL-AR150 / GL-SF1200 / GL-S1300 / GL-USB150 3.216 / 3.218",
+      "title": "GL.iNet 多款路由器固件 /api/internet/ping 操作系统命令注入漏洞",
+      "summary": "GL.iNet GL-AR150、GL-SF1200、GL-S1300 与 GL-USB150 设备固件 3.216 及 3.218 版本中的 /www/api 及 /www/cgi-bin/api 诊断接口 /api/internet/ping 与 /api/internet/traceroute 存在操作系统命令注入漏洞（CWE-78）。处理函数未对请求参数 ping_addr 与 trace_addr 进行元字符校验或转义即拼接进 system() 执行，且 GL-S1300 固件使用定长 256 字节栈缓冲区配合 sprintf() 存在叠加栈缓冲区溢出风险。已认证远程攻击者可利用公开 PoC 在路由器上以高权限执行任意系统命令。",
+      "exploit_conditions": "1. 设备型号为 GL-AR150、GL-SF1200、GL-S1300 或 GL-USB150 且运行 3.216 或 3.218 固件；\n2. 满足以下任一条件：攻击者已持有有效管理认证令牌，或设备配置将诊断接口暴露于未鉴权路径；\n3. 攻击者网络可达路由器 Web 管理接口 /api/internet/ping 或 /api/internet/traceroute。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点分支机构、研发测试环境及物联网网关中部署的 GL-AR150、GL-SF1200、GL-S1300 与 GL-USB150 设备，核对固件版本是否为 3.216 或 3.218；\n2. 互联网暴露面核查：检查设备 WAN 口远程管理开关、端口转发规则及 GoodCloud 远程接入配置，确认路由器 Web 管理面未对公网或非信任内网开放；\n3. 入侵日志与 IOC 排查：检查路由器 lighttpd 访问日志及系统 /tmp/ 目录，排查向 /api/internet/ping 或 /api/internet/traceroute 发送包含单引号、分号、管道符或重定向特征的 POST 请求及异常临时输出文件或持久化后门进程。",
+      "remediation": "1. 鉴于 GL-AR150、GL-SF1200、GL-S1300 及 GL-USB150 的 3.x 分支多已进入生命周期终止阶段且截至披露时 3.218 暂无官方新版修复固件，请持续关注 GL.iNet 官方固件下载与安全公告渠道；\n2. 对核心生产或敏感边界场景中的已停服老旧型号，建议评估替换为仍在安全维护周期内的 GL.iNet 4.x 固件设备。",
+      "mitigation": "暂无法更换设备或等待固件修复期间：\n1. 立即禁用路由器 WAN 侧 HTTP/HTTPS Web 管理界面远程访问及不必要的云端管理转发；\n2. 通过防火墙 ACL 仅允许受信任管理终端或专用运维网段访问管理接口，强制使用强管理员密码并定期轮换登录令牌；\n3. 若环境具备自定义固件或网关过滤能力，可在前置代理或 WAF 层拦截 /api/internet/ping 与 /api/internet/traceroute 中除合法 IP/域名字符外的 shell 元字符。"
+    },
+    {
+      "cve_id": "CVE-2026-160465",
+      "vendor": "GL.iNet",
+      "product": "GL-AR150 / GL-S1300 / GL-SF1200 / GL-USB150",
+      "cpe_purl": "cpe:2.3:a:gl.inet:gl-ar150:*:*:*:*:*:*:*:*",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "poc_urls": [
+        "https://github.com/vuln-1/vuln/blob/main/GL.iNet/AR150_V3.216/report-2.md"
+      ],
+      "affected_versions": "GL-AR150 / GL-S1300 / GL-SF1200 / GL-USB150 3.216 / 3.218",
+      "title": "GL.iNet 多款路由器固件 /api/dns/set 接口 nextdns_id 参数操作系统命令注入漏洞",
+      "summary": "GL.iNet GL-AR150、GL-S1300、GL-SF1200 与 GL-USB150 固件 3.216 及 3.218 版本中的 /www/api（net_set_next_dns）与 /www/cgi-bin/api（sub_161A0）存在操作系统命令注入漏洞（CWE-78）。当客户端向 POST /api/dns/set 提交 cloudflare_dns=true 且 dns_name=NextDNS 时，服务端仅校验 nextdns_id 长度小于 64 字节即直接嵌入单引号包裹的 sed 命令并交由 system() 执行。拥有有效管理员令牌的远程攻击者可通过单引号闭合逃逸执行任意 root 权限命令，且 PoC 已公开。",
+      "exploit_conditions": "1. 设备型号为 GL-AR150、GL-S1300、GL-SF1200 或 GL-USB150 且运行 3.216 或 3.218 固件；\n2. 攻击者已获取有效的管理员认证令牌或通过未授权途径窃取管理员会话；\n3. 攻击者网络可达路由器管理接口 POST /api/dns/set。",
+      "detection_and_hunting": "1. 受影响资产排查：核查网络内部署的 GL-AR150、GL-S1300、GL-SF1200 与 GL-USB150 设备清单，确认当前固件是否停留在 3.216 或 3.218；\n2. 互联网暴露面核查：审计路由器的 WAN 侧管理开放状态及远程访问通道，确保管理 API 不对互联网或非可信终端开放；\n3. 入侵日志与 IOC 排查：检查 Web 管理日志中对 /api/dns/set 的异常 POST 请求，核查 /etc/stubby/stubby_nextdns.yml 配置是否被篡改或包含异常字符，并排查路由器 /tmp/ 目录异常标记文件与非预期后台进程。",
+      "remediation": "1. 鉴于受影响 3.x 机型多已处于停止维护状态且截至披露时 3.218 尚无官方补丁固件发布，请持续跟踪 GL.iNet 官方安全公告以获取后续固件修复信息；\n2. 对承担生产或边界路由职责的停服设备，建议升级更换为处于活跃支持周期的 4.x 固件硬件型号。",
+      "mitigation": "暂无法更换设备或获取补丁时：\n1. 关闭路由器 WAN 口远程管理及公网管理暴露，仅允许隔离运维网段通过内网访问 Web API；\n2. 强化管理员口令复杂度并启用登录防暴力破解策略，防止管理员令牌泄露导致认证后命令执行；\n3. 在具备前置网关校验的部署环境中，对 /api/dns/set 请求中的 nextdns_id 参数限制仅允许小写字母与数字组合，阻断单引号与 shell 元字符。"
+    },
+    {
+      "cve_id": "CVE-2026-160551",
+      "vendor": "shuyudao",
+      "product": "sadfile",
+      "cpe_purl": "pkg:github/shuyudao/sadfile",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "poc_urls": [
+        "https://github.com/shuyudao/sadfile/issues/8"
+      ],
+      "affected_versions": "sadfile <= 2.0",
+      "title": "shuyudao sadfile 重定向后继续执行认证绕过漏洞",
+      "summary": "shuyudao sadfile 2.0 及当前 master 分支中，function/function.php 的 islogin() 函数在未登录时仅调用 header('Location:'.$data[0]['site_url'].'/login.html') 而缺少 exit 或 die 中止执行，导致重定向下发后脚本仍继续执行后续特权逻辑（CWE-698）。未认证远程攻击者可忽略 HTTP 302 跳转直接请求 function/api.php 与 function/postshare.php，通过 getPolicyInfo 读取存储密钥、篡改管理员密码、列举及重命名文件、删除存储策略并创建私密文件分享链接，PoC 已公开。",
+      "exploit_conditions": "1. 目标部署了 shuyudao sadfile 2.0 或包含相同 islogin() 缺陷的 master 分支代码；\n2. 站点已完成初始化（存在 install.lock）且网络可达 Web 根目录下的 index.php、function/api.php 或 function/postshare.php。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点内部及公网部署的 PHP 网盘系统，核查源码中 function/function.php 第 12–18 行 islogin() 实现是否在 header('Location: ...') 后缺少 exit/die；\n2. 互联网暴露面核查：检查暴露于互联网的 sadfile 实例，确认 /function/api.php 与 /function/postshare.php 是否可被未携带有效 PHP Session Cookie 的外部请求直接访问；\n3. 入侵日志与 IOC 排查：审计 Web 访问日志中响应状态码为 HTTP 302 但返回非零 JSON 响应体（含 \"status\":200）的请求记录，重点排查对 /function/api.php（含 get_list、newname、getPolicyInfo 参数）与 /function/postshare.php 的未认证调用，同时核查数据库 share 表与 files 表是否出现异常分享或文件改名记录。",
+      "remediation": "1. 截至披露时上游仓库尚无 2.0 之后的修复版本发布，建议跟踪 shuyudao/sadfile 官方仓库更新并在发布安全补丁后第一时间升级；\n2. 若可自行维护代码，应立即在 function/function.php 的 islogin() 函数中 header('Location: ...') 调用后补充 exit(); 或 die(); 语句，确保未授权请求立即终止。",
+      "mitigation": "暂无法修改源码或升级前：\n1. 在 Nginx/Apache 反向代理或 WAF 层对未携带有效认证凭据或特定源 IP 之外访问 /function/api.php 与 /function/postshare.php 的请求直接返回 403 拦截；\n2. 将 sadfile 服务限制在内网 VPN 或零信任网关之后运行，避免向公网直接暴露未加固实例，并立即轮换可能泄露的七牛云等对象存储 AccessKey/SecretKey 与管理员密码。"
+    },
+    {
+      "cve_id": "CVE-2026-160555",
+      "vendor": "Ccapton",
+      "product": "brook-web",
+      "cpe_purl": "pkg:github/Ccapton/brook-web",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "poc_urls": [
+        "https://github.com/Ccapton/brook-web/issues/36"
+      ],
+      "affected_versions": "brook-web <= 1.1",
+      "title": "Ccapton brook-web /api/addport 未认证操作系统命令注入漏洞",
+      "summary": "Ccapton brook-web v1.1 及 master 分支中的 AddPort 资源接口 POST /api/addport 存在缺失认证与操作系统命令注入组合漏洞（CWE-78 / CWE-306）。AddPort.add() 仅通过固定盐值与分隔符对参数做可逆 Base64 解码而未校验管理员凭据，随后将攻击者可控的 username 与 password 参数直接拼接进 start_service() 的 os.system() shell 命令行中执行（当 socks5 配置列表首项由攻击者写入时立即触发）。未认证远程攻击者可借此以 brook-web 进程权限执行任意系统命令，PoC 已公开。",
+      "exploit_conditions": "1. 目标运行受影响版本 Ccapton brook-web（<= v1.1 或 master commit 67f1454）且服务监听接口网络可达；\n2. 目标实例 config_json['socks5'] 为空列表（默认初始状态），从而攻击者通过 POST /api/addport 写入的 SOCKS5 条目位于 start_service() 读取的 server_list[0] 位置。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点测试与代理服务器上部署的 Python/Flask 服务，核查是否存在 brook-web.py 及运行版本是否为 v1.1 或更早版本；\n2. 互联网暴露面核查：排查公网或内网暴露的 brook-web 默认管理端口（如 8000），核查 /api/addport 接口是否无需认证即可从外部直接提交 POST 请求；\n3. 入侵日志与 IOC 排查：审计 Flask/反向代理访问日志中针对 POST /api/addport 的异常请求及随后对 /static/ 目录的探测访问，检查服务器 brook-web 配置文件（config.json）中是否新增异常 SOCKS5 节点配置及包含 ;、|、> 等 shell 元字符的 username/psw 字段，排查 brook-web 进程派生的异常子进程。",
+      "remediation": "1. 截至披露时上游仓库尚无 v1.1 之后的修复版本，建议持续关注 Ccapton/brook-web 仓库安全更新或停止继续使用该已停更管理面板；\n2. 若需保留维护该代码，应在 AddPort.add() 中强制校验管理员会话/密码，重构 start_service() 使用 subprocess.run(..., shell=False) 参数数组调用，并对 username 与 password 施加严格白名单校验。",
+      "mitigation": "暂无法下线或修改代码时：\n1. 立即将 brook-web 服务绑定地址限制为 127.0.0.1 仅本地访问，严禁暴露至公网或非可信内网；\n2. 在前置反向代理或本机防火墙拦截所有外部对 /api/addport 等管理接口的访问请求，仅通过 SSH 隧道进行受控本地运维。"
+    },
+    {
+      "cve_id": "CVE-2026-160556",
+      "vendor": "sosedoff",
+      "product": "omxremote",
+      "cpe_purl": "pkg:github/sosedoff/omxremote",
+      "status": "POC_PUBLIC",
+      "poc_available": true,
+      "poc_urls": [
+        "https://github.com/sosedoff/omxremote/issues/23"
+      ],
+      "affected_versions": "omxremote <= 0.2.0",
+      "title": "sosedoff omxremote /remove 接口路径遍历任意文件删除漏洞",
+      "summary": "sosedoff omxremote v0.2.0 及 master 分支在默认监听 0.0.0.0:8080 且无认证中间件的 Gin 路由中暴露了 POST /remove 接口，其处理函数 httpRemoveFile()（位于 omxremote.go）存在路径遍历漏洞（CWE-22）。该函数仅校验表单参数 file 非空后便通过字符串拼接生成 fullPath = fmt.Sprintf(\"%s/%s\", MediaPath, file) 并传入 os.RemoveAll() 执行递归删除，未进行 filepath.Clean 与目录边界限制。未认证远程攻击者可传入 ../ 序列递归删除 omxremote 进程权限范围内媒体目录之外的任意文件与目录，PoC 已公开。",
+      "exploit_conditions": "1. 目标设备（如树莓派等嵌入式主机）运行 sosedoff omxremote <= 0.2.0 或 master 分支版本；\n2. 攻击者网络可达默认监听的 0.0.0.0:8080（或自定义 HOST/PORT）HTTP 接口 POST /remove；\n3. 目标路径及父目录在文件系统权限上允许 omxremote 运行用户执行删除操作。",
+      "detection_and_hunting": "1. 受影响资产排查：核查树莓派、媒体播放终端及局域网节点上是否运行 omxremote 二进制程序，确认版本是否为 v0.2.0 或更早版本；\n2. 互联网暴露面核查：检查防火墙与端口映射配置，确认 8080 等 omxremote 监听端口未直接暴露于公网或开启了无隔离的 CORS 通配访问；\n3. 入侵日志与 IOC 排查：审计 Gin 框架访问日志或前置代理日志中针对 POST /remove（以及联动侦察 GET /browse）且参数 file 包含 ../ 或 ..\\ 的请求记录，并核查 MediaPath 同级及上级目录是否存在异常缺失的文件或子目录。",
+      "remediation": "1. 截至披露时上游仓库尚无 v0.2.0 之后的修复发布，建议关注 sosedoff/omxremote 仓库更新或评估停用该已长期未维护工具；\n2. 若自行编译维护，需在 httpRemoveFile() 中结合 filepath.Abs、filepath.EvalSymlinks 与 filepath.Rel 严格校验解析后路径位于 MediaPath 根目录内，并为所有路由接入身份认证中间件。",
+      "mitigation": "暂无法升级或停用服务时：\n1. 启动服务时显式设置环境变量 HOST=127.0.0.1 限制仅本机环回接口监听，并通过本机防火墙阻断外部对 8080 端口的直连访问；\n2. 使用具备路径拦截与基础认证功能的反向代理前置保护，拦截请求参数中含有 .. 序列的 /remove 与 /browse 请求，并以最小权限专用账户运行 omxremote 进程限制其对媒体目录之外路径的写删权限。"
+    },
+    {
+      "cve_id": "CVE-2026-160567",
+      "vendor": "Pajand",
+      "product": "opencoop",
+      "cpe_purl": "pkg:npm/%40opencoop/opencode-plugin",
+      "affected_versions": "opencoop < 1.15.0",
+      "title": "Pajand OpenCOOP @opencoop/opencode-plugin MCP 传输未认证访问漏洞",
+      "summary": "Pajand OpenCOOP 插件 @opencoop/opencode-plugin 1.15.0 之前版本在 HOST 模式下默认绑定 0.0.0.0 且未对 MCP 传输端点 /mcp、/sse、/messages 及管理接口 /ui/api/* 实施调用方身份认证（CWE-306）。能够连接该监听端口或插件公网隧道的远程攻击者无需加入团队即可调用 read_file、write_file 工具读写共享工作区文件，并滥用 /ui/api 读取服务端配置及生成团队邀请链接。官方已发布 1.15.0（并在 1.15.1/1.15.2 进一步加固）修复该缺陷。",
+      "exploit_conditions": "1. 目标开发主机使用受影响版本的 @opencoop/opencode-plugin（< 1.15.0）；\n2. 插件以 HOST 模式启动并绑定至 0.0.0.0，或开启了外部可访问的 SSH 公网隧道使攻击者网络可达 /mcp、/sse、/messages 或 /ui/api/*。",
+      "detection_and_hunting": "1. 受影响资产排查：核查开发者主机与协作环境安装的 npm 包 @opencoop/opencode-plugin 版本（以及 ~/.cache/opencode 缓存版本），确认是否低于 1.15.0；\n2. 互联网暴露面核查：检查主机端口监听状态（是否监听 0.0.0.0）及正在运行的 SSH 反向隧道进程，排查是否存在面向公网或不可信局域网暴露的 OpenCOOP MCP 端点；\n3. 入侵日志与 IOC 排查：检查工作区文件修改记录、git 状态与 OpenCOOP 服务端配置及邀请链接列表，排查是否存在非预期生成的团队邀请、异常配置读取或未经授权的 read_file/write_file 工具调用痕迹。",
+      "remediation": "1. 执行 npm install -g @opencoop/opencode-plugin@latest 将插件升级至 1.15.0（推荐 1.15.2 或更高版本），随后清理 OpenCode 插件缓存（rm -rf ~/.cache/opencode）并重启 OpenCode；\n2. 升级后在 Web UI 中重新生成团队邀请链接并检查清理此前可能被未授权生成的访客访问记录。",
+      "mitigation": "暂无法立即升级至 1.15.0 及以上版本时：\n1. 禁止在插件中启用 HOST 模式的 0.0.0.0 监听，确保服务仅绑定 127.0.0.1 本地回环地址；\n2. 立即关闭公网隧道功能，并通过本机防火墙阻断非本机来源对 OpenCOOP 服务端口的连接请求。"
+    },
+    {
+      "cve_id": "CVE-2026-160579",
+      "title": "NASA CryptoLib (<= 1.5.2) IV 计数器回绕致 AES-GCM Nonce 重用漏洞",
+      "vendor": "NASA",
+      "product": "CryptoLib",
+      "affected_versions": "CryptoLib <= 1.5.2（1.4.3 至 1.5.2 及 2026-12-27 开发分支均受影响，暂无官方修复版本）",
+      "summary": "NASA CryptoLib 1.5.2 及更早版本（至少追溯至 1.4.3）中的 Crypto_increment() 在安全关联（SA）的初始化向量（IV）计数器溢出时会静默清零回绕并返回成功，继续沿用同一密钥加密。观测使用短 IV 字段（如 4 字节）的 TC、TM 或 AOS 航天通信链路的攻击者，可在约 2^32 帧后利用 AES-GCM 密钥与 Nonce 重用还原明文关系并伪造认证帧（GHSA-85hm-p2jf-cwjj）。",
+      "exploit_conditions": "1. 目标航天或遥测遥控系统使用 NASA CryptoLib（<= 1.5.2）处理 TC、TM 或 AOS 链路的 AES-GCM 加密；\n2. 通信链路配置了短 IV 字段（如 4 字节）或将 IV 计数器初始值设于接近上限位置，使同一安全关联（SA）密钥在轮换前发送超过计数器上限（约 2^32 帧）的数据；\n3. 攻击者能够被动监听并捕获同一密钥与回绕后重复 IV 生成的密文帧，且发送端未在溢出前强制轮换密钥。",
+      "detection_and_hunting": "1. 受影响资产排查：核查卫星飞控、地面站或嵌入式遥测固件源码及构建清单中的 nasa/CryptoLib 版本（<= 1.5.2），重点检查 src/core/crypto.c（Crypto_increment()）与 src/core/crypto_tc.c 实现；\n2. 互联网暴露面核查：排查地面站网关、TC/TM/AOS 链路转发节点及仿真测试环境是否存在可被外部网络监听或注入的通信通道，核对 SA 配置中的 IV 字段长度与密钥生命周期策略；\n3. 入侵日志与 IOC 排查：审计 CryptoLib 安全关联计数器遥测日志、异常高帧计数及重复 IV 告警，排查链路中疑似重放或篡改的认证通信帧。",
+      "remediation": "截至 2026-12-27 上游 nasa/CryptoLib 尚无官方修复版本；请关注 nasa/CryptoLib Issue #583（GHSA-85hm-p2jf-cwjj）后续补丁，升级至在 Crypto_increment() 溢出时返回错误并阻断加密的修复版本。",
+      "mitigation": "暂无法升级时：\n1. 在发送端 IV 计数器达到最大值前强制执行安全关联（SA）密钥轮换，避免计数器回绕；\n2. 严禁将 IV 计数器初始值配置在接近最大值的位置；\n3. 优先采用默认 12 字节 IV 字段长度（需 2^96 帧才耗尽），避免使用 4 字节等短 IV 配置。",
+      "official_url": "https://www.cve.org/CVERecord?id=CVE-2026-160579",
+      "references": [
+        "https://github.com/nasa/CryptoLib/issues/583",
+        "https://github.com/nasa/CryptoLib/blob/v1.5.2/src/core/crypto.c#L238-L267",
+        "https://github.com/nasa/CryptoLib/blob/v1.5.2/src/core/crypto_tc.c#L606-L624",
+        "https://www.vulncheck.com/advisories/nasa-cryptolib-through-1.5.2-aes-gcm-nonce-reuse-via-iv-counter-rollover"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-160639",
+      "title": "skyhook-io Radar (1.4.4–1.21.4) 不可信 kubeconfig exec 插件远程代码执行漏洞",
+      "vendor": "skyhook-io",
+      "product": "Radar",
+      "affected_versions": "Radar >= 1.4.4, <= 1.21.4（修复于 1.21.5；集群内 Helm 部署与开启认证模式不受影响）",
+      "summary": "skyhook-io Radar 1.4.4 至 1.21.4 版本在本地客户端模式（kubectl radar 插件、Radar CLI 或桌面端）运行且用户点击 Connect 连接 Cluster API 集群时，handleCAPIClusterConnect() 会直接加载 <cluster>-kubeconfig Secret 中的 kubeconfig 并执行其中的 exec 或 auth-provider 命令。具备任意命名空间 Secret 创建或编辑权限的攻击者可植入恶意 exec 插件，诱使运维人员点击 Connect 后在操作员工作站上以当前用户权限执行任意命令，窃取 kubeconfig 与云凭据（GHSA-h4q4-5hfg-qpqc）。",
+      "exploit_conditions": "1. 目标工作站运行受影响版本（>= 1.4.4, <= 1.21.4）的 Radar 本地客户端模式（kubectl radar 插件、Radar CLI 或桌面应用），未以 Helm 集群内部署且未开启身份认证；\n2. 攻击者具备 Cluster API 管理集群中至少一个命名空间的 Kubernetes Secret 创建或修改权限，可植入恶意 <cluster>-kubeconfig；\n3. 持有高权限 kubeconfig 或云凭据的运维人员在 Radar 界面中对该恶意集群点击 Connect 操作。",
+      "detection_and_hunting": "1. 受影响资产排查：核查运维及开发工作站安装的 Radar CLI、kubectl-radar 插件及桌面端版本是否处于 >= 1.4.4, <= 1.21.4 区间，确认是否低于修复版本 1.21.5；\n2. 互联网暴露面核查：排查 Cluster API 管理集群 RBAC 权限配置，核查非管理员账号对命名空间内 Secret 资源的 create/update/patch 授权范围，并确认集群内 Radar 是否误以关闭认证的端口转发方式对外暴露；\n3. 入侵日志与 IOC 排查：审计 Kubernetes 集群中异常创建或变更的 *-kubeconfig Secret 对象（检查是否包含 exec 或 auth-provider 命令字段），同时排查运维工作站 Radar 进程产生的异常子进程执行及 kubeconfig/云凭据外泄行为。",
+      "remediation": "升级至 skyhook-io Radar 1.21.5 或更高版本（提交 a45e34f8fcf4d3ab724ea99d5f70a59d88cb4ca8），新版会拒绝加载包含命令执行或本地文件读取配置的 Cluster API Secret kubeconfig。",
+      "mitigation": "暂无法升级时：\n1. 禁止对任何存在不可信用户拥有 Secret 写权限的命名空间中的 Cluster API 集群点击 Connect；\n2. 收紧 Cluster API 管理集群 RBAC 策略，限制非授权用户创建或修改 *-kubeconfig Secret；\n3. 优先改用集群内 Helm 部署模式或启用 Radar 身份认证（两种模式均会禁用 Connect 功能）。",
+      "official_url": "https://github.com/skyhook-io/radar/security/advisories/GHSA-h4q4-5hfg-qpqc",
+      "references": [
+        "https://github.com/skyhook-io/radar/security/advisories/GHSA-h4q4-5hfg-qpqc",
+        "https://github.com/skyhook-io/radar/releases/tag/v1.21.5",
+        "https://github.com/skyhook-io/radar/commit/a45e34f8fcf4d3ab724ea99d5f70a59d88cb4ca8",
+        "https://github.com/skyhook-io/radar/blob/v1.21.4/internal/server/server.go#L5473-L5571",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-160639"
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-21479",
+      "title": "Qualcomm 多款芯片组 Adreno GPU 微码未授权命令执行与内存损坏漏洞",
+      "vendor": "Qualcomm",
+      "product": "Adreno GPU / Multiple Chipsets",
+      "status": "EXPLOITED",
+      "is_kev": true,
+      "kev_date": "2025-06-03",
+      "affected_versions": "Qualcomm Adreno GPU 固件（2025 年 6 月安全公告前未打补丁的 Snapdragon / FastConnect 芯片组；Meta Quest 3 <= v79 5115411.12900.520、Quest 3S <= v79 117688.9900.610）",
+      "summary": "Qualcomm Adreno GPU 微码（micronode）存在错误授权漏洞（CWE-863），本地应用可通过特定 GPU 命令序列绕过校验并触发未经授权的命令执行，导致内存损坏与本地权限提升。Google TAG 已监测到该漏洞存在有限定向在野利用，CISA 于 2025-06-03 将其列入 KEV 目录，GitHub 上亦已公开针对 Adreno GPU（如 Meta Quest 3/3S）的本地提权 PoC（zhuowei/cheese）。",
+      "exploit_conditions": "1. 目标设备搭载受影响的 Qualcomm Snapdragon 或 FastConnect 芯片组（含 Adreno GPU），且尚未合入 Qualcomm 2025 年 6 月安全公告及后续 OEM 固件补丁；\n2. 攻击者能够在目标设备上执行本地恶意应用或代码（AV:L），向 Adreno GPU 驱动提交特制命令序列。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点企业移动终端（Android 手机/平板）、AR/VR 头显（如 Meta Quest 3/3S）及计算物联网设备搭载的 Qualcomm 芯片型号，核对 Android 安全补丁级别是否早于 2025-06-05 或 Quest 固件是否低于修复版本（Quest 3 v79 5115411.13420.520 / Quest 3S v79 117688.10380.610）；\n2. 互联网暴露面核查：该漏洞为本地提权向量（AV:L），重点核查 MDM 托管终端的应用侧载策略、USB/ADB 调试接口暴露情况以及浏览器渲染进程与远控工具沙箱隔离边界；\n3. 入侵日志与 IOC 排查：检查终端内核日志（dmesg/logcat）中是否存在 Adreno KGSL 驱动异常告警、GPU 页错误或异常高权限进程启动记录，排查可疑提权二进制或 APK（关联 zhuowei/cheese、adreno_user 等特征）。",
+      "remediation": "应用设备 OEM 厂商发布的包含 Qualcomm 2025 年 6 月安全公告修复补丁的系统更新（如 Android 2025 年 6 月及之后安全补丁级别，或 Meta Quest 3 v79 5115411.13420.520 / Quest 3S v79 117688.10380.610 及以上固件）。",
+      "mitigation": "暂无法更新固件时：\n1. 通过 MDM 严格禁止终端侧载未知来源 APK 并关闭开发者模式与 ADB 调试；\n2. 限制非受信任应用在设备上的本地代码执行权限，及时隔离存在高风险暴露的移动或 XR 终端。",
+      "official_url": "https://docs.qualcomm.com/product/publicresources/securitybulletin/june-2025-bulletin.html",
+      "references": [
+        "https://docs.qualcomm.com/product/publicresources/securitybulletin/june-2025-bulletin.html",
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-21479",
+        "https://github.com/zhuowei/cheese",
+        "https://github.com/sarabpal-dev/cheese-cake",
+        "https://github.com/ma4the/omae-wa-cheese-da"
+      ]
+    },
+    {
+      "cve_id": "CVE-2025-48757",
+      "title": "Lovable (<= 2025-04-15) 生成应用 Supabase 行级安全策略缺失致未认证数据读写漏洞",
+      "vendor": "Lovable",
+      "product": "Lovable",
+      "affected_versions": "Lovable <= 2025-04-15（2025-04-15 及之前生成且未启用严格 Supabase RLS 策略的应用）",
+      "summary": "Lovable 在 2025-04-15 及之前生成的 Web 应用若采用 Supabase 作为后端且未正确配置或启用行级安全（RLS）策略，由于客户端 JS 代码默认暴露公共 anon_key，未认证远程攻击者可直接绕过前端界面请求 Supabase PostgREST 接口，读取或篡改任意数据库表（包含用户 PII、密钥等敏感记录）。厂商对该漏洞归属存在争议（Disputed），认为应用数据访问控制策略应由平台客户自行配置并承担责任。",
+      "exploit_conditions": "1. 目标应用为 2025-04-15 及之前通过 Lovable 生成并部署，后端接入 Supabase；\n2. Supabase 公共 Schema 数据表未启用 RLS（ENABLE ROW LEVEL SECURITY），或配置了过于宽泛的放行策略（如 USING (true)），或前端 bundle 中泄露了 service_role 密钥；\n3. 客户端代码中包含对外公开的 Supabase 项目 URL 与 anon_key（默认架构特性）。",
+      "detection_and_hunting": "1. 受影响资产排查：盘点组织内通过 Lovable 或同类 AI 开发平台构建的线上应用，登录 Supabase Dashboard 逐表核查 Authentication > Policies 是否已启用 RLS，并检查是否存在 USING (true) 等无条件放行策略；\n2. 互联网暴露面核查：检查已部署前端静态 JS bundle（如 NEXT_PUBLIC_*/VITE_* 环境变量）中暴露的 Supabase URL、anon_key 与潜在泄露的 service_role 密钥，使用匿名请求探测 PostgREST 端点（/rest/v1/<table>）是否返回未授权表数据；\n3. 入侵日志与 IOC 排查：审计 Supabase API/PostgREST 访问日志中异常的大批量 SELECT/INSERT/UPDATE/DELETE 请求及绕过应用前端路由的外部 IP 直连查询，排查自动化审计或数据抓取脚本（如 cso-vibecheck 类扫描特征）。",
+      "remediation": "在 Supabase 后端为所有公共数据表强制启用行级安全（ALTER TABLE <table> ENABLE ROW LEVEL SECURITY;），配置基于会话身份 auth.uid() 的最小权限读写策略，并立即轮换任何已暴露至客户端的 service_role 密钥。",
+      "mitigation": "暂无法立即重构数据库策略时：\n1. 临时将敏感数据表移出 Supabase 对外暴露的 public schema 或暂停 PostgREST 公开接口访问；\n2. 在前置网关或代理层拦截非预期外部来源直接访问 /rest/v1/ 端点的批量读写请求。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2025-48757",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2025-48757",
+        "https://github.com/git-akki/cso-vibecheck",
+        "https://github.com/boxed-dev/vibe-coding-security",
+        "https://github.com/hazephoenix/agent-gate"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-107846",
+      "title": "bitcoinjs-lib Merkle 根重复交易校验绕过致区块伪造漏洞",
+      "vendor": "bitcoinjs",
+      "product": "bitcoinjs-lib",
+      "affected_versions": "bitcoinjs-lib >= 2.3.0, < 5.2.1；bitcoinjs-lib >= 6.0.0, < 6.1.8（含 6.1.0-rc.0）；bitcoinjs-lib >= 7.0.0-rc.0, < 7.0.2（分别修复于 5.2.1、6.1.8、7.0.2）",
+      "summary": "bitcoinjs-lib（>= 2.3.0 且 < 5.2.1、>= 6.0.0 且 < 6.1.8、>= 7.0.0-rc.0 且 < 7.0.2）的 fastMerkleRoot() 在计算奇数节点层 Merkle 树时通过复制末尾节点补齐，但未报告相邻重复哈希；Block.checkMerkleRoot()、Block.calculateMerkleRoot() 及 Block.checkTxRoots() / __checkMerkleRoot() 亦未检测交易列表中存在重复 txid 或相邻重复哈希（同类缺陷曾见于 CVE-2012-2459）。远程节点可在区块末尾追加重复交易构造字节流不同的伪造区块并保持原 Merkle 根、区块头与 PoW 有效，诱导依赖其区块校验的区块浏览器、交易所索引器或 SPV 客户端重复记账或错误拉黑诚实区块哈希引发拒绝服务（GHSA-8vv3-6qpc-gpw6）。",
+      "exploit_conditions": "1. 目标区块链服务（如区块浏览器、交易所充提索引器、SPV 轻节点）引入受影响版本的 bitcoinjs-lib（>= 2.3.0, < 5.2.1 / >= 6.0.0, < 6.1.8 / >= 7.0.0-rc.0, < 7.0.2）；\n2. 业务代码依赖 Block.checkTxRoots()、Block.checkMerkleRoot() 或 Block.calculateMerkleRoot() 校验来自不可信 P2P 节点的原始区块；\n3. 合法链上区块在 Merkle 树任意层级存在奇数节点（绝大多数真实区块均满足），攻击节点通过追加重复交易构造相同 Merkle 根与 PoW 的变异区块并向目标中继。",
+      "detection_and_hunting": "1. 受影响资产排查：检查 Node.js 与前端项目的 package.json / package-lock.json / yarn.lock，定位 bitcoinjs-lib 版本是否落入 >= 2.3.0, < 5.2.1、>= 6.0.0, < 6.1.8 或 >= 7.0.0-rc.0, < 7.0.2，并排查业务代码是否调用 Block.checkTxRoots() 或 Block.calculateMerkleRoot()；\n2. 互联网暴露面核查：核查直接接收外部比特币 P2P 区块消息或解析不可信区块十六进制载荷的索引服务、SPV 客户端及清算网关节点是否与可信全节点（如 Bitcoin Core）进行双重校验；\n3. 入侵日志与 IOC 排查：审计交易索引数据库与区块同步日志，排查同一区块哈希对应多份不同字节长度或交易数量的记录、单区块内出现重复 txid 的异常入账事件，以及诚实区块哈希被意外拉黑导致的同步停滞告警。",
+      "remediation": "升级 bitcoinjs-lib 至对应分支的安全修复版本：5.x 升至 5.2.1 及以上、6.x 升至 6.1.8 及以上、7.x 升至 7.0.2 及以上（提交 b79c7714c0687473dc6e25c69fc5fc597302c7a0；5.x 之前旧主版本无分支内补丁，须跨版本升级）。",
+      "mitigation": "暂无法立即升级依赖时：\n1. 在调用 Block.checkTxRoots() 前显式校验区块 transactions 数组中不存在重复 txid；\n2. 区块入账与索引校验优先以受信任的 Bitcoin Core 全节点 RPC（CheckBlock / bad-txns-duplicate 校验）作为权威依据，禁止仅依赖独立 JS 库解析不可信 P2P 区块。",
+      "official_url": "https://github.com/bitcoinjs/bitcoinjs-lib/security/advisories/GHSA-8vv3-6qpc-gpw6",
+      "references": [
+        "https://github.com/bitcoinjs/bitcoinjs-lib/security/advisories/GHSA-8vv3-6qpc-gpw6",
+        "https://github.com/bitcoinjs/bitcoinjs-lib/commit/b79c7714c0687473dc6e25c69fc5fc597302c7a0",
+        "https://github.com/0xgn-stack/bitcoinjs-merkle-poc",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-107846"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145420",
+      "title": "Apple macOS (< 27.3) libcryptex_core.dylib 越界读写致内存泄露与进程崩溃漏洞",
+      "vendor": "Apple",
+      "product": "macOS",
+      "affected_versions": "macOS < 27.3（修复于 macOS Golden Gate 27.3）",
+      "summary": "Apple macOS（macOS Golden Gate 27.3 之前版本）的 libcryptex_core.dylib 组件缺少边界检查，存在越界读取及受限越界写入缺陷（CWE-125）。本地恶意或被控应用程序可通过公开 PoC 触发越界内存操作，在调用进程上下文内实现任意相对内存读取（敏感信息泄露）或导致进程异常终止，官方已在 macOS Golden Gate 27.3 中通过完善边界检查修复该问题。",
+      "exploit_conditions": "1. 目标终端运行低于 macOS Golden Gate 27.3 的受影响 macOS 系统版本；\n2. 攻击者能够在本地执行恶意应用程序或触发依赖 libcryptex_core.dylib 的调用路径（AV:L / UI:R）。",
+      "detection_and_hunting": "1. 受影响资产排查：通过 MDM 资产平台或终端命令（sw_vers）盘点企业 Mac 设备操作系统版本，筛选低于 macOS Golden Gate 27.3 的设备清单；\n2. 互联网暴露面核查：该漏洞属于本地利用场景，重点排查研发及办公终端的软件安装来源控制（Gatekeeper/公证校验）、非授权二进制执行权限及远程协助工具入口；\n3. 入侵日志与 IOC 排查：审计 macOS 崩溃报告（~/Library/Logs/DiagnosticReports/ 与 /Library/Logs/DiagnosticReports/）中涉及 libcryptex_core.dylib 的异常越界内存崩溃记录，并排查可疑本地二进制（关联 oob_harness / arb_write_poc 等特征）。",
+      "remediation": "将受影响设备升级至 Apple 官方发布的 macOS Golden Gate 27.3 或更高版本系统更新。",
+      "mitigation": "暂无法系统升级时：\n1. 严格开启 macOS Gatekeeper 与系统完整性保护（SIP），仅允许运行经 Apple 公证的可信签名软件；\n2. 通过 MDM 限制普通终端用户的未签名程序执行与高敏进程调试权限。",
+      "official_url": "https://nvd.nist.gov/vuln/detail/CVE-2026-145420",
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-145420",
+        "https://github.com/SpyGdev/CVE-2026-145420"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-149991",
+      "exploit_conditions": "1. API 网关使用受影响版本的 ThreeMammals Ocelot（<= 25.0.3），且托管于 Kestrel 双栈监听套接字（如 ListenAnyIP）；\n2. 路由策略在 SecurityOptions.IPBlockedList 中仅配置了纯 IPv4 地址或网段规则，未包含对应的 IPv4-mapped IPv6（::ffff:x.x.x.x）形式，且未在反向代理层规范化 RemoteIpAddress；\n3. 攻击客户端通过 IPv4 网络直接访问网关，Kestrel 将源地址表示为 ::ffff:x.x.x.x 从而绕过字符串比对。",
+      "detection_and_hunting": "1. 受影响资产排查：检查 .NET 网关服务的 *.csproj 与 packages.lock.json 中 Ocelot NuGet 包版本（<= 25.0.3），并审计 ocelot.json / 路由配置是否使用 SecurityOptions.IPBlockedList；\n2. 互联网暴露面核查：核查网关 Kestrel 监听绑定模式是否采用双栈 ListenAnyIP，确认前置反向代理的源 IP 规范化行为，验证被封禁 IPv4 地址经双栈入口是否返回 HTTP 200 而非预期 HTTP 403；\n3. 入侵日志与 IOC 排查：审计 Ocelot 与 Kestrel 访问日志中 RemoteIpAddress 为 ::ffff:<受禁IPv4> 但仍被成功转发至下游服务的请求记录，排查绕过封禁名单的恶意探测或高频访问来源。",
+      "remediation": "关注 ThreeMammals/Ocelot 官方仓库与 GHSA-q34q-29jm-3r62 安全通告，待上游发布修复补丁后第一时间升级至已包含 IPAddress.MapToIPv4() 规范化逻辑的 Ocelot 安全版本。",
+      "mitigation": "暂无法升级版本时：\n1. 在所有受影响路由的 SecurityOptions.IPBlockedList 中为每个 IPv4 封禁项同步补充对应的 ::ffff:x.x.x.x 映射形式；\n2. 或改用 Kestrel 仅监听纯 IPv4 地址，亦或在 Ocelot SecurityMiddleware 之前添加自定义中间件调用 MapToIPv4() 统一规范化连接远程 IP；\n3. 将高危封禁策略下沉至前置 WAF、云安全组或独立反向代理层执行。"
+    },
+    {
+      "cve_id": "CVE-2025-34110",
+      "exploit_conditions": "1. 目标主机为 Windows 操作系统且运行 ColoradoFTP Server <= 1.3 Build 8；\n2. FTP 服务监听端口（默认 TCP 21）对攻击者网络可达，且启用了匿名登录（anonymous）或攻击者持有可发送 GET / PUT 命令的账户凭据；\n3. ColoradoFTP 服务进程对 FTP 根目录之外的 Windows 系统目录具备读或写权限。",
+      "detection_and_hunting": "1. 受影响资产排查：核查 Windows 服务器上部署的 Java FTP 服务端清单，确认是否存在 ColoradoFTP Server 1.3 Build 8 及更早版本；\n2. 互联网暴露面核查：通过资产测绘与端口扫描排查公网或不可信网段暴露的 TCP 21（FTP）及被动数据端口，核查服务端配置是否开启匿名访问及服务运行账户权限是否过高（如 SYSTEM/Administrator）；\n3. 入侵日志与 IOC 排查：审计 ColoradoFTP 服务日志及 Windows 文件访问审核日志，重点检索 FTP GET/PUT/MKDIR/DEL 命令参数中包含反斜杠遍历序列（如 \\\\\\..\\..\\..\\..\\）的请求，排查系统目录（如 C:\\Windows\\system32\\）中异常新增或被读取的敏感文件（关联 Metasploit 模块 colorado_ftp_traversal.rb 与 EDB-40231 探测特征）。"
+    },
+    {
+      "cve_id": "CVE-2026-145717",
+      "title": "F5 BIG-IP APM VDI Profile 未认证远程代码执行漏洞",
+      "official_url": "https://my.f5.com/manage/s/article/K000163963",
+      "references": [
+        "https://github.com/dinosn/CVE-2026-145717",
+        "https://github.com/CaptainAI-Labs/BIG-IP-F5-CVE-2026-145717",
+        "https://github.com/ashrafzaryouh/CVE-2026-145717"
+      ]
+    },
+    {
+      "cve_id": "CVE-2026-145683",
+      "title": "PgBouncer (< 1.26.2) 连接池会话凭据泄露与任意 SQL 执行漏洞",
+      "official_url": "https://www.pgbouncer.org/changelog.html#pgbouncer-126x",
+      "references": [
+        "https://github.com/Dannners/CVE-2026-145683_POC"
+      ]
+    }
+  ]
+}
