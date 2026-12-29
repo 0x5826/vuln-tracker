@@ -1,181 +1,301 @@
-🛡️ *漏洞情报日报 (2026-12-29)*
-新增: 112 | 进展更新: 63
+🛡️ *漏洞情报日报 (2026-12-30)*
+新增: 166 | 进展更新: 129
 
 *🆕 新增收录*
-• `CVE-2026-155261` (CVSS N/A [KEV在野利用]) Rocket Software Rocket Terminal Emulator Missing Authentication for Critical Function Vulnerability
-• `CVE-2022-51037` (CVSS 8.7 [公开PoC]) node-fetch 3.0.0 through 3.3.2 Denial of Service via Redirect Handling
-• `CVE-2026-111796` (CVSS 8.9 [公开PoC]) CVE-2026-111796 (SPIP)
-• `CVE-2026-128529` (CVSS 9.1) CVE-2026-128529 (CNA Disclosure)
-• `CVE-2026-138599` (CVSS 9.8) CVE-2026-138599 (NVD Disclosure)
-• `CVE-2026-140888` (CVSS 9.0) HCL Digital Experience and Digital Experience Compose may be affected by multiple vulnerabilities in HCL code and in open source components.
-• `CVE-2026-140889` (CVSS 9.3) HCL Digital Experience and Digital Experience Compose may be affected by multiple vulnerabilities in HCL code and in open source components.
-• `CVE-2026-145722` (CVSS 10.0) Systancia CyberElements Gate and CyberElements Cleanroom Mediation Server Remote Code Execution
-• `CVE-2026-149663` (CVSS 9.4) Privilege Escalation in Wing FTP Server
-• `CVE-2026-155829` (CVSS 8.7 [公开PoC]) homelab-diagram prior to 0.6.1 Missing Authentication on /ws/lifetime WebSocket Endpoint Allows Unauthenticated Shutdown
-• `CVE-2026-157206` (CVSS 9.3) CVE-2026-157206 (NVD Disclosure)
-• `CVE-2026-157923` (CVSS 9.3) Joomla Extension - templaza.com - Unauthenticated SQL injection in the Date view in TZ Portfolio+ extension 1.0.0-2.7.5
-• `CVE-2026-157948` (CVSS 9.3) Joomla Extension - templaza.com - Unauthenticated SQL injection in the Date view in TZ Portfolio extension 4.0.0-5.0.1
+• `CVE-2026-52728` (CVSS N/A [KEV在野利用]) pluginsGLPI GenericObject Improper Control of Generation of Code Vulnerability
+• `CVE-2020-15175` (CVSS N/A [KEV在野利用]) Teclib GLPI Files or Directories Accessible to External Parties Vulnerability
+• `CVE-2026-149358` (CVSS N/A [KEV在野利用]) CAREL boss Supervisors Use of Weak Credentials Vulnerability
+• `CVE-2025-9491` (CVSS 7.0 [公开PoC]) Microsoft Windows LNK File UI Misrepresentation Remote Code Execution Vulnerability
+• `CVE-2026-110271` (CVSS 9.1) Mojo::Server::Daemon versions before 9.51 for Perl do not emit the finish event of WebSockets when data is sent together with the handshake
+• `CVE-2026-110722` (CVSS 9.8) Apache Artemis, Apache ActiveMQ Artemis: A refused MQTT CONNECT destroys the persistent subscription state of the named client ID
+• `CVE-2026-113588` (CVSS 9.2) CVE-2026-113588 (NVD Disclosure)
+• `CVE-2026-118033` (CVSS 9.1) Apache Artemis, Apache ActiveMQ Artemis: Large MQTT packets can exhaust broker memory
+• `CVE-2026-118506` (CVSS 9.1) MIME::Lite versions before 3.039 for Perl allow text in a message part to add MIME parts via a predictable multipart boundary
+• `CVE-2026-126502` (CVSS 9.3) Omada Controller Unsafe Reflection Remote Code Execution
+• `CVE-2026-128840` (CVSS 9.1) Apache Answer: User-controlled notification webhooks can initiate unintended outbound requests
+• `CVE-2026-129497` (CVSS 9.6) Lemonldap::NG::Portal versions from 2.0.0 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl allow a Relying Party to skip the OpenID Connect and OpenID 2.0 user consent page via a confirm parameter in the authorization request
+• `CVE-2026-133670` (CVSS 9.2) Use of Weak Pseudo-Random Number Generator in Windu CMS
+• `CVE-2026-135274` (CVSS 9.1) Apache Karaf: viewer-role console user bypasses shell ACL via Gogo reflection redirection (RCE arbitrary file write)
+• `CVE-2026-135460` (CVSS 9.1) Apache HttpClient: SpkiPinningClientTlsStrategy matches SPKI pins against any peer-sent certificate, not the PKIX-validated path
+• `CVE-2026-135672` (CVSS 9.6) Lemonldap::NG::Portal versions from 2.0.0 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl allow bypass of a mandatory second factor by replaying a second factor login token as a registration token
+• `CVE-2026-135680` (CVSS 9.6) Lemonldap::NG::Portal versions from 2.0.0 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl allow a CAS service ticket to be exchanged for a ticket valid for any other CAS service via /cas/proxy
+• `CVE-2026-136273` (CVSS 9.8) Mojo::UserAgent versions before 9.54 for Perl accept truncated responses as complete when the connection is closed early
+• `CVE-2026-137445` (CVSS 9.8) Apache Airflow Keycloak provider: Keycloak auth manager: default roles let Viewer read audit logs, Variables and Connections
+• `CVE-2026-139821` (CVSS 8.7 [公开PoC]) Incorrect privilege assignment in PKP OJS/OMP/OPS
+• `CVE-2026-146782` (CVSS 9.8) Apache Beam ElasticsearchIO: Java SDK ElasticsearchIO bulk request injection
+• `CVE-2026-146869` (CVSS 9.1) Apache Airflow Celery provider: CeleryExecutor: scheduler decodes worker-writable result-backend data
+• `CVE-2026-146871` (CVSS 9.1) Apache Airflow Celery provider: No TLS hostname verification for the RabbitMQ broker
+• `CVE-2026-146890` (CVSS 9.8) Apache Airflow Apache Kafka provider: Hostname substring check sends the google_cloud_default token to any broker
+• `CVE-2026-148953` (CVSS 9.8) Apache ActiveMQ Client, Apache ActiveMQ All, Apache ActiveMQ: Deserialization Allowlist Bypass via Dynamic Proxy Interfaces
+• `CVE-2026-148989` (CVSS 9.1) Apache ActiveMQ Client, Apache ActiveMQ Broker, Apache ActiveMQ All, Apache ActiveMQ: TLS client authentication bypass following an initial handshake failure
+• `CVE-2026-149112` (CVSS 9.1) Apache ActiveMQ JAAS, Apache ActiveMQ All, Apache ActiveMQ: LDAP Authentication Bypass When the User Search Filter Is Missing or Empty
+• `CVE-2026-149377` (CVSS 9.8) JSON::Schema::Validate versions from 0.9.2 before 0.9.3 for Perl allow quadratic CPU use by encoding the full instance path for every scalar value in validate
+• `CVE-2026-149378` (CVSS 10.0) JSON::Schema::Validate versions before 0.9.3 for Perl allow JavaScript injection via uniqueKeys key names written unescaped into code generated by compile_js
+• `CVE-2026-149379` (CVSS 9.1) JSON::Schema::Validate versions before 0.9.3 for Perl accept line breaks, comments and display names in values that pass the email format
+• `CVE-2026-149380` (CVSS 9.8) JSON::Schema::Validate versions before 0.9.3 for Perl accept non-ASCII digits in the ipv4 format and out-of-range octets in IPv6 addresses with an embedded IPv4 address
+• `CVE-2026-149383` (CVSS 9.8) Apache Airflow Teradata provider: Teradata TdLoadOperator: unquoted tdload_options allow command injection on the SSH host
+• `CVE-2026-149384` (CVSS 9.8) Apache Airflow Samba provider: GCSToSambaOperator path traversal via backslashes in GCS object names
+• `CVE-2026-149385` (CVSS 9.1) Apache Airflow Microsoft Azure provider: GCS and S3 to Azure Blob transfers: path traversal via source object names
+• `CVE-2026-149386` (CVSS 9.8) Apache Airflow Snowflake provider: Snowflake COPY INTO operator: SQL injection via backslashes in file names
+• `CVE-2026-151086` (CVSS 9.8) Apache Perl: heap buffer overflow in Apache2::RequestRec::read() with negative LENGTH
+• `CVE-2026-154290` (CVSS 9.8) Apache ActiveMQ Broker, Apache ActiveMQ All, Apache ActiveMQ: Connector SSL context switched during adminstrative operation
+• `CVE-2026-154397` (CVSS 9.8) Apache Perl: Apache2::Status: shell command injection in the dot pipe (noh_b_graph)
+• `CVE-2026-155543` (CVSS 9.8 [公开PoC]) Template::Stash::Context versions before 3.107 for Perl allow request data to call class methods and run Perl by assigning to a member of a string
+• `CVE-2026-155545` (CVSS 9.1 [公开PoC]) Template::Plugin::Datafile versions before 3.107 for Perl allow templates to read Perl package variables via PerlIO layers in the encoding option
+• `CVE-2026-155547` (CVSS 9.8 [公开PoC]) Template::Document versions before 3.107 for Perl allow templates to plant blocks in cached templates that run in other users' pages via blocks()
+• `CVE-2026-155549` (CVSS 9.1 [公开PoC]) Template::VMethods versions before 3.107 for Perl expose and delete private members via a key argument to the item, exists, defined, delete and sort virtual methods
+• `CVE-2026-155550` (CVSS 9.8 [公开PoC]) Template::Directive versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled via a hash with a variable first key in a CALL directive
+• `CVE-2026-155551` (CVSS 9.8 [公开PoC]) Template::Stash::XS versions before 3.107 for Perl return an object's hash field in place of a method's error when the error quotes Perl's missing-method text
+• `CVE-2026-155553` (CVSS 9.8 [公开PoC]) Template::Filters versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled via a PerlIO layer in the redirect filter binmode option
+• `CVE-2026-155554` (CVSS 9.1 [公开PoC]) Template::Stash::XS versions before 3.107 for Perl build malformed UTF-8 strings when the list join virtual method joins UTF-8 items with a byte separator
+• `CVE-2026-155555` (CVSS 9.8 [公开PoC]) Template::Stash::XS versions before 3.107 for Perl read freed memory when a list held in a template variable is used as a variable name
+• `CVE-2026-155556` (CVSS 9.8 [公开PoC]) Template::Context versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled by passing a macro reference to INCLUDE
+• `CVE-2026-155561` (CVSS 9.8 [公开PoC]) Template::Namespace::Constants versions before 3.107 for Perl allow a constant value containing a backslash to run Perl with EVAL_PERL disabled
+• `CVE-2026-155563` (CVSS 9.1 [公开PoC]) Template::Stash versions before 3.107 for Perl leak one request's variables into later requests via a key in imported data that replaces the stash parent link
+• `CVE-2026-155567` (CVSS 9.8 [公开PoC]) Template::Directive versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled via a double-quoted string with nothing to interpolate
+• `CVE-2026-155580` (CVSS 9.3) Joomla Extension - fabrikar.com - Unauthenticated SQL injection in list filters in Fabrik 1.0.0-4.7.10, 5.0.0-5.6.0
+• `CVE-2026-155583` (CVSS 9.3) Joomla Extension - fabrikar.com - Unauthenticated SQL injection in list filter conditions in and not in in Fabrik 1.0.0-4.7.10, 5.0.0-5.6.0
+• `CVE-2026-155601` (CVSS 9.1 [公开PoC]) Template::Directive versions before 3.107 for Perl let the string Template::Iterator in FOREACH data make template processing fail
+• `CVE-2026-155603` (CVSS 9.8 [公开PoC]) Template::Plugins versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled when a chained plugin provider declines a plugin
+• `CVE-2026-155605` (CVSS 9.8 [公开PoC]) Template::Provider versions before 3.107 for Perl serve a cached template from outside a per-request INCLUDE_PATH when the requested name spells its relative path
+• `CVE-2026-155606` (CVSS 9.8 [公开PoC]) Template::Directive versions before 3.107 for Perl leak one request's variables into later requests when LAST or NEXT is used inside a MACRO
+• `CVE-2026-155610` (CVSS 9.8 [公开PoC]) Template::Parser versions before 3.107 for Perl allow a template file name containing a line feed to run Perl with EVAL_PERL disabled
+• `CVE-2026-155611` (CVSS 9.8 [公开PoC]) Template::VMethods versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled via a use after free in the list sort method
+• `CVE-2026-155614` (CVSS 9.1 [公开PoC]) Template::Filters versions before 3.107 for Perl allow templates to write files outside OUTPUT_PATH via a redirect file name that changes after its check
+• `CVE-2026-155615` (CVSS 8.8 [公开PoC]) Template::Stash versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled via a hash slice of the root stash
+• `CVE-2026-155617` (CVSS 9.8) Template::Plugin::Dumper versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled via a Sortkeys code reference
+• `CVE-2026-155619` (CVSS 9.8) Template::Parser versions before 3.107 for Perl allow templates to run Perl with EVAL_PERL disabled via a quoted BLOCK name containing a newline
+• `CVE-2026-156475` (CVSS 9.8) Apache Answer: Private Mode Content Remains Accessible After User Center Account Suspension or Deletion
+• `CVE-2026-156971` (CVSS 9.6) Lemonldap::NG::Portal versions from 2.0.16 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl accept unsigned SAML responses from Identity Providers loaded from federation metadata without a matching template
+• `CVE-2026-156972` (CVSS 9.8) Lemonldap::NG::Portal versions from 2.0.2 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl allow unauthenticated LDAP and Active Directory password changes via the login form when portalRequireOldPassword is disabled
+• `CVE-2026-156973` (CVSS 9.6) Lemonldap::NG::Common versions from 2.0.7 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl allow bypass of access rules that use varIsInUri because the expected path is matched anywhere in the request URI
+• `CVE-2026-156975` (CVSS 9.6) Lemonldap::NG::Portal versions from 2.0.0 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl generate predictable one-time tokens from a timestamp and 16 random bits
+• `CVE-2026-156976` (CVSS 9.6) Lemonldap::NG::Portal versions from 2.0.0 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl allow bypass of the Slave authentication shared secret because the received control header is used as a regular expression
+• `CVE-2026-156977` (CVSS 9.1) Lemonldap::NG::Portal versions from 2.0.4 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl allow a PKCE bypass via a repeated code_verifier parameter in the token request
+• `CVE-2026-156981` (CVSS 9.6) Lemonldap::NG::Portal versions from 2.0.16 before 2.16.11, from 2.17.0 before 2.21.7, from 2.22.0 before 2.24.0 for Perl allow HTTP response header injection via the host of the url parameter
+• `CVE-2026-156984` (CVSS 9.6) Unauthenticated stored XSS in the /debug/ log viewer
+• `CVE-2026-158212` (CVSS 9.1) Apache ActiveMQ, Apache ActiveMQ Broker, Apache ActiveMQ All: ConnectionId takeover kills connections before authentication completes
+• `CVE-2026-158226` (CVSS 8.6 [公开PoC]) X-Mesh-Mcp-Tool Header Spoofing Bypass of allowed_tools in Agent Mesh
+• `CVE-2026-158426` (CVSS 9.1) Dist::AutomationPolicy versions before 0.2.3 for Perl allow a policy file to set the path it is saved to via a filename key in from_json
+• `CVE-2026-158688` (CVSS 9.1) Net::Netmask versions before 3.000 for Perl create 0.0.0.0/0 from a malformed hexadecimal netmask
+• `CVE-2026-158693` (CVSS 9.1) URI::Template versions from 0.14_01 before 0.25 for Perl allow checks on template values to be bypassed via NFKC normalization before percent-encoding
+• `CVE-2026-159126` (CVSS 9.1) Apache Commons Lang: ExceptionUtils.getRootCauseStackTrace injection
+• `CVE-2026-159183` (CVSS 9.8) SQL::Abstract versions from 1.69 before 2.000004 for Perl allow SQL injection via a hashref column value in insert and update
+• `CVE-2026-160349` (CVSS 9.8) MooX::Cmd versions before 1.002 for Perl drop empty command line arguments, so an option given an empty value takes the next argument as its value
+• `CVE-2026-160350` (CVSS 9.8) MooX::Cmd versions before 0.009 for Perl allow argument injection via white space in a command line argument
+• `CVE-2026-160368` (CVSS 9.3) Joomla Extension - joomboost.com - SQL injection in list sorting in JoomVideos extension 1.0.0-6.1.7
+• `CVE-2026-160370` (CVSS 9.0) Joomla Extension - joomboost.com - Unrestricted file upload in uploads and imports in JoomVideos extension 1.0.0-6.1.8
+• `CVE-2026-160619` (CVSS 9.2) CVE-2026-160619 (NVD Disclosure)
+• `CVE-2026-160620` (CVSS 9.2) Privilege escalation via improper Unicode handling
+• `CVE-2026-160793` (CVSS 8.7 [公开PoC]) NUglify before 1.24.2 Uncontrolled Recursion in CSS Parser Causes Process Crash
+• `CVE-2026-160917` (CVSS 9.8) Net::SAML2 versions from 0.86 before 0.91 for Perl allow SAML authentication bypass via an IdP-signed element nested in a forged Assertion when part of the Response is encrypted
+• `CVE-2026-161295` (CVSS 9.2) Rocket Terminal Emulator Web Edition (RTE Web) and Rocket Web Deployment Manager (WDM) hard-coded shared service token
+• `CVE-2026-161302` (CVSS 9.1) Rocket Terminal Emulator Web Edition (RTE Web) and Rocket Web Deployment Manager (WDM) LDAP query injection
+• `CVE-2026-161321` (CVSS 9.2) eProsima Fast DDS: assertion failure in `SequenceNumber_t::operator+` when processing HEARTBEAT with `lastSN.high = INT32_MAX` — all readers crash simultaneously
+• `CVE-2026-161331` (CVSS 8.8 [公开PoC]) Slidev through 53.5.2 Cross-Site Request Forgery via Slide Save API
+• `CVE-2026-161340` (CVSS 8.8 [公开PoC]) Twenty before 2.38.0 Privilege Escalation via API Key Role Assignment
+• `CVE-2026-161347` (CVSS 9.3) Unmark before 2026.2 Unauthenticated SQL Injection via user_token
+• `CVE-2026-161355` (CVSS 9.2) Tunarr before 2026.12.1 Credential Exposure via Media Source URI Rebinding
+• `CVE-2026-161356` (CVSS 9.8) DRYTRIX TimeTracker 5.20.0 before 5.23.0 Authentication Bypass via SAML Login
+• `CVE-2026-161360` (CVSS 8.6 [公开PoC]) 2FAuth 9.0.1 before 9.0.2 Incorrect Authorization via Passport Token Refresh Route
+• `CVE-2026-161361` (CVSS 8.7 [公开PoC]) getID3 before 1.9.29 Memory Exhaustion via ASF and FLV Parsers
+• `CVE-2026-161408` (CVSS 8.7 [公开PoC]) CVE-2026-161408 (Koillection)
+• `CVE-2026-161469` (CVSS 9.8) HAMASTAR Technology｜MeetingHub - Brute-Force Protection Bypass
+• `CVE-2026-161543` (CVSS 9.2) cbitstruct before 1.2.2 Out-of-Bounds Read and Write via Bit Offset
+• `CVE-2026-161548` (CVSS 9.0 [公开PoC]) REDCELL before 0.23.0 Host Root Code Execution via Default PostgreSQL Credentials
+• `CVE-2026-161551` (CVSS 8.8 [公开PoC]) RedAmon 3.2.0 before 8.1.1 Argument Injection via nmapTimingTemplate
+• `CVE-2026-161556` (CVSS 9.4) Multica Desktop through 0.19.0 Local File Read and Token Theft via HTML Preview
+• `CVE-2026-161564` (CVSS 8.5 [公开PoC]) SpeechBrain through 1.1.2 Unsafe Deserialization via MiniBatchKMeansSklearn Checkpoint Loader
+• `CVE-2026-161566` (CVSS 8.7 [公开PoC]) MQTT.js 5.6.0 before 5.18.0 Denial of Service via Repeated CONNACK Server Keep Alive
+• `CVE-2026-161567` (CVSS 9.8 [公开PoC]) Magic before 24.5.10 Sandbox Escape via Un-Pinned io.file.execute Whitelist Grant
+• `CVE-2026-161571` (CVSS 9.8) Manage My Damn Life 0.10.5 before 0.11.1 Weak Password Recovery via otpIsValid
+• `CVE-2026-161884` (CVSS 9.1) vutuv 7.76.0 before commit e85a67df Improper Restriction of Excessive Authenticator Code Attempts
+• `CVE-2026-161903` (CVSS 9.3) XWiki Platform Dashboard Macro vulnerable to remote code execution via dashboard gadget titles
+• `CVE-2026-161908` (CVSS 9.3) XWiki Platform Notifications Application vulnerable to unauthenticated remote code execution via XWikiUserNotificationsSheet
+• `CVE-2026-161950` (CVSS 9.1) Twenty before 2.36.0 Improper Authentication via Approved Access Domain Sign-Up
+• `CVE-2026-162000` (CVSS 9.8) upload-server-1 through 3.0.0 Missing Authentication via Command Executor and Log Watcher APIs
+• `CVE-2026-162003` (CVSS 9.3) HentaiPark 0.14.5 before 0.17.3 Authentication Bypass via Percent-Encoded API Path
+• `CVE-2026-162050` (CVSS 9.1) dj-rest-auth 7.2.0 before 7.3.2 TOTP Code Replay via TOTP.validate_code
+• `CVE-2026-162051` (CVSS 9.8) NocoBase plugin-ai 2.1.0 before 2.2.66 Privilege Escalation via aiWorkflowTasks:create
+• `CVE-2026-162058` (CVSS 9.1) Nebulynk before 0.8.6 Two-Factor Authentication Bypass via POST /authentication
+• `CVE-2026-162065` (CVSS 9.8) jiuwenswarm through 0.2.11 Missing Authentication via JiuwenBox Sandbox Management API
+• `CVE-2026-162076` (CVSS 9.2) Rasa through 3.6.21 Path Traversal via Model Server filename Header
+• `CVE-2026-162078` (CVSS 9.8) UVdesk core-framework through 1.1.7 Path Traversal via Microsoft 365 Email Attachment Filename
+• `CVE-2026-162081` (CVSS 9.1) CoAI through 4.0.0 Improper Certificate Validation via newClient() in utils/net.go
+• `CVE-2026-162148` (CVSS 9.1) Needle 3.1.0 before 3.5.3 and 4.0.0 before 4.0.1 Improper Certificate Validation via Shared Agent
+• `CVE-2026-162152` (CVSS 9.1) HasteHealth before 0.135.1 TOTP Brute Force via totp_verification_post()
+• `CVE-2026-162163` (CVSS 9.3) Meteor before 3.3.4, 3.4.3, and 3.5.4 Prototype Pollution via EJSON $escape
+• `CVE-2026-162164` (CVSS 9.3) Meteor before 3.4.4 and 3.5.5 NoSQL Injection via requestLoginTokenForUser selector.id
+• `CVE-2026-162279` (CVSS 9.2) debug: Remote debugger cookie is not checked for some kinds of clients
+• `CVE-2026-20963` (CVSS 9.8) Microsoft SharePoint Remote Code Execution Vulnerability
+• `CVE-2026-21509` (CVSS 7.8) Microsoft Office Security Feature Bypass Vulnerability
+• `CVE-2026-21510` (CVSS 8.8) Windows Shell Security Feature Bypass Vulnerability
+• `CVE-2026-33824` (CVSS 9.8) Windows Internet Key Exchange (IKE) Service Extensions Remote Code Execution Vulnerability
+• `CVE-2026-43284` (CVSS 8.8 [公开PoC]) xfrm: esp: avoid in-place decrypt on shared skb frags
+• `CVE-2026-44420` (CVSS 8.8 [公开PoC]) FreeRDP cliprdr server heap-buffer-overflow via undersized capabilitySetLength in CB_CLIP_CAPS
+• `CVE-2026-49160` (CVSS 7.5) HTTP.sys Denial of Service Vulnerability
+• `CVE-2026-54392` (CVSS 8.8 [公开PoC]) FirstWave NMIS before 9.7.0 OS Command Injection via SMS Notification Contact Mobile Number
+• `CVE-2026-56108` (CVSS 8.8 [公开PoC]) FirstWave NMIS before 9.7.0 OS Command Injection via Node Host in fping Availability Monitoring
+• `CVE-2026-56110` (CVSS 8.8 [公开PoC]) FirstWave NMIS before 9.7.0 OS Command Injection via netsend Escalation Policy Target
+• `CVE-2026-58117` (CVSS 8.8 [公开PoC]) FirstWave NMIS before 9.7.0 OS Command Injection via Node Host in Port Service Checks
+• `CVE-2026-61395` (CVSS 9.8) A Key Management Weakness Vulnerability in Nokia Cloud Mobility Manager (CMM)
+• `CVE-2026-61522` (CVSS 9.8) cohere-terrarium through 1.0.1 Sandbox Escape via Unrestricted ctypes Module
+• `CVE-2026-65691` (CVSS 9.8) Microweber CMS before 2.0.21 Unauthenticated Arbitrary Class Method Invocation via /api Dispatcher
+• `CVE-2026-82515` (CVSS 9.8) Pulumi MCP Server < 0.3.0 Unauthenticated Remote Code Execution via HTTP Transport
+• `CVE-2026-89014` (CVSS 9.8) DrayTek VigorAP DrayOS5 before 5.1.2 Unauthenticated OS Command Injection via pid Parameter
+• `CVE-2026-89015` (CVSS 9.8) DrayTek VigorAP DrayOS5 before 5.1.2 Authentication Bypass via Empty op=552 Request
+• `CVE-2026-92812` (CVSS 9.8 [公开PoC]) Decap CMS < 3.11.0 Path Traversal via Sibling Directory Prefix Matching
+• `CVE-2026-92815` (CVSS 8.7 [公开PoC]) changedetection.io through 0.60.6 SSRF via browser-step Goto URL
+• `CVE-2026-97684` (CVSS 9.1) Apache ActiveMQ, Apache ActiveMQ Artemis: Creating a "shared" queue skips the createAddress permission check
 • `CVE-2026-158151` (CVSS 8.7 [公开PoC]) Netcore POWER 8L Get WAN Type CGI Action get_wan_type.cgi nc_uiname2if null pointer dereference
-• `CVE-2026-158257` (CVSS 8.7 [公开PoC]) Community Store for Concrete CMS before 2.8.2 Order Total Manipulation via Cart::add
-• `CVE-2026-158293` (CVSS 8.5 [公开PoC]) deflacue before 2.1.1 OS Command Injection via Cue Sheet Metadata
-• `CVE-2026-158296` (CVSS 8.5 [公开PoC]) cardiac-geometries before 1.1.9 Code Injection via eval() in Geometry.from_file()
 • `CVE-2026-158538` (CVSS 8.7 [公开PoC]) Intelbras IM3 C Firmware Upgrade Endpoint Demo missing authentication
-• `CVE-2026-158876` (CVSS 8.7 [公开PoC]) Goccy go-json 0.10.0 before 0.12.0 Denial of Service via JSON Path Get
-• `CVE-2026-159003` (CVSS 8.7 [公开PoC]) Uptime Kuma Apprise notification provider allows authenticated CLI argument injection
-• `CVE-2026-159141` (CVSS 8.7 [公开PoC]) FileGator 8.0.0-rc1 before 8.1.3 Authentication Bypass via Case-Insensitive User Cache
-• `CVE-2026-159432` (CVSS 8.6 [公开PoC]) Zr.Admin.NET through 4.0.0 Authorization Bypass via UserId in SysUserService
-• `CVE-2026-159435` (CVSS 8.6 [公开PoC]) rConfig Core before 8.3.11 and Pro before 8.5.1 Authentication Bypass via Password Reset
-• `CVE-2026-159436` (CVSS 8.5 [公开PoC]) rConfig Core 8.0.0 before 8.3.11 Local Privilege Escalation via Apache Configuration Symlink
-• `CVE-2026-159444` (CVSS 8.8 [公开PoC]) Platypush before 1.4.2 Stored XSS via Track Metadata in Music Notifications
-• `CVE-2026-159698` (CVSS 8.7 [公开PoC]) TastyIgniter ti-theme-orange 4.1.5 before 4.6.2 Payment Amount Manipulation via onChoosePayment
-• `CVE-2026-159701` (CVSS 8.6 [公开PoC]) TastyIgniter ti-ext-api 4.0.0 before 4.6.6 Missing Authorization via Nested Relation Writes
-• `CVE-2026-159702` (CVSS 8.8 [公开PoC]) TastyIgniter ti-ext-user 4.0.0 before 4.4.3 and core 4.0.0 before 4.6.5 Privilege Escalation via super_user
-• `CVE-2026-160021` (CVSS 8.7 [公开PoC]) Taskosaur before 0.1.4 Cross-Tenant Task Takeover via Jira Sync
-• `CVE-2026-160025` (CVSS 8.8 [公开PoC]) Websoft9 before 2.4.7 Hard-coded API Key in apphub Control-Plane API
-• `CVE-2026-160089` (CVSS 8.7 [公开PoC]) CharLS 1.0 before 2.4.6 Heap Buffer Over-read via Non-Default RESET Value
-• `CVE-2026-160121` (CVSS 8.7 [公开PoC]) Mockoon 5.1.0 before 9.12.0 Denial of Service via File Descriptor Leak
-• `CVE-2026-160127` (CVSS 8.8 [公开PoC]) wvp-GB28181-pro through v2.7.4-20260107 Privilege Escalation via UserApiKeyController
-• `CVE-2026-160132` (CVSS 8.7 [公开PoC]) css-select through 7.0.0 Denial of Service via General Sibling Combinator
-• `CVE-2026-160207` (CVSS 8.5 [公开PoC]) Jarvis Registry asc0.3.0 before asc0.6.0 Path Traversal via A2A HTTP+JSON Proxy
-• `CVE-2026-160225` (CVSS 8.5 [公开PoC]) NDlib 6.0.0 through 6.0.1 Code Injection via NDQL WHEN and UPDATE Expressions
-• `CVE-2026-160230` (CVSS 8.6 [公开PoC]) Schmitech ORBIT 2.3.1 before 2.3.7 SQL Injection via QASSQLRetriever config.table
-• `CVE-2026-160237` (CVSS 8.8 [公开PoC]) PwnDrop through 1.0.1 Missing Authorization via WebDAV PUT File Truncation
-• `CVE-2026-160239` (CVSS 8.8 [公开PoC]) rustguac 0.2.0 before 1.15.5 Privilege Escalation via POST /api/me/tokens
-• `CVE-2026-160240` (CVSS 8.6 [公开PoC]) rustguac 1.14.0 before 1.15.5 Privilege Escalation via POST /api/admin/user-tokens
 • `CVE-2026-160242` (CVSS 9.6 [公开PoC]) GoYourLife GOLiFE CARE X BLE Firmware out-of-bounds write
-• `CVE-2026-160357` (CVSS 9.3) Unauthenticated Remote Code Execution in Hitachi Content Platform
-• `CVE-2026-160395` (CVSS 8.6 [公开PoC]) Cronicle through 0.9.150 Privilege Escalation via JOB_LOG Symlink Following
-• `CVE-2026-160397` (CVSS 8.7 [公开PoC]) Expr before 1.18.2 Memory Budget Bypass via toJSON, string and flatten
-• `CVE-2026-160446` (CVSS 8.7 [公开PoC]) L-Shop 1.0.0-beta2 Payment Callback Forgery via Disabled Robokassa Payer
-• `CVE-2026-160552` (CVSS 8.7 [公开PoC]) canSnippet through 2.0.0 SQL Injection via tag Parameter in tags.php
-• `CVE-2026-160554` (CVSS 8.7 [公开PoC]) ZanborPanel through 2.5 SQL Injection via code Parameter in callback_zarinpal.php
-• `CVE-2026-160558` (CVSS 8.7 [公开PoC]) OSHMI through 6.32 Local File Read via file: Scheme Bypass in proxy.php
-• `CVE-2026-160560` (CVSS 8.8 [公开PoC]) iot-master 0.7.0 Missing Authorization via POST /api/password/:id
-• `CVE-2026-160569` (CVSS 8.8 [公开PoC]) ESPnet before 202609.post2 RCE via Unsafe YAML Load of ParallelWaveGAN Config
 • `CVE-2026-160603` (CVSS 10.0) Mercury MAX1500G dms os command injection
-• `CVE-2026-160625` (CVSS 8.7 [公开PoC]) aegra-cli before 0.14.1 Unauthenticated API Exposure via aegra dev Defaults
-• `CVE-2026-160651` (CVSS 10.0) sshpiper before 1.6.4 Authentication Bypass via kubernetes and yaml Plugin TestPassword
-• `CVE-2026-160653` (CVSS 8.7 [公开PoC]) go-libp2p 0.42.0 before 0.54.0 Resource Limit Bypass via WebTransport httpHandler
-• `CVE-2026-160656` (CVSS 8.6 [公开PoC]) Dromara Warm-Flow 1.8.6 before 2.1.2 SpEL Sandbox Bypass via SpelHelper.parseExpression
-• `CVE-2026-160657` (CVSS 9.8) Papercut SMTP 8.0.0 before 8.1.1 Unauthenticated RCE via Rules API
-• `CVE-2026-160661` (CVSS 8.5 [公开PoC]) TREK 5.0.0 before 5.2.0 Authentication Bypass via SSO-Link Backfill Migration
-• `CVE-2026-160662` (CVSS 8.6 [公开PoC]) Atlantis 0.30.0 before 0.50.0 OS Command Injection via External Team Allowlist
-• `CVE-2026-160675` (CVSS 9.8) Magic before 24.5.19 Account Takeover via change-password Endpoint
-• `CVE-2026-160690` (CVSS 9.6 [公开PoC]) CVE-2026-160690 (NVD Disclosure)
-• `CVE-2026-160691` (CVSS 9.5) CVE-2026-160691 (NVD Disclosure)
-• `CVE-2026-160692` (CVSS 9.0) CVE-2026-160692 (NVD Disclosure)
-• `CVE-2026-160694` (CVSS 9.1) CVE-2026-160694 (ITfoxtec.Identity.Saml2)
-• `CVE-2026-160697` (CVSS 9.3) CVE-2026-160697 (NVD Disclosure)
-• `CVE-2026-160777` (CVSS 9.8 [公开PoC]) HaloPSA < 2.250.115 and Beta < 2.264.9 Unauthenticated Authentication Bypass via Slack Import in /api/Tickets
-• `CVE-2026-160778` (CVSS 9.2) HaloPSA < 2.250.115 and Beta < 2.264.9 Missing Authorization via Knowledge Base Article Vote in /api/kbarticle/vote
-• `CVE-2026-160819` (CVSS 9.3) XWiki Platform Wiki Application vulnerable to remote code execution via WikiManager.CreateWiki
-• `CVE-2026-160826` (CVSS 9.1) WonderCMS before 3.7.2 Missing Login Rate Limiting via loginAction
-• `CVE-2026-160829` (CVSS 9.4) LuCI luci-app-firewall through 25.12.7 Stored XSS via DHCP Host Name Tooltip
-• `CVE-2026-160846` (CVSS 8.5 [公开PoC]) CellProfiler through 4.2.9 Code Execution via FilterObjects Classifier Model File
-• `CVE-2026-160847` (CVSS 8.8 [公开PoC]) NASA CryptoLib through 1.5.2 Out-of-Bounds Write via Crypto_Key_OTAR()
-• `CVE-2026-160850` (CVSS 9.2 [公开PoC]) phpxmlrpc before 4.11.8 PHP Code Injection via Wrapper::buildWrapMethodSource
-• `CVE-2026-160861` (CVSS 9.2) Baihu Panel 1.1.17 before 1.8.2 Missing Authentication via TravelProxyMiddleware
-• `CVE-2026-160872` (CVSS 9.8) Little Backup Box through 1.0.0 OS Command Injection via PARAM2 in cmd.php
-• `CVE-2026-160873` (CVSS 9.8) PCLink before 5.2.1 Missing Authentication via /ui/pairing/approve Leading to RCE
-• `CVE-2026-160877` (CVSS 8.7 [公开PoC]) bird-lg-go before 1.5.0 Denial of Service via Inline show route Filter
-• `CVE-2026-160887` (CVSS 9.6) Pangolin 1.0.0-beta.9 before 1.26.0 Authentication Bypass via verifyResourceSession Cache
-• `CVE-2026-160889` (CVSS 8.7 [公开PoC]) Gately before 0.7.7 Denial of Service via Unbounded STUN UDP Forwarding Sessions
-• `CVE-2026-160890` (CVSS 9.1) dumbproxy before 1.52.5 Improper Certificate Validation via utls-fp with sni or peername
-• `CVE-2026-160891` (CVSS 9.1) RouteDNS before 1.0.6 Improper Hostname Verification in DTLS Client
-• `CVE-2026-160897` (CVSS 9.1 [公开PoC]) Authorizer 2.0.0-rc.1 before 2.5.4 MFA Bypass via resend_otp Challenge Session
-• `CVE-2026-160898` (CVSS 8.8 [公开PoC]) Teable before 2026-12-27T12-44-51Z.4511 Authorization Bypass via Link Field Storage Keys
-• `CVE-2026-160913` (CVSS 9.9) Improper Link Resolution Before File Access in rdiffweb
-• `CVE-2026-160938` (CVSS 9.3) XWiki OpenID Connect Authenticator vulnerable to authentication bypass via unverified ID tokens
-• `CVE-2026-160946` (CVSS 8.7 [公开PoC]) msgpack-java jackson-dataformat-msgpack before 0.9.14 DoS via Unbounded Nesting Depth
-• `CVE-2026-160954` (CVSS 9.8) SOGo 2.0.0 before 5.12.13 Unauthenticated SQL Injection via Session Cookie
-• `CVE-2026-160960` (CVSS 9.1) TranslateBooksWithLLMs before 1.8.2 Path Traversal via DELETE /api/checkpoint
-• `CVE-2026-160967` (CVSS 9.3) TestLink version 1.9.20 and prior code injection vulnerability
-• `CVE-2026-161178` (CVSS 9.9) Arkeep: Non-admin argument injection in backup `sources` permits OS command execution on the agent via restic --password-command
-• `CVE-2026-161180` (CVSS 9.9 [公开PoC]) Borg Backup Server: Authenticated Borg argument injection permits root command execution on backup agents
-• `CVE-2026-161190` (CVSS 8.8 [公开PoC]) python-arango: AQL Injection via Unsanitized Filter Field Names in `build_filter_conditions()`
-• `CVE-2026-161201` (CVSS 8.6 [公开PoC]) SmallVec: Safe Cow::Owned conversion leaves SmallVec owning freed memory
-• `CVE-2026-161211` (CVSS 9.8) Nu Html Checker: Remote code execution in the checker service through request-supplied schemas
-• `CVE-2026-161262` (CVSS 9.9) Cross-database authorization bypass via /_admin/aardvark grants superuser access to any authenticated user
-• `CVE-2026-161268` (CVSS 9.9) ArangoDB Foxx management actions allow privileged JavaScript execution
-• `CVE-2026-161269` (CVSS 9.8) ArangoDB: JWT algorithm confusion in ES256 folder mode: forged HS256 token signed with the EC *public* key authenticates as superuser
-• `CVE-2026-161273` (CVSS 9.9) ArangoDB JavaScript security options have insecure defaults
-• `CVE-2026-161281` (CVSS 9.9) ArangoDB: Missing authorization on the isSystem task flag allows arbitrary host file read/write as root (RCE) via POST /_api/tasks
-• `CVE-2026-48742` (CVSS 9.9 [公开PoC]) Coolify has cross-team IDOR on Service edit/delete/start/stop via `Project/Service/Index` and `Project/Service/Heading` Livewire components
-• `CVE-2026-48908` (CVSS 10.0) Joomla Extension - joomshaper.com - Remote Code Execution in SP Pagebuilder extension for Joomla < 6.6.2
-• `CVE-2026-48939` (CVSS 10.0 [公开PoC]) Joomla Extension - icagenda.com - Remote Code Execution in iCaganda extension for Joomla < 4.0.8/3.9.15
-• `CVE-2026-56290` (CVSS 10.0) Joomla Extension - joomlack.fr - Unauthenticated file upload in Page Builder CK extension < 3.6.0
-• `CVE-2026-56291` (CVSS 10.0) Joomla Extension - balbooa.com - Unauthenticated file upload in Balbooa Forms extension < 2.4.1
-• `CVE-2026-92752` (CVSS 8.7 [公开PoC]) metasfresh Unauthorized Access via Document Attachments and Comments Endpoints
-• `CVE-2026-127006` (CVSS 7.1 [公开PoC]) Nexi XPay - Cross-Site Scripting
-• `CVE-2025-34073` (CVSS 10.0 [公开PoC]) CVE-2025-34073 (GitHub 公开 PoC)
-• `CVE-2025-69212` (CVSS 9.4 [公开PoC]) CVE-2025-69212 (GitHub 公开 PoC)
-• `CVE-2026-132519` (CVSS 8.8 [公开PoC]) CVE-2026-132519 (GitHub 公开 PoC)
-• `GHSA-QPC4-4J9Q-WC9G` (CVSS 9.8 [公开PoC]) Cacti (<= 1.2.31) Nginx 与 PHP-FPM 路径解析未认证管理员创建漏洞（0-day / 公开 PoC）
-• `CVE-2026-149118` (CVSS N/A) Apache ActiveMQ Classic WebSocket 子协议协商未认证远程代码执行漏洞
-• `CVE-2026-160591` (CVSS 8.5) Vim (< 9.2.1608) Modeline 终端键码注入命令执行漏洞
-• `GHSA-JHMH-WQ24-GP3P` (CVSS 9.3) Vercel eve (>= 0.7.0, < 0.83.0) 自托管工作流端点未认证远程代码执行漏洞
+• `CVE-2026-150156` (CVSS 9.1 [公开PoC]) OpenCloud >= 5.0.0 - Proxy Authentication Bypass to CalDAV/CardDAV
+• `CVE-2026-108107` (CVSS 9.8 [公开PoC]) PHPNuxBill - SQL Injection
+• `CVE-2024-5806` (CVSS 9.1 [公开PoC]) Progress MOVEit Transfer - Authentication Bypass
+• `CVE-2026-120028` (CVSS 7.0 [公开PoC]) CVE-2026-120028 (GitHub 公开 PoC)
+• `CVE-2026-120029` (CVSS 8.8 [公开PoC]) CVE-2026-120029 (GitHub 公开 PoC)
+• `CVE-2026-152976` (CVSS 7.1 [公开PoC]) CVE-2026-152976 (GitHub 公开 PoC)
+• `CVE-2026-157642` (CVSS 7.5) Linux Kernel "BunkerBuster" IPv6 分片重组防火墙绕过漏洞（多发行版暂未发布补丁）
+• `GHSA-CJ62-77F8-5J8P` (CVSS N/A) Laravel Livewire (>= 4.3.2, < 4.4.14) 分页组件未认证 PHP 远程代码执行漏洞
+• `CVE-2026-81735` (CVSS 10.0 [公开PoC]) ByteDance UI-TARS MCP HTTP 服务未认证任意命令执行漏洞（在野利用 / npm 未修复）
+• `GHSA-H392-JWJC-V348` (CVSS 9.6) ByteDance UI-TARS mcp-http-server DNS 重绑定致本地远程命令执行漏洞（未修复 0-day）
+• `CVE-2026-160795` (CVSS 8.7) Alinto SOPE / SOGo (<= 5.12.14) 与 mailcow (< 2026-12b) 未认证路径遍历任意文件读取漏洞（确认在野利用）
+• `CVE-2026-137688` (CVSS 8.2) QEMU vhost-net 释放后重用虚拟机逃逸漏洞（需宿主机与虚拟机断电冷重启）
+• `CVE-2026-160621` (CVSS 7.5) PaperCut MF (< 26.0.8 / < 25.0.15) 卡号转换脚本遗留通配配置致远程代码执行漏洞
+• `CVE-2026-160616` (CVSS 7.1) PaperCut NG/MF (< 26.0.8 / < 25.0.15) 外部 API 访问控制粒度不足致配置篡改漏洞
+• `CVE-2026-160617` (CVSS 7.1) PaperCut MF (< 26.0.8 / < 25.0.15) 外部 API 敏感配置读取漏洞
+• `CVE-2026-150054` (CVSS 6.3) PaperCut NG/MF (< 26.0.8 / < 25.0.15) Release Station 弱令牌与未认证用户注册漏洞（4 漏洞链入口）
+• `CVE-2026-160618` (CVSS 5.9) PaperCut MF (< 26.0.8 / < 25.0.15) 外部 API 扫描目标路径校验缺失致任意文件写入漏洞
 
 *🔄 已有漏洞新进展*
-• `CVE-2026-152654`: 列入 CISA KEV 在野利用目录
-• `CVE-2026-139968`: 列入 CISA KEV 在野利用目录
-• `CVE-2026-131524`: GitHub 出现公开 PoC 利用代码
-• `CVE-2020-37295`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
-• `CVE-2026-102883`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.2 · 含 Exploit 标记）
+• `CVE-2026-161211`: 列入 CISA KEV 在野利用目录；CVE.org (CNA) 公开披露（CVSS 9.8）；GHSA 审核通告发布（CRITICAL）
+• `CVE-2026-155261`: 列入 CISA KEV 在野利用目录；CVE.org (CNA) 公开披露（CVSS 7.2）
+• `CVE-2026-133381`: CVSS 调整: 8.5 → 9.9
+• `CVE-2026-133382`: CVSS 调整: 8.0 → 9.1
+• `CVE-2026-133383`: CVSS 调整: 8.0 → 9.1
+• `CVE-2026-133386`: CVSS 调整: 7.5 → 9.8
+• `CVE-2026-149118`: CVE.org (CNA) 公开披露（CVSS 8.1）
+• `CVE-2026-157206`: CVE.org (CNA) 公开披露（CVSS 9.3）
+• `CVE-2026-157923`: CVE.org (CNA) 公开披露（CVSS 9.3）
+• `CVE-2026-157948`: CVE.org (CNA) 公开披露（CVSS 9.3）
+• `CVE-2026-159194`: CVE.org (CNA) 公开披露（CVSS 9.9）
+• `CVE-2026-160357`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-160591`: CVE.org (CNA) 公开披露（CVSS 8.5）
+• `CVE-2026-160778`: NVD 公开披露（CVSS 9.2）
+• `CVE-2026-160960`: CVE.org (CNA) 公开披露（CVSS 9.1）
+• `CVE-2026-161262`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-161268`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-161269`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.8）
+• `CVE-2026-161273`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-161281`: CVE.org (CNA) 公开披露（CVSS 9.9 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.9）
+• `CVE-2020-37295`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
+• `CVE-2022-51037`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-102883`: CVE.org (CNA) 公开披露（CVSS 9.2 · 含 Exploit 标记）
 • `CVE-2026-103052`: CVE.org (CNA) 公开披露（CVSS 9.8）
 • `CVE-2026-108172`: CVE.org (CNA) 公开披露（CVSS 9.6 · 含 Exploit 标记）
-• `CVE-2026-118148`: 状态变更: POC_PUBLIC → PATCHED
-• `CVE-2026-122186`: CVSS 调整: 9.3 → 9.8；NVD 修订更新（CVSS 9.8）
+• `CVE-2026-111796`: CVE.org (CNA) 公开披露（CVSS 8.9 · 含 Exploit 标记）
+• `CVE-2026-128529`: CVE.org (CNA) 公开披露（CVSS 9.1）
 • `CVE-2026-128955`: CVE.org (CNA) 公开披露（CVSS 9.8）
-• `CVE-2026-132566`: 状态变更: POC_PUBLIC → PATCHED
-• `CVE-2026-154786`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.6 · 含 Exploit 标记）
+• `CVE-2026-138599`: CVE.org (CNA) 公开披露（CVSS 9.8）
+• `CVE-2026-140888`: CVE.org (CNA) 公开披露（CVSS 9.0）
+• `CVE-2026-140889`: CVE.org (CNA) 公开披露（CVSS 9.3）
+• `CVE-2026-145722`: CVE.org (CNA) 公开披露（CVSS 10.0）
+• `CVE-2026-149663`: CVE.org (CNA) 公开披露（CVSS 9.4）
+• `CVE-2026-154786`: CVE.org (CNA) 公开披露（CVSS 9.6 · 含 Exploit 标记）
 • `CVE-2026-155818`: CVE.org (CNA) 公开披露（CVSS 9.8）
+• `CVE-2026-155829`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
 • `CVE-2026-157519`: CVE.org (CNA) 公开披露（CVSS N/A）
-• `CVE-2026-158336`: 状态变更: NEW → PATCHED；CVE.org (CNA) 公开披露（CVSS 9.1）
+• `CVE-2026-158257`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-158336`: CVE.org (CNA) 公开披露（CVSS 9.1）
 • `CVE-2026-158339`: CVE.org (CNA) 公开披露（CVSS 9.1）
-• `CVE-2026-158987`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
-• `CVE-2026-159153`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
+• `CVE-2026-158987`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
+• `CVE-2026-159153`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
 • `CVE-2026-159159`: CVE.org (CNA) 公开披露（CVSS 9.3）
 • `CVE-2026-159160`: CVE.org (CNA) 公开披露（CVSS 9.3）
-• `CVE-2026-159194`: CVE.org (CNA) 公开披露（CVSS 9.9）
+• `CVE-2026-159436`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
+• `CVE-2026-159444`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）
 • `CVE-2026-159612`: CVE.org (CNA) 公开披露（CVSS 9.6）
-• `CVE-2026-160082`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.1 · 含 Exploit 标记）
-• `CVE-2026-160088`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.2 · 含 Exploit 标记）
-• `CVE-2026-160184`: CVE.org (CNA) 公开披露（CVSS 9.0 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.0）
-• `CVE-2026-160185`: CVE.org (CNA) 公开披露（CVSS 9.9 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.9）
-• `CVE-2026-160196`: CVE.org (CNA) 公开披露（CVSS 10.0 · 含 Exploit 标记）；NVD 公开披露（CVSS 10.0）
-• `CVE-2026-160222`: 状态变更: PATCHED → POC_PUBLIC；CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）
-• `CVE-2026-160307`: CVE.org (CNA) 公开披露（CVSS 9.9 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.9）
-• `CVE-2026-160308`: CVE.org (CNA) 公开披露（CVSS 9.9 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.9）
-• `CVE-2026-160309`: CVE.org (CNA) 公开披露（CVSS 9.9 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.9）
-• `CVE-2026-160310`: CVE.org (CNA) 公开披露（CVSS 9.9 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.9）
-• `CVE-2026-160317`: NVD 公开披露（CVSS 10.0）
-• `CVE-2026-160320`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-160464`: CVE.org (CNA) 公开披露（CVSS 9.9 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.9）
-• `CVE-2026-160465`: CVE.org (CNA) 公开披露（CVSS 9.4 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.1）
-• `CVE-2026-160551`: NVD 公开披露（CVSS 9.8）
-• `CVE-2026-160555`: CVE.org (CNA) 公开披露（CVSS 9.8 · 含 Exploit 标记）；NVD 公开披露（CVSS 9.8）
-• `CVE-2026-160567`: NVD 公开披露（CVSS 9.3）
-• `CVE-2026-160579`: NVD 公开披露（CVSS 9.1）
-• `CVE-2026-160639`: 状态变更: NEW → PATCHED；CVE.org (CNA) 公开披露（CVSS 9.4）
-• `CVE-2026-160556`: NVD 公开披露（CVSS 9.1）
-• `CVE-2021-45046`: GitHub 出现公开 PoC 利用代码
-• `CVE-2026-138599`: 状态变更: NEW → PATCHED
-• `CVE-2026-145722`: 状态变更: NEW → EXPLOITED
-• `CVE-2026-149663`: 状态变更: NEW → PATCHED
-• `CVE-2026-157206`: 状态变更: NEW → PATCHED
-• `CVE-2026-157923`: 状态变更: NEW → PATCHED
-• `CVE-2026-157948`: 状态变更: NEW → PATCHED
-• `CVE-2026-160778`: 状态变更: NEW → PATCHED；Halo 排查确认 /api/kbarticle/vote 同类鉴权缺失并下线托管平台推进修复
-• `CVE-2026-160913`: 状态变更: NEW → PATCHED
-• `CVE-2026-161178`: 状态变更: NEW → PATCHED
-• `CVE-2026-161262`: 状态变更: NEW → PATCHED
-• `CVE-2026-161268`: 状态变更: NEW → PATCHED
-• `CVE-2026-161269`: 状态变更: NEW → PATCHED
-• `CVE-2026-161273`: 状态变更: NEW → PATCHED
-• `CVE-2026-161281`: 出现公开 PoC / Exploit；状态变更: NEW → POC_PUBLIC
-• `CVE-2026-48908`: 新增列入 CISA KEV（确认在野利用）；状态变更: PATCHED → EXPLOITED
-• `CVE-2026-48939`: 新增列入 CISA KEV（确认在野利用）；状态变更: POC_PUBLIC → EXPLOITED
-• `CVE-2026-56290`: 新增列入 CISA KEV（确认在野利用）；状态变更: PATCHED → EXPLOITED
-• `CVE-2026-56291`: 新增列入 CISA KEV（确认在野利用）；状态变更: NEW → EXPLOITED
-• `CVE-2026-160777`: 状态变更: POC_PUBLIC → EXPLOITED；Halo 预防性下线全部全球托管 PSA 平台并发布自建 WAF 临时阻断指引；Halo 与 Huntress 确认未修复 HaloPSA 自建实例已遭在野利用
-• `CVE-2026-161211`: 状态变更: PATCHED → EXPLOITED；W3C 确认 Nu HTML Checker 漏洞遭在野利用导致安全入侵
+• `CVE-2026-159698`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-159701`: CVE.org (CNA) 公开披露（CVSS 8.6 · 含 Exploit 标记）
+• `CVE-2026-159702`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）
+• `CVE-2026-160021`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-160025`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）
+• `CVE-2026-160082`: CVE.org (CNA) 公开披露（CVSS 9.1 · 含 Exploit 标记）；Microsoft MSRC 发布/修订通告（CVSS 7.4）
+• `CVE-2026-160088`: CVE.org (CNA) 公开披露（CVSS 9.2 · 含 Exploit 标记）
+• `CVE-2026-160089`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）；Microsoft MSRC 发布/修订通告（CVSS 7.5）
+• `CVE-2026-160121`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-160127`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）
+• `CVE-2026-160132`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-160184`: CVE.org (CNA) 公开披露（CVSS 9.0 · 含 Exploit 标记）
+• `CVE-2026-160185`: CVE.org (CNA) 公开披露（CVSS 9.9 · 含 Exploit 标记）
+• `CVE-2026-160207`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
+• `CVE-2026-160225`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）
+• `CVE-2026-160230`: CVE.org (CNA) 公开披露（CVSS 8.6 · 含 Exploit 标记）
+• `CVE-2026-160237`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）
+• `CVE-2026-160239`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）
+• `CVE-2026-160240`: CVE.org (CNA) 公开披露（CVSS 8.6 · 含 Exploit 标记）
+• `CVE-2026-160395`: CVE.org (CNA) 公开披露（CVSS 8.6 · 含 Exploit 标记）
+• `CVE-2026-160397`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-160446`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-160552`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-160554`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-160558`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）
+• `CVE-2026-160560`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）
+• `CVE-2026-160569`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）
+• `CVE-2026-160625`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）；NVD 公开披露（CVSS 8.7）
+• `CVE-2026-160651`: NVD 公开披露（CVSS 10.0）
+• `CVE-2026-160653`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）；NVD 公开披露（CVSS 8.7）
+• `CVE-2026-160656`: CVE.org (CNA) 公开披露（CVSS 8.6 · 含 Exploit 标记）；NVD 公开披露（CVSS 8.6）
+• `CVE-2026-160657`: CVE.org (CNA) 公开披露（CVSS 9.8）
+• `CVE-2026-160661`: CVE.org (CNA) 公开披露（CVSS 8.5 · 含 Exploit 标记）；NVD 公开披露（CVSS 8.5）
+• `CVE-2026-160662`: CVE.org (CNA) 公开披露（CVSS 8.6 · 含 Exploit 标记）；NVD 公开披露（CVSS 8.6）
+• `CVE-2026-160675`: CVE.org (CNA) 公开披露（CVSS 9.8）
+• `CVE-2026-160690`: CVE.org (CNA) 公开披露（CVSS 9.6 · 含 Exploit 标记）
+• `CVE-2026-160691`: NVD 公开披露（CVSS 9.5）
+• `CVE-2026-160692`: NVD 公开披露（CVSS 9.0）
+• `CVE-2026-160694`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-160697`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-160777`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-160819`: NVD 公开披露（CVSS 9.3）
+• `CVE-2026-160826`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-160829`: NVD 公开披露（CVSS 9.4）
+• `CVE-2026-160846`: NVD 公开披露（CVSS 8.5）
+• `CVE-2026-160847`: NVD 公开披露（CVSS 8.8）
+• `CVE-2026-160850`: NVD 公开披露（CVSS 9.2）
+• `CVE-2026-160861`: NVD 公开披露（CVSS 9.2）
+• `CVE-2026-160872`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-160873`: NVD 公开披露（CVSS 9.8）
+• `CVE-2026-160877`: NVD 公开披露（CVSS 8.7）
+• `CVE-2026-160887`: NVD 公开披露（CVSS 9.6）
+• `CVE-2026-160889`: NVD 公开披露（CVSS 8.7）
+• `CVE-2026-160890`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-160891`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-160897`: NVD 公开披露（CVSS 9.1）
+• `CVE-2026-160898`: CVE.org (CNA) 公开披露（CVSS 8.8 · 含 Exploit 标记）；NVD 公开披露（CVSS 8.8）
+• `CVE-2026-160913`: CVE.org (CNA) 公开披露（CVSS 9.9）
+• `CVE-2026-160938`: CVE.org (CNA) 公开披露（CVSS 9.3）
+• `CVE-2026-160946`: CVE.org (CNA) 公开披露（CVSS 8.7 · 含 Exploit 标记）；NVD 公开披露（CVSS 8.7）
+• `CVE-2026-160954`: CVE.org (CNA) 公开披露（CVSS 9.8）
+• `CVE-2026-160967`: CVE.org (CNA) 公开披露（CVSS 9.3）
+• `CVE-2026-161178`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-161180`: NVD 公开披露（CVSS 9.9）
+• `CVE-2026-161190`: NVD 公开披露（CVSS 8.8）
+• `CVE-2026-161201`: NVD 公开披露（CVSS 8.6）；GHSA 审核通告发布（HIGH）
+• `CVE-2026-102738`: 状态变更: NEW → POC_PUBLIC；Nuclei Templates 新增公开 PoC/检测模板
+• `CVE-2026-156125`: 状态变更: PATCHED → POC_PUBLIC；Nuclei Templates 新增公开 PoC/检测模板
+• `CVE-2026-154827`: GitHub 出现公开 PoC 利用代码
+• `CVE-2026-145923`: Microsoft MSRC 发布/修订通告（CVSS 9.3）
+• `CVE-2026-160619`: 状态变更: NEW → PATCHED；PaperCut 发布 26.0.8 / 25.0.15 紧急补丁应对 4 漏洞 AI 辅助在野利用链
+• `CVE-2026-160620`: 状态变更: NEW → PATCHED；PaperCut 发布 26.0.8 / 25.0.15 修复 Unicode 提权等 7 项漏洞
+• `CVE-2026-158212`: 状态变更: NEW → PATCHED；Apache 发布 ActiveMQ 5.19.13 与 6.4.1 修复 ConnectionId 抢占漏洞
+• `CVE-2026-97684`: 状态变更: NEW → PATCHED；Apache 发布 ActiveMQ / Artemis 2.58.0 修复共享队列权限绕过漏洞
+• `CVE-2026-149380`: 状态变更: NEW → PATCHED
+• `CVE-2026-151086`: 状态变更: NEW → PATCHED
+• `CVE-2026-154290`: 状态变更: NEW → PATCHED
+• `CVE-2026-154397`: 状态变更: NEW → PATCHED
+• `CVE-2026-20963`: 状态变更: PATCHED → EXPLOITED；CISA KEV 收录（确认在野利用）
+• `CVE-2026-21509`: 状态变更: PATCHED → EXPLOITED；CISA KEV 收录（紧急带外 0-day）
+• `CVE-2026-21510`: 状态变更: PATCHED → EXPLOITED；CISA KEV 收录（2 月补丁日在野 0-day）
+• `CVE-2026-33824`: 状态变更: PATCHED → EXPLOITED；CISA KEV 收录（确认在野利用）

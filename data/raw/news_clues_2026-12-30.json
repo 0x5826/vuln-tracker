@@ -1,0 +1,372 @@
+{
+  "generated_at": "2026-12-30T07:04:00+08:00",
+  "window_days": 3,
+  "sources": [
+    "The Hacker News"
+  ],
+  "count": 25,
+  "items": [
+    {
+      "source": "The Hacker News",
+      "title": "Google Confirms Hackers Stole Gemini 4 AI Model Code in Christmas Cyberattack",
+      "url": "https://thehackernews.com/2026/12/google-confirms-hackers-stole-gemini-4.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 21:41:48 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploited",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "Google on Tuesday disclosed that an unknown attacker exploited a flaw involving an employee credential to breach a testing environment and steal copies of Gemini 4 Hydrogen and Carbon code.\nThe cyber intrusion, which took place on December 24 and 25, 2026, targeted a standalone cloud testing environment hosting Gemini models.\n\"The attacker exploited a vulnerability involving an employee"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Anthropic Removes Hidden Claude Desktop Fingerprinting Module, Disables Similar Android and iOS Code",
+      "url": "https://thehackernews.com/2026/12/anthropic-removes-hidden-claude-desktop.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 21:41:45 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Anthropic on Tuesday said it has removed an \"intrusive module\" that was quietly slipped into the Claude Desktop app, and that it plans to remove similar code from its Android and iOS apps.\nIn a statement posted today, the artificial intelligence (AI) company said it discontinued what it described as a \"fraud prevention test\" that was run on less than 10% of Free, Pro, Max, and Ultra accounts."
+    },
+    {
+      "source": "The Hacker News",
+      "title": "QEMU VM Escape Flaw Forces VPS Power Cycles as Hosting Provider Warns Reboots Aren't Enough",
+      "url": "https://thehackernews.com/2026/12/qemu-vm-escape-flaw-forces-vps-power.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 21:37:53 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "Customers of the German hosting provider netcup must switch their virtual servers off and back on to apply a fix for a high-severity flaw in QEMU, the virtualization software running underneath them.\nThe flaw can allow an attacker with admin rights inside a virtual machine to run code on the host machine itself. A reboot from inside the server does not count, and the provider says it will"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "New \"BunkerBuster\" Linux Kernel Flaw Lets Attackers Reach Services Blocked by IPv6 Firewall Rules",
+      "url": "https://thehackernews.com/2026/12/new-bunkerbuster-linux-kernel-flaw-lets.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 18:16:39 +0530",
+      "cve_ids": [
+        "CVE-2026-157642"
+      ],
+      "already_tracked_cves": [],
+      "untracked_cves": [
+        "CVE-2026-157642"
+      ],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "A flaw in the Linux kernel can let traffic from the public IPv6 internet reach an SSH service that the server's own firewall blocks, researchers at Ikotas Labs, a security research firm, demonstrated yesterday.\nThe flaw, called BunkerBuster and tracked as CVE-2026-157642, needs its own fix, separate from an earlier IPv6 firewall bypass patched this month. The demonstration stopped at SSH's"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Laravel Livewire Patches Critical Flaw That Could Let Unauthenticated Attackers Execute PHP Code",
+      "url": "https://thehackernews.com/2026/12/laravel-livewire-patches-critical-flaw.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 18:01:15 +0530",
+      "cve_ids": [
+        "GHSA-CJ62-77F8-5J8P"
+      ],
+      "already_tracked_cves": [],
+      "untracked_cves": [
+        "GHSA-CJ62-77F8-5J8P"
+      ],
+      "signal_keywords": [
+        "exploited",
+        "remote code execution",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "Livewire, a full-stack framework for Laravel, has released patches for a critical security flaw that, if successfully exploited, could result in remote code execution.\nThe vulnerability, which does not have a CVE identifier, is tracked by the GitHub Security Advisories (GHSA) identifier GHSA-cj62-77f8-5j8p.\nIt has been described as a shortcoming arising from the use of unvalidated external"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "A Defensive Framework to Mitigate Agentic Attacks",
+      "url": "https://thehackernews.com/2026/12/a-defensive-framework-to-mitigate.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 17:45:11 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "The intrusion attack no longer needs a person\nAttackers now hand the whole intrusion to software. Agentic offensive frameworks give AI agents a goal and a set of ordinary hacking tools. The agents scan, try, read the result and try again, day and night, with a planner assigning each one its next job. To understand the agentic attacks, imagine an orchestra of Agents each with their expertise and"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "CISA Warns of Active Attacks Exploiting SonicWall, Movable Type, and Rocket Software Flaws",
+      "url": "https://thehackernews.com/2026/12/cisa-warns-of-active-exploitation-of.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 17:33:05 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploited",
+        "cisa",
+        "kev"
+      ],
+      "summary_excerpt": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Monday added three security flaws impacting Six Apart Movable Type, SonicWall Secure Mobile Access 1000 (SMA 1000) series appliances, and Rocket Software Rocket Terminal Emulator to its Known Exploited Vulnerabilities (KEV) catalog, citing evidence of active exploitation.\nThe vulnerabilities are listed below -"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Exploit CVSS 10.0 ByteDance UI-TARS Flaw Still Unpatched in 3 npm Packages",
+      "url": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 13:20:25 +0530",
+      "cve_ids": [
+        "CVE-2026-81735"
+      ],
+      "already_tracked_cves": [],
+      "untracked_cves": [
+        "CVE-2026-81735"
+      ],
+      "signal_keywords": [
+        "in the wild",
+        "exploit",
+        "cvss",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "A maximum-severity security flaw impacting ByteDance UI-TARS, an open-source artificial intelligence (AI) agent, has come under active exploitation in the wild.\nThe vulnerability, tracked as CVE-2026-81735 (CVSS score: 10.0), is a case of missing authentication for a critical function that could allow arbitrary command execution as the user running the server.\nAccording to Pluto Security,"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Halo Confirms Hackers Are Exploiting Halo2Shell on Unpatched Self-Hosted HaloPSA Servers",
+      "url": "https://thehackernews.com/2026/12/halo-confirms-hackers-are-exploiting.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 09:48:04 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "zero-day",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "Halo has disclosed that it's seeing limited exploitation associated with a newly disclosed critical security flaw in the HaloPSA Professional Services Automation (PSA) platform.\n\"Exploitation of the zero-day vulnerability published yesterday has now been observed in some unpatched self-hosted instances,\" the company said in an update. \"Hosted instances are all patched and show no evidence of"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Lantern VPN Breach Exposed Android and Linux Signing Keys, Direct APK Downloads Still Use One",
+      "url": "https://thehackernews.com/2026/12/lantern-vpn-breach-exposed-android-and.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 09:37:44 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Lantern, a nonprofit VPN built to get around internet censorship, kept signing the Android app on its own download channel with a key exposed in its December breach.\nA test build released on Sunday still carries that signature, a check by The Hacker News confirmed today. There is no public evidence that anyone has used the key to push a fake update.\nThe developers left the key in place on"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Citrix Says Hacker Stole Customer Data in Endpoint Management Cloud Breach, Urges Credential Rotation",
+      "url": "https://thehackernews.com/2026/12/citrix-says-hacker-stole-customer-data.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 09:18:40 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "An attacker broke into Citrix Endpoint Management (CEM), a cloud service that companies use to manage employee devices, and copied customer data last Thursday, Citrix said on Monday.\nThe theft affected some customers, but the advice is for all of them: rotate every credential configured through the service, even at organizations the company has not contacted.\nThe service stores secrets that"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "PaperCut Ships Urgent Patches After Attackers Chain Up to 4 Flaws for Remote Code Execution",
+      "url": "https://thehackernews.com/2026/12/papercut-ships-urgent-patches-after.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 09:06:54 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "remote code execution"
+      ],
+      "summary_excerpt": "PaperCut has released security updates for its NG and MF print management software after attackers chained up to four vulnerabilities to run code remotely on internet-facing servers, the company said.\nThe updates, versions 26.0.8 and 25.0.15, went out today and address seven vulnerabilities, two of them rated critical. The company is aware of a small number of targeted attacks and has not"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "What Happens When Security Teams Give AI a Goal Instead of a Task",
+      "url": "https://thehackernews.com/2026/12/what-happens-when-security-teams-give.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 08:48:00 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit"
+      ],
+      "summary_excerpt": "At 2 a.m., an attacker points AI at a target and lets the campaign run itself. It finds an exposed VPN gateway, tries an exploit, fails, automatically rewrites it, and tries again. Twenty minutes later it's inside, and nobody on the attacking side has touched a keyboard. Defenders have AI too, mostly as agents that take one task at a time: summarize an advisory, write a detection, hunt a hash"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Breached Ansible Galaxy and Planted Code Targeting Users’ GitHub OAuth Tokens",
+      "url": "https://thehackernews.com/2026/12/hackers-breached-ansible-galaxy-and.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 08:47:05 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Attackers compromised Ansible Galaxy, the public registry where teams download shared Ansible automation code, and uploaded collections built to run on its servers and steal credentials, security company StepSecurity said yesterday.\nThe last of the uploads queries Galaxy's database for users' GitHub OAuth tokens, the access keys created when someone signs in to Galaxy with a GitHub account."
+    },
+    {
+      "source": "The Hacker News",
+      "title": "mailcow Warns of Attacks Targeting SOGo Flaw That Can Expose Every Mailbox on a Server",
+      "url": "https://thehackernews.com/2026/12/mailcow-warns-of-attacks-targeting-sogo.html",
+      "published_date": "2026-12-29",
+      "published_at": "Tue, 29 Dec 2026 08:31:25 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "Attackers are exploiting a flaw in SOGo, the webmail and calendar service that the open-source mail server suite mailcow turns on by default, the project warned yesterday after receiving reports of attacks.\nThe bug lets anyone read files inside the SOGo container without signing in, and it says the information in those files can give access to every mailbox on the server.\nThe only release with"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "⚡ Recap: iPhone 0-Day, Halo2Shell, Uncensored AI Models, W3C Breach, Coinbase Exploit, and More",
+      "url": "https://thehackernews.com/2026/12/recap-iphone-0-day-halo2shell.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 22:30:39 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "0-day",
+        "exploit"
+      ],
+      "summary_excerpt": "Cover up the first half of a few stories this week and try to guess how the attackers got in.\nSomeone's been digging through the board's emails for bank details. Would you have guessed a bug in the tool that checks the code on web pages? Or that a break-in that reached customers' databases started with a tool developers use to keep an eye on software builds?\nIt works the other way around, too."
+    },
+    {
+      "source": "The Hacker News",
+      "title": "React2Shell Attacker Steals LiteLLM Master Key, Creates Virtual Key With $1 Million Budget",
+      "url": "https://thehackernews.com/2026/12/react2shell-attacker-steals-litellm.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 21:57:40 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of two campaigns that compromise LiteLLM deployments via different routes to target artificial intelligence (AI) provider credentials stored in the gateways.\nThe activity, according to Lupovis, involved two different operators and two different entry points, but targeted the same database table at the end of both routes.\n\"One reached a company's"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Hackers Backdoor 9 AdalFlow Releases on PyPI With Stealer That Can Survive Uninstallation",
+      "url": "https://thehackernews.com/2026/12/nine-backdoored-adalflow-releases-on.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 21:39:24 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Unknown threat actors managed to push nine malicious versions of a Python library named adalflow over a span of two hours to push a credential stealer, according to findings from StepSecurity.\nThe incident, which took place on December 24, 2026, involved backdoored versions 1.1.5 to 1.1.13 that run a credential stealer targeting artificial intelligence (AI) API keys, cloud credentials, SSH"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "CryRaster Hides 64 MB Windows Installer for CryBound RAT in npm Package's SVG Logo",
+      "url": "https://thehackernews.com/2026/12/cryraster-hides-64-mb-windows-installer.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 21:34:50 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Cybersecurity researchers have disclosed details of a sophisticated malware campaign dubbed CryRaster that employs three seemingly harmless npm packages to distribute a Windows remote access trojan (RAT).\nThe malware kit, according to SafeDep, is split across the three packages so that no single package detonates the attack. The packages in question, which have been taken down from npm, are"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Google Bans Use of Gemini to Crack Encryption Following OpenAI and Anthropic",
+      "url": "https://thehackernews.com/2026/12/google-bans-use-of-gemini-to-crack.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 21:17:05 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "Google on Sunday said it has started rolling out safeguards into its latest Gemini artificial intelligence (AI) models to prevent them from being used to crack widely-used cryptographic schemes, following similar moves by Anthropic and OpenAI.\nTo that end, the company has updated its Generative AI Prohibited Use Policy to explicitly prohibit the use of its models to break or reduce the security"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Critical Cacti Flaw Lets Attackers Create Admin Accounts Without Logging In on Some Nginx Setups",
+      "url": "https://thehackernews.com/2026/12/critical-cacti-flaw-lets-attackers.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 11:16:55 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "A critical flaw in the Cacti network monitoring tool lets someone with no login create a permanent administrator account, a researcher has found. The bypass works only where nginx hands requests to PHP-FPM without first checking that the requested file exists.\nThe advisory, published yesterday on the Cacti project's GitHub page, lists versions 1.2.0 through 1.2.31 as affected, scores the flaw"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Intruder Breached Mistral AI's Vibe Sandboxes, Exposure of Customer Code and Secrets Unresolved",
+      "url": "https://thehackernews.com/2026/12/intruder-breached-mistral-ais-vibe.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 10:04:56 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [],
+      "summary_excerpt": "An unidentified intruder accessed a limited number of Vibe sandboxes in early November, the French company Mistral AI told affected customers in an email last week.\nThe sandboxes are temporary cloud workspaces where its Vibe assistant runs coding and office tasks. Depending on the task, an affected sandbox may have held a customer's source code from GitHub repositories, files uploaded to Vibe,"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Critical Apache ActiveMQ Flaw Allows Unauthenticated RCE on Brokers with WebSockets Enabled",
+      "url": "https://thehackernews.com/2026/12/critical-apache-activemq-flaw-allows.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 09:46:20 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "rce",
+        "vulnerability",
+        "flaw"
+      ],
+      "summary_excerpt": "A critical flaw in the Apache ActiveMQ Classic message broker can allow an attacker to run code without logging in on any installation that keeps a WebSocket connector enabled and reachable.\nThe fixed releases, 5.19.13 and 6.4.1, were already out when Apache disclosed the flaw over the weekend, alongside 11 advisories for Apache Airflow provider packages.\nThe vulnerability, tracked as"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Halo Takes Its Entire Hosted PSA Platform Offline After a No-Login Exploit for HaloPSA Goes Public",
+      "url": "https://thehackernews.com/2026/12/halo-takes-its-entire-hosted-psa.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 09:19:24 +0530",
+      "cve_ids": [],
+      "already_tracked_cves": [],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "exploit"
+      ],
+      "summary_excerpt": "Attackers can run code on HaloPSA servers without signing in by using an exploit chain published yesterday that includes working proof-of-concept code, according to the researcher who developed it and the security companies that reviewed his code.\nHaloPSA is a platform that managed service providers (MSPs) and IT teams use to manage support tickets, billing, and client work, and its servers can"
+    },
+    {
+      "source": "The Hacker News",
+      "title": "Vim Flaw Can Run Commands When Users Open a Text File Despite Strict Modeline Checks",
+      "url": "https://thehackernews.com/2026/12/vim-flaw-can-run-commands-when-users.html",
+      "published_date": "2026-12-28",
+      "published_at": "Mon, 28 Dec 2026 08:34:29 +0530",
+      "cve_ids": [
+        "CVE-2026-160591"
+      ],
+      "already_tracked_cves": [
+        "CVE-2026-160591"
+      ],
+      "untracked_cves": [],
+      "signal_keywords": [
+        "flaw"
+      ],
+      "summary_excerpt": "Opening a specially crafted text file in a vulnerable version of terminal Vim can run operating system commands with the privileges of the person who opened it, the Vim project warned yesterday.\nThe editor's strict modeline setting, which limits what a file is allowed to change, does not prevent it. Patch 9.2.1608 fixes the flaw.\nThe flaw, tracked as CVE-2026-160591 and rated 8.5 (High) on the"
+    }
+  ]
+}
