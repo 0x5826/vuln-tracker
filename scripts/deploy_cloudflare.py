@@ -50,18 +50,18 @@ def stage_prebuilt_output(
     domain: str,
     compatibility_date: str,
 ) -> Path:
-    """Build a v0 Build Output Specification tree containing index.html for static assets deployment."""
-    v0_dir = staging_root / ".cloudflare" / "output" / "v0"
-    worker_dir = v0_dir / "workers" / "default"
+    """Build a v1 Build Output Specification tree containing index.html for static assets deployment."""
+    v1_dir = staging_root / ".cloudflare" / "output" / "v1"
+    worker_dir = v1_dir / "workers" / "default"
     assets_dir = worker_dir / "assets"
     assets_dir.mkdir(parents=True, exist_ok=True)
 
     root_config: dict = {"buildContext": {"isPreview": False}}
     account_id = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "").strip()
     if account_id:
-        root_config["accountId"] = account_id
+        root_config["settings"] = {"accountId": account_id}
 
-    (v0_dir / "config.json").write_text(
+    (v1_dir / "config.json").write_text(
         json.dumps(root_config, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
