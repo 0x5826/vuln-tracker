@@ -100,6 +100,66 @@ _ROLLING_DEDUP_TYPES = frozenset({"POC_PUBLIC", "PUBLISHED", "PATCH_RELEASED", "
 _URL_IN_TEXT_RE = re.compile(r"https?://[^\s,)，;；\]\"'<>]+")
 
 
+def _norm_ws(text: str) -> str:
+    return re.sub(r"\s+", " ", str(text or "")).strip().lower()
+
+
+def _has_zh(text: str) -> bool:
+    return any("\u4e00" <= ch <= "\u9fff" for ch in str(text or ""))
+
+
+def _is_same_source_text(tl_detail: str, old_ref: str) -> bool:
+    """Return True when an English timeline detail is derived from the old summary/remediation."""
+    nd = _norm_ws(tl_detail)
+    nr = _norm_ws(old_ref)
+    if not nd or not nr:
+        return False
+    if nd == nr:
+        return True
+    nd_trim = nd.rstrip(".…")
+    if len(nd_trim) >= 20 and (nd in nr or nr.startswith(nd_trim)):
+        return True
+    prefix_len = min(60, len(nd), len(nr))
+    if prefix_len >= 20 and nd[:prefix_len] == nr[:prefix_len]:
+        return True
+    return False
+
+
+def _sync_derived_timeline_details(
+    conn: sqlite3.Connection,
+    cve_id: str,
+    old_summary: str,
+    new_summary: str,
+    old_remediation: str,
+    new_remediation: str,
+) -> int:
+    """Sync English timeline.detail rows that were copied from old summary/remediation into their curated Chinese text."""
+    synced = 0
+    sync_summary = bool(new_summary and _has_zh(new_summary) and old_summary and not _has_zh(old_summary))
+    sync_rem = bool(new_remediation and _has_zh(new_remediation) and old_remediation and not _has_zh(old_remediation))
+    if not sync_summary and not sync_rem:
+        return 0
+
+    rows = conn.execute(
+        "SELECT id, event_type, detail FROM timeline WHERE cve_id = ? AND event_type IN ('PUBLISHED', 'POC_PUBLIC', 'PATCH_RELEASED', 'KEV_ADDED')",
+        (cve_id,),
+    ).fetchall()
+    for r in rows:
+        old_d = (r["detail"] or "").strip()
+        if not old_d or _has_zh(old_d):
+            continue
+        ev_type = r["event_type"]
+        target_text = ""
+        if ev_type == "KEV_ADDED" and sync_rem and _is_same_source_text(old_d, old_remediation):
+            target_text = new_remediation
+        elif ev_type in ("PUBLISHED", "POC_PUBLIC", "PATCH_RELEASED") and sync_summary and _is_same_source_text(old_d, old_summary):
+            target_text = new_summary
+        if target_text:
+            conn.execute("UPDATE timeline SET detail = ? WHERE id = ?", (target_text, r["id"]))
+            synced += 1
+    return synced
+
+
 def _insert_or_merge_timeline(
     conn: sqlite3.Connection,
     cve_id: str,
@@ -655,6 +715,14 @@ def upsert_vulnerability(conn: sqlite3.Connection, item: dict, watchlist: dict) 
                 1 if changes else int(existing["has_recent_update"] or 0),
                 cve_id,
             ),
+        )
+        _sync_derived_timeline_details(
+            conn,
+            cve_id,
+            existing["summary"] or "",
+            new_summary,
+            existing["remediation"] or "",
+            new_rem,
         )
         return ("updated", changes) if changes else ("enriched", [])
 

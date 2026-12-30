@@ -392,6 +392,160 @@ class TestContextPipeline(unittest.TestCase):
         )
         self.assertTrue(act_strong)
 
+    def test_step1_sync_slim_pack_and_validate_staging(self) -> None:
+        # 1. _compact_fetch_meta hides shell/verbose fields while preserving full meta for --verbose/--meta
+        full_meta = {
+            "evidence_id": "abc123def456",
+            "url": "https://example.com/adv",
+            "final_url": "https://example.com/adv",
+            "fetched_via": "direct",
+            "fetch_status": "ok",
+            "cache_hit": False,
+            "fetched_at": "2026-12-30T08:00:00",
+            "date": "2026-12-30",
+            "file": "data/evidence/2026-12-30/abc123def456.txt",
+            "title": "Example Advisory",
+            "char_len": 1200,
+            "lines": 40,
+            "headings": ["H1", "H2"],
+            "extracted_facts": {
+                "cves": ["CVE-2026-1"],
+                "ghsas": [],
+                "cvss_scores": ["9.8"],
+                "cvss_vectors": ["CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"],
+                "version_snippets": [f"affected < 1.{i}" for i in range(12)],
+                "advisory_links": ["https://nvd.nist.gov/vuln/detail/CVE-2026-1"],
+                "poc_links": ["https://github.com/org/poc"],
+                "other_links": ["https://example.com/other1", "https://example.com/other2"],
+                "sha256": [],
+                "ips": [],
+                "ioc_domains": [],
+            },
+        }
+        slim = fe_mod._compact_fetch_meta(full_meta, verbose=False)
+        for hidden in ("headings", "final_url", "fetched_via", "fetched_at", "date", "file", "cache_hit"):
+            self.assertNotIn(hidden, slim)
+        self.assertNotIn("other_links", slim["facts"])
+        self.assertNotIn("ghsas", slim["facts"])
+        self.assertEqual(len(slim["facts"]["version_snippets"]), 8)
+        self.assertEqual(fe_mod._compact_fetch_meta(full_meta, verbose=True), full_meta)
+
+        # 2. Timeline detail auto-sync updates derived English rows without touching independent English rows
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            old_db_path = db_mod.DB_PATH
+            old_cli_db = cli_mod.DB_PATH
+            old_cli_raw = cli_mod.RAW_DIR
+            try:
+                db_mod.DB_PATH = tmp_dir / "vulns.db"
+                cli_mod.DB_PATH = db_mod.DB_PATH
+                cli_mod.RAW_DIR = tmp_dir / "raw"
+                cli_mod.RAW_DIR.mkdir(parents=True, exist_ok=True)
+                today = db_mod.now_iso()[:10]
+                raw_summary = "WidgetGW before 2.4.1 allows unauthenticated remote code execution via crafted API payloads."
+                raw_rem = "Apply vendor mitigations per BOD 26-04 and upgrade immediately."
+                (cli_mod.RAW_DIR / f"feeds_{today}.json").write_text(
+                    json.dumps({"vulnerabilities": [{"cve_id": "CVE-2026-50001", "description": "RAW_DESC", "extra": "DROP"}]}),
+                    encoding="utf-8",
+                )
+                conn = db_mod.get_conn()
+                wl = {"settings": {"always_include_kev": True, "always_include_critical_cvss": 9.0}, "subscriptions": []}
+                db_mod.upsert_vulnerability(
+                    conn,
+                    {
+                        "cve_id": "CVE-2026-50001",
+                        "title": "WidgetGW RCE",
+                        "vendor": "Acme",
+                        "product": "WidgetGW",
+                        "cvss": 9.8,
+                        "is_kev": True,
+                        "summary": raw_summary,
+                        "remediation": raw_rem,
+                        "timeline": [
+                            {"event_date": today, "event_type": "PUBLISHED", "title": "公开披露", "detail": raw_summary[:60]},
+                            {"event_date": today, "event_type": "KEV_ADDED", "title": "列入 CISA KEV", "detail": raw_rem},
+                            {"event_date": today, "event_type": "UPDATE", "title": "Independent", "detail": "Separate vendor bulletin note."},
+                        ],
+                    },
+                    wl,
+                )
+                db_mod.upsert_vulnerability(
+                    conn,
+                    {
+                        "cve_id": "CVE-2026-50001",
+                        "title": "Acme WidgetGW 远程代码执行漏洞",
+                        "summary": "WidgetGW 2.4.1 之前版本存在未授权远程代码执行漏洞。",
+                        "remediation": "立即升级至 2.4.1 并按厂商指引完成缓解。",
+                    },
+                    wl,
+                )
+                conn.commit()
+                tl_rows = {r["event_type"]: r["detail"] for r in conn.execute("SELECT event_type, detail FROM timeline WHERE cve_id='CVE-2026-50001'").fetchall()}
+                conn.close()
+                self.assertEqual(tl_rows["PUBLISHED"], "WidgetGW 2.4.1 之前版本存在未授权远程代码执行漏洞。")
+                self.assertEqual(tl_rows["KEV_ADDED"], "立即升级至 2.4.1 并按厂商指引完成缓解。")
+                self.assertEqual(tl_rows["UPDATE"], "Separate vendor bulletin note.")
+
+                # 3. intel_cli.py pack bundles DB fields + requested raw field only
+                args_pack = cli_mod.build_parser().parse_args(["pack", "CVE-2026-50001", "--raw-field", "description", "--tl-limit", "2"])
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc_pack = cli_mod.cmd_pack(args_pack)
+                self.assertEqual(rc_pack, 0)
+                packed = json.loads(buf.getvalue())
+                self.assertEqual(packed["count"], 1)
+                self.assertEqual(packed["items"][0]["raw"], {"description": "RAW_DESC"})
+                self.assertNotIn("extra", buf.getvalue())
+                self.assertEqual(len(packed["items"][0]["tl"]), 2)
+
+                # 4. intel_cli.py validate-staging catches bad entries and passes clean entries
+                bad_file = tmp_dir / "bad.jsonl"
+                bad_file.write_text(
+                    json.dumps({
+                        "cve_id": "CVE-2026-50002",
+                        "title": "English Title",
+                        "vendor": "n/a",
+                        "product": "Widget",
+                        "affected_versions": "Widget 1.0<2.0",
+                        "timeline": [{"title": "AI 补全", "detail": "已补全"}],
+                    }) + "\n",
+                    encoding="utf-8",
+                )
+                args_val_bad = cli_mod.build_parser().parse_args(["validate-staging", str(bad_file)])
+                buf_bad = io.StringIO()
+                with contextlib.redirect_stdout(buf_bad):
+                    rc_bad = cli_mod.cmd_validate_staging(args_val_bad)
+                self.assertEqual(rc_bad, 1)
+                v_bad = json.loads(buf_bad.getvalue())
+                self.assertEqual(v_bad["counts"]["bad_ver"], 1)
+                self.assertEqual(v_bad["counts"]["bad_meta"], 1)
+                self.assertEqual(v_bad["counts"]["en_vuln"], 1)
+                self.assertEqual(v_bad["counts"]["noise_tl"], 1)
+
+                good_file = tmp_dir / "good.jsonl"
+                good_file.write_text(
+                    json.dumps({
+                        "cve_id": "CVE-2026-50003",
+                        "title": "Acme Widget 越权漏洞",
+                        "vendor": "Acme",
+                        "product": "Widget",
+                        "affected_versions": "Widget < 2.0",
+                        "summary": "存在未授权访问风险。",
+                        "remediation": "升级至 2.0。",
+                    }) + "\n",
+                    encoding="utf-8",
+                )
+                args_val_ok = cli_mod.build_parser().parse_args(["validate-staging", str(good_file)])
+                buf_ok = io.StringIO()
+                with contextlib.redirect_stdout(buf_ok):
+                    rc_ok = cli_mod.cmd_validate_staging(args_val_ok)
+                self.assertEqual(rc_ok, 0)
+                self.assertTrue(json.loads(buf_ok.getvalue())["ok"])
+            finally:
+                db_mod.DB_PATH = old_db_path
+                cli_mod.DB_PATH = old_cli_db
+                cli_mod.RAW_DIR = old_cli_raw
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

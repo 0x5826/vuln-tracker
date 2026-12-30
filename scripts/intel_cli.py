@@ -807,6 +807,149 @@ def cmd_search(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_pack(args: argparse.Namespace) -> int:
+    """Bundle compact DB fields plus selected raw feed fields for a batch of CVEs in one call."""
+    cves = list(dict.fromkeys(c.strip().upper() for c in args.cves if c.strip()))
+    if not cves:
+        raise ValueError("Provide at least one CVE/vuln ID.")
+    raw_fields: list[str] = []
+    for rf in args.raw_field or []:
+        for part in rf.split(","):
+            p = part.strip()
+            if p and p not in raw_fields:
+                raw_fields.append(p)
+
+    raw_map: dict[str, dict] = {}
+    if raw_fields:
+        raw_map, _ = _find_raw_feed_entries(set(cves), args.date)
+
+    conn = _connect_ro()
+    try:
+        items: list[dict] = []
+        for cid in cves:
+            row = conn.execute("SELECT * FROM vulnerabilities WHERE cve_id = ?", (cid,)).fetchone()
+            if row is None:
+                entry: dict = {"cve_id": cid, "in_db": False}
+            else:
+                all_refs = json.loads(row["references_json"] or "[]")
+                poc_urls = json.loads((row["poc_urls_json"] if "poc_urls_json" in row.keys() else "[]") or "[]")
+                entry = {
+                    "cve_id": row["cve_id"],
+                    "title": row["title"] or "",
+                    "vendor": row["vendor"] or "",
+                    "product": row["product"] or "",
+                    "severity": row["severity"] or "",
+                    "cvss": row["cvss"],
+                    "status": row["status"] or "",
+                    "is_kev": bool(row["is_kev"]),
+                    "poc_available": bool(row["poc_available"]),
+                    "missing_fields": _missing_hot_fields(row),
+                }
+                for opt_k in ("attack_vector", "affected_versions", "summary", "remediation", "mitigation", "exploit_conditions", "detection_and_hunting", "official_url", "published_date", "kev_date"):
+                    val = (row[opt_k] or "").strip() if opt_k in row.keys() else ""
+                    if val:
+                        entry[opt_k] = val
+                if all_refs:
+                    entry["refs"] = all_refs[: args.refs_limit] if args.refs_limit >= 0 else all_refs
+                if poc_urls:
+                    entry["poc_urls"] = poc_urls[:5]
+                if args.tl_limit > 0:
+                    tl = conn.execute(
+                        "SELECT id, event_date, event_type, title, detail FROM timeline WHERE cve_id = ? ORDER BY event_date DESC, id DESC LIMIT ?",
+                        (cid, args.tl_limit),
+                    ).fetchall()
+                    if tl:
+                        entry["tl"] = [dict(ev) for ev in tl]
+            if raw_fields and cid in raw_map:
+                picked = {rf: raw_map[cid].get(rf) for rf in raw_fields if raw_map[cid].get(rf) not in (None, "", [])}
+                if picked:
+                    entry["raw"] = picked
+            items.append(entry)
+    finally:
+        conn.close()
+
+    out = {"count": len(items), "items": items}
+    _emit_records(out, items, args.format, args.pretty)
+    return 0
+
+
+def cmd_validate_staging(args: argparse.Namespace) -> int:
+    """Validate staging .json/.jsonl file(s) before ingestion to avoid ad-hoc python -c checks."""
+    from ingest_intel import load_intel_sources
+
+    vulns, tl_patches, loaded_files = load_intel_sources(args.path)
+    bad_ver: list[dict] = []
+    bad_meta: list[dict] = []
+    en_vuln: list[dict] = []
+    en_tl: list[dict] = []
+    noise_tl: list[dict] = []
+    missing_id = 0
+
+    for item in vulns:
+        cid = str(item.get("cve_id") or item.get("vuln_id") or "").strip().upper()
+        if not cid:
+            missing_id += 1
+            continue
+        aff = str(item.get("affected_versions") or "").strip()
+        if aff and _BAD_VER_RE.search(aff):
+            bad_ver.append({"cve_id": cid, "affected_versions": _truncate(aff, 160)})
+        if "vendor" in item or "product" in item:
+            v = str(item.get("vendor") or "").strip()
+            p = str(item.get("product") or "").strip()
+            if ("vendor" in item and (not v or v.lower() == "n/a")) or ("product" in item and (not p or p.lower() == "n/a")):
+                bad_meta.append({"cve_id": cid, "vendor": v, "product": p})
+        en_fields = [f for f in TRANSLATE_FIELDS if str(item.get(f) or "").strip() and not _has_zh(str(item[f]))]
+        if en_fields:
+            en_vuln.append({"cve_id": cid, "fields": en_fields})
+        for ev in item.get("timeline") or []:
+            if not isinstance(ev, dict):
+                continue
+            ev_t = str(ev.get("title") or "").strip()
+            ev_d = str(ev.get("detail") or "").strip()
+            if is_internal_timeline_noise(ev_t):
+                noise_tl.append({"cve_id": cid, "title": ev_t})
+            elif (ev_t and not _has_zh(ev_t)) or (ev_d and not _has_zh(ev_d)):
+                en_tl.append({"cve_id": cid, "title": _truncate(ev_t, 80)})
+
+    for p in tl_patches:
+        tl_id = p.get("id")
+        if tl_id is None:
+            missing_id += 1
+            continue
+        t = str(p.get("title") or "").strip()
+        d = str(p.get("detail") or "").strip()
+        if is_internal_timeline_noise(t):
+            noise_tl.append({"id": tl_id, "title": t})
+        elif (t and not _has_zh(t)) or (d and not _has_zh(d)):
+            en_tl.append({"id": tl_id, "title": _truncate(t, 80)})
+
+    ok = not any((missing_id, bad_ver, bad_meta, en_vuln, en_tl, noise_tl))
+    out: dict = {
+        "ok": ok,
+        "files": loaded_files,
+        "vuln_rows": len(vulns),
+        "tl_rows": len(tl_patches),
+        "counts": {
+            "missing_id": missing_id,
+            "bad_ver": len(bad_ver),
+            "bad_meta": len(bad_meta),
+            "en_vuln": len(en_vuln),
+            "en_tl": len(en_tl),
+            "noise_tl": len(noise_tl),
+        },
+    }
+    if not ok:
+        out["issues"] = {
+            "bad_ver": bad_ver[:25],
+            "bad_meta": bad_meta[:25],
+            "en_vuln": en_vuln[:25],
+            "en_tl": en_tl[:25],
+            "noise_tl": noise_tl[:25],
+        }
+    _emit_json(out, pretty=args.pretty)
+    return 0 if ok else 1
+
+
 def cmd_qa(args: argparse.Namespace) -> int:
     conn = _connect_ro()
     try:
@@ -948,6 +1091,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_srch.add_argument("--format", default="json", choices=("json", "jsonl", "tsv"), help="Output serialization format")
     p_srch.add_argument("--limit", type=int, default=15)
 
+    p_pk = sub.add_parser("pack", parents=[fmt_parent], help="Bundle compact DB + selected raw feed fields for a batch of CVEs")
+    p_pk.add_argument("cves", nargs="+", help="CVE/GHSA/VULN IDs to pack")
+    p_pk.add_argument("--raw-field", action="append", default=[], help="Losslessly attach specific raw feed field(s)")
+    p_pk.add_argument("--tl-limit", type=int, default=4, help="Max timeline rows per CVE (0 to omit)")
+    p_pk.add_argument("--refs-limit", type=int, default=5, help="Cap reference URLs (-1 for all)")
+    p_pk.add_argument("--format", default="json", choices=("json", "jsonl", "tsv"), help="Output serialization format")
+    p_pk.add_argument("--date", default=None, help="Feed date for --raw-field")
+
+    p_vs = sub.add_parser("validate-staging", parents=[fmt_parent], help="Validate staging .json/.jsonl file(s) before ingestion")
+    p_vs.add_argument("path", type=Path, help="Path to staging .json, .jsonl, or directory")
+
     p_qa = sub.add_parser("qa", parents=[fmt_parent], help="Zero-exception QA gate (BAD_VER, BAD_META, EN_VULN, EN_TL)")
     p_qa.add_argument("--verbose", action="store_true", help="Print all failing IDs without cap")
 
@@ -969,6 +1123,8 @@ def main() -> int:
         "queue": cmd_queue,
         "clues": cmd_clues,
         "show": cmd_show,
+        "pack": cmd_pack,
+        "validate-staging": cmd_validate_staging,
         "search": cmd_search,
         "qa": cmd_qa,
         "patch-timeline": cmd_patch_timeline,

@@ -890,6 +890,50 @@ def list_evidence(date_str: str | None = None, evidence_root: Path = EVIDENCE_RO
     return {"date": target_date, "total": len(items), "items": items}
 
 
+def _compact_fetch_meta(meta: dict, verbose: bool = False) -> dict:
+    """Return a slim CLI index for fetch stdout while keeping the full .meta.json on disk."""
+    if verbose:
+        return meta
+    if meta.get("fetch_status") != "ok":
+        return meta
+
+    out: dict = {
+        "evidence_id": meta.get("evidence_id", ""),
+        "url": meta.get("url", ""),
+        "title": meta.get("title", ""),
+        "lines": meta.get("lines", 0),
+        "char_len": meta.get("char_len", 0),
+    }
+    if meta.get("final_url") and meta.get("final_url") != meta.get("url"):
+        out["final_url"] = meta["final_url"]
+    if meta.get("fetched_via") and meta.get("fetched_via") != "direct":
+        out["fetched_via"] = meta["fetched_via"]
+    if meta.get("cache_hit"):
+        out["cache_hit"] = True
+
+    raw_facts = meta.get("extracted_facts") or {}
+    caps = {
+        "cves": 20,
+        "ghsas": 10,
+        "cvss_scores": 5,
+        "cvss_vectors": 2,
+        "version_snippets": 8,
+        "advisory_links": 5,
+        "poc_links": 5,
+        "sha256": 5,
+        "ips": 5,
+        "ioc_domains": 5,
+    }
+    slim_facts: dict = {}
+    for key, cap in caps.items():
+        vals = raw_facts.get(key)
+        if vals:
+            slim_facts[key] = vals[:cap]
+    if slim_facts:
+        out["facts"] = slim_facts
+    return out
+
+
 def _emit(payload: dict, pretty: bool = False) -> None:
     if pretty:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -907,15 +951,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_fetch.add_argument("--force", action="store_true", help="Re-fetch even if cached today")
     p_fetch.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     p_fetch.add_argument("--keep-days", type=int, default=DEFAULT_KEEP_DAYS)
+    p_fetch.add_argument("--verbose", action="store_true", help="Include headings, other_links, file path, and timestamps")
     p_fetch.add_argument("--pretty", action="store_true")
 
-    p_read = sub.add_parser("read", help="Read cached evidence by --lines, --grep, or --section")
+    p_read = sub.add_parser("read", help="Read cached evidence by --lines, --grep, --section, or --meta")
     p_read.add_argument("evidence_id", help="12-char evidence_id or path to cached .txt")
     p_read.add_argument("--date", default=None, help="Date bucket YYYY-MM-DD (default: today with fallback)")
     p_read.add_argument("--lines", default=None, help="1-indexed line range e.g. 1-120")
     p_read.add_argument("--grep", default=None, help="Case-insensitive regex pattern to search lines")
     p_read.add_argument("-C", "--context", type=int, default=2, help="Context lines around --grep hits (default: 2)")
     p_read.add_argument("--section", default=None, help="Match heading substring and return section")
+    p_read.add_argument("--meta", action="store_true", help="Return full cached .meta.json (headings, other_links, facts)")
     p_read.add_argument("--pretty", action="store_true")
 
     p_list = sub.add_parser("list", help="List cached evidence entries for a date")
@@ -930,18 +976,25 @@ def main() -> int:
     try:
         if args.cmd == "fetch":
             results = [
-                fetch_url_evidence(
-                    u,
-                    date_str=args.date,
-                    force=args.force,
-                    timeout=args.timeout,
-                    keep_days=args.keep_days,
+                _compact_fetch_meta(
+                    fetch_url_evidence(
+                        u,
+                        date_str=args.date,
+                        force=args.force,
+                        timeout=args.timeout,
+                        keep_days=args.keep_days,
+                    ),
+                    verbose=args.verbose,
                 )
                 for u in args.urls
             ]
             _emit({"date": args.date or _today_str(), "count": len(results), "results": results}, pretty=args.pretty)
             return 0
         if args.cmd == "read":
+            if args.meta:
+                _, meta = _resolve_evidence_txt(args.evidence_id, date_str=args.date)
+                _emit(meta or {"evidence_id": args.evidence_id, "error": "meta.json not found"}, pretty=args.pretty)
+                return 0
             out = read_evidence(
                 args.evidence_id,
                 date_str=args.date,

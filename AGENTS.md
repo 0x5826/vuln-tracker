@@ -6,14 +6,18 @@
 
 - `config/watchlist.json`：订阅清单与阈值（`always_include_kev` / `always_include_itw` / `always_include_critical_cvss`）。
 - `scripts/fetch_feeds.py`：多源增量抓取写入 `data/vulns.db`、`data/raw/feeds_YYYY-MM-DD.json` 与 `data/raw/news_clues_YYYY-MM-DD.json`。
-- `scripts/fetch_evidence.py`：**无损网页净化与本地证据缓存**（`fetch` 存盘至 `data/evidence/YYYY-MM-DD/` 并仅返回紧凑元数据索引与硬事实摘要；`read <id> --lines / --grep / --section` 按需无损提取）。
-- `scripts/intel_cli.py`：**渐进式调度与运维工具**（`summary` / `queue` / `clues` / `search` / `show` / `qa` / `patch-timeline` / `delete-cves`；默认紧凑 JSON 输出，支持 `--pretty`、`--format jsonl|tsv`、`--exclude-updated` 与 `show --raw-field`）。
-- `scripts/ingest_intel.py`：支持 `.json`、`.jsonl` 或暂存目录（`data/staging/YYYY-MM-DD/`）合并入库（含时间线补丁），支持 `--no-build` 延迟重建与 `--export-daily` 自动去重合并生成归档版 `data/daily_YYYY-MM-DD.json`。
+- `scripts/fetch_evidence.py`：**无损网页净化与本地证据缓存**（`fetch` 完整存盘至 `data/evidence/YYYY-MM-DD/` 并仅返回瘦身元数据与精简硬事实，`--verbose` 展开 `headings`/`other_links`；`read <id> --lines / --grep / --section / --meta` 按需无损提取）。
+- `scripts/intel_cli.py`：**渐进式调度与运维工具**（`summary` / `queue` / `clues` / `search` / `show` / `pack` / `validate-staging` / `qa` / `patch-timeline` / `delete-cves`；默认紧凑 JSON 输出，支持 `--pretty`、`--format jsonl|tsv`、`--exclude-updated` 与 `--raw-field`）。
+- `scripts/ingest_intel.py`：支持 `.json`、`.jsonl` 或暂存目录（`data/staging/YYYY-MM-DD/`）合并入库（含时间线补丁与 `summary`/`remediation` 中文化自动同步衍生 `timeline.detail`），支持 `--no-build` 延迟重建与 `--export-daily` 自动去重合并生成归档版 `data/daily_YYYY-MM-DD.json`。
 - `scripts/build_dashboard.py` / `scripts/deploy_cloudflare.py` / `scripts/publish_daily_data.py`：生成静态产物、发布 `https://vuln-tracker.seckv.com/` 并按路径白名单自动提交推送每日数据至 GitHub。
 
 > **上下文防爆铁律**：
 > 1. **禁止**整份读取 `data/raw/feeds_*.json` 或全表导出 `data/vulns.db`；一律通过 `intel_cli.py` 按 **L0 总览 → L1 分页队列 → L2 单条下钻** 渐进加载。
-> 2. **禁止**将未净化的长网页原文直接保留在主会话中；联网抓取厂商公告/PoC/THN 报道一律优先运行 `python3 scripts/fetch_evidence.py fetch <url...>`（每次建议 1–2 个 URL 防回显截断）存盘后再用 `read`（`<= 120` 行/次）按需核对细节（遇到 `blocked_or_js_required` 再回退 `search_web` 或浏览器工具）。
+> 2. **禁止**将未净化的长网页原文直接保留在主会话中；联网抓取厂商公告/PoC/THN 报道一律优先运行 `python3 scripts/fetch_evidence.py fetch <url...>` 存盘后再用 `read`（优先 `--grep` 或 `<= 120` 行/次，避免用 `&&` 拼接多篇 `read` 撞截断）按需核对细节（遇到 `blocked_or_js_required` 再回退 `search_web` 或浏览器工具）。
+> 3. **子代理防浪费指引**：
+>    - 批量拉取待办漏洞上下文统一用 `intel_cli.py pack <CVE...> --raw-field description`（替代逐条 `show`）；
+>    - 写出 `data/staging/YYYY-MM-DD/*.jsonl` 后统一用 `intel_cli.py validate-staging <file.jsonl>` 校验（禁止手写内联 `python3 -c` 校验脚本）；
+>    - `read_file` 一律传绝对路径；本机搜索用 `grep`（勿调 `rg`）；`translate` 仅处理主表与非衍生时间线，勿重复翻译已自动同步的 `PUBLISHED`/`POC_PUBLIC`/`KEV_ADDED` 摘要或套话。
 
 ## 2. 每日巡检 SOP（推荐东八区 07:00 执行）
 

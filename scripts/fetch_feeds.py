@@ -331,7 +331,7 @@ def fetch_cisa_kev(days_back: int = 14) -> list[dict]:
                     "event_date": v.get("dateAdded", ""),
                     "event_type": "KEV_ADDED",
                     "title": "列入 CISA KEV 在野利用目录",
-                    "detail": v.get("requiredAction", ""),
+                    "detail": "确认存在在野利用活动，请按厂商安全指南及 CISA 要求限期完成修复或缓解。",
                     "source_url": CISA_KEV_URL,
                 }
             ],
@@ -1091,7 +1091,7 @@ def fetch_exploitdb_rss(days_back: int = 14) -> list[dict]:
                         "event_date": ev_date,
                         "event_type": "POC_PUBLIC",
                         "title": "Exploit-DB 收录公开利用代码",
-                        "detail": title,
+                        "detail": f"Exploit-DB 收录公开利用代码（{title}）。",
                         "source_url": link,
                     }
                 ],
